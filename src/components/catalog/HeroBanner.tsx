@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { ChevronLeft, ChevronRight, ArrowRight, Pause, Play } from "lucide-react";
 import { Link } from "react-router-dom";
 import { banners } from "../../mocks/banners";
@@ -6,7 +6,8 @@ import { banners } from "../../mocks/banners";
 export default function HeroBanner() {
   const [bannerAtual, setBannerAtual] = useState(0);
   const [pausado, setPausado] = useState(false);
-  const [mouseSobre, setMouseSobre] = useState(false);
+  const toqueInicio = useRef(0);
+  const toqueFim = useRef(0);
 
   // AVANÇAR BANNER
   function proximoBanner() {
@@ -18,19 +19,39 @@ export default function HeroBanner() {
     setBannerAtual((prev) => (prev - 1 + banners.length) % banners.length);
   }
 
+  // CONTROLE DE DESLIZE NO CELULAR
+  function iniciarToque(e: React.TouchEvent) {
+    toqueInicio.current = e.touches[0].clientX;
+    toqueFim.current = toqueInicio.current;
+  }
+
+  function moverToque(e: React.TouchEvent) {
+    toqueFim.current = e.touches[0].clientX;
+  }
+
+  function finalizarToque() {
+    const distancia = toqueInicio.current - toqueFim.current;
+
+    if (distancia > 50) {
+      proximoBanner();
+    } else if (distancia < -50) {
+      bannerAnterior();
+    }
+  }
+
   // TROCA AUTOMÁTICA
   useEffect(() => {
-    if (pausado || mouseSobre) return;
+    if (pausado) return;
 
     const intervalo = setInterval(() => {
       setBannerAtual((prev) => (prev + 1) % banners.length);
     }, 6000);
 
     return () => clearInterval(intervalo);
-  }, [pausado, mouseSobre, bannerAtual]);
+  }, [pausado, bannerAtual]);
 
   return (
-    <section className="relative overflow-hidden rounded-xl" aria-label="Banners em destaque" onMouseEnter={() => setMouseSobre(true)} onMouseLeave={() => setMouseSobre(false)}>
+    <section className="relative touch-pan-y overflow-hidden rounded-xl" aria-label="Banners em destaque" onTouchStart={iniciarToque} onTouchMove={moverToque} onTouchEnd={finalizarToque}>
       {/* BANNERS */}
       <div className="relative aspect-[3/4] md:aspect-[12/5]">
         {banners.map((banner, index) => (
@@ -41,6 +62,9 @@ export default function HeroBanner() {
 
               <img src={banner.mobile} alt={banner.subtitulo} className="h-full w-full object-contain" />
             </picture>
+
+            {/* DEGRADÊ SOBRE A IMAGEM */}
+            <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent md:bg-linear-to-r md:from-black/70 md:via-black/20 md:to-transparent" />
 
             {/* LEGENDA SOBRE A IMAGEM */}
             <div className="absolute inset-0 flex flex-col items-start justify-end p-6 pb-20 text-white md:justify-center md:p-12 lg:p-16">
