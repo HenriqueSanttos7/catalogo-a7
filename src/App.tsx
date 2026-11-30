@@ -1,11 +1,17 @@
 import MainLayout from "./layouts/MainLayout";
+import HeroBanner from "./components/catalog/HeroBanner";
+import Categorias from "./components/catalog/Categorias";
 
 export default function App() {
   return (
     <MainLayout>
-      <h2 className="text-2xl font-bold">Todos os produtos</h2>
+      <HeroBanner />
 
-      <p className="mt-1 text-sm text-gray-500">Explore nosso catálogo e monte seu pedido.</p>
+      <Categorias />
+
+      <section id="produtos" className="mt-10">
+        <h2 className="text-2xl font-semibold">Todos os produtos</h2>
+      </section>
     </MainLayout>
   );
 }
