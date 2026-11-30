@@ -8,7 +8,7 @@ export default function Header() {
   const navegacao = ["Categorias", "Produtos", "Novidades", "Destaques"];
 
   return (
-    <header className="sticky top-0 z-50 bg-white">
+    <header className="sticky top-0 z-50 border-b border-gray-200/50 bg-white/75 backdrop-blur-lg">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         <div className="grid h-20 grid-cols-[1fr_auto_1fr] items-center">
           {/* MENU MOBILE */}
@@ -43,7 +43,7 @@ export default function Header() {
           {/* NAVEGAÇÃO DESKTOP */}
           <nav className="hidden items-center gap-8 lg:flex">
             {navegacao.map((item) => (
-              <button key={item} type="button" className="text-sm font-medium transition-colors hover:text-primary">
+              <button key={item} type="button" className="text-x font-medium transition-colors hover:text-primary">
                 {item}
               </button>
             ))}

@@ -1,6 +1,7 @@
 import MainLayout from "./layouts/MainLayout";
 import HeroBanner from "./components/catalog/HeroBanner";
 import Categorias from "./components/catalog/Categorias";
+import ProdutosDestaque from "./components/catalog/ProdutosDestaque";
 
 export default function App() {
   return (
@@ -9,9 +10,7 @@ export default function App() {
 
       <Categorias />
 
-      <section id="produtos" className="mt-10">
-        <h2 className="text-2xl font-semibold">Todos os produtos</h2>
-      </section>
+      <ProdutosDestaque />
     </MainLayout>
   );
 }
