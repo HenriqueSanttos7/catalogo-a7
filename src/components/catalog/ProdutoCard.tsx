@@ -1,6 +1,7 @@
 
 import { ShoppingCart } from 'lucide-react'
 import type { Produto } from '../../types/Produto'
+import { Link } from 'react-router-dom'
 
 interface ProdutoCardProps {
     produto: Produto
@@ -32,16 +33,16 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
             )}
 
             {/* IMAGEM DO PRODUTO */}
-            <div className="aspect-square overflow-hidden bg-white p-4 pt-10">
-
+            <Link to={`/produto/${produto.id}`}
+                className="block aspect-square overflow-hidden bg-white p-4 pt-10">
+              
                 <img
                     src={produto.imagem}
                     alt={produto.nome}
                     loading="lazy"
                     className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
-
-            </div>
+            </Link>
 
             {/* INFORMAÇÕES DO PRODUTO */}
             <div className="flex flex-1 flex-col p-3 md:p-4">
@@ -53,7 +54,12 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
 
                 {/* NOME DO PRODUTO */}
                 <h3 className="mt-2 line-clamp-2 min-h-10 text-sm font-medium md:text-base">
-                    {produto.nome}
+                    <Link
+                        to={`/produto/${produto.id}`}
+                        className="transition-colors hover:text-primary-hover"
+                    >
+                        {produto.nome}
+                    </Link>
                 </h3>
 
                 {/* DISPONIBILIDADE */}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, ShoppingCart, X } from "lucide-react";
+import { Search, ShoppingCart, X, UserRound } from "lucide-react";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -11,7 +11,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-gray-200/50 bg-white/75 backdrop-blur-lg">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         <div className="grid h-20 grid-cols-[1fr_auto_1fr] items-center">
-          
+
           {/* MENU MOBILE */}
           <button
             type="button"
@@ -51,7 +51,8 @@ export default function Header() {
           </nav>
 
           {/* ÍCONES DE AÇÃO */}
-          <div className="flex items-center justify-self-end gap-5">
+          <div className="flex items-center justify-self-end gap-3 md:gap-5">
+
             {/* PESQUISA */}
             <button
               type="button"
@@ -66,10 +67,25 @@ export default function Header() {
               {searchOpen ? <X size={24} strokeWidth={2} /> : <Search size={24} strokeWidth={2} />}
             </button>
 
+            {/* USUÁRIO */}
+            <button 
+              type="button" 
+              aria-label="Abrir perfil" 
+              className="relative transition-colors hover:text-primary"
+            >
+              <UserRound size={24} strokeWidth={2} />
+            </button>
+
             {/* CARRINHO */}
-            <button type="button" aria-label="Abrir carrinho" className="relative transition-colors hover:text-primary">
+            <button
+              type="button" 
+              aria-label="Abrir carrinho" 
+              className="relative transition-colors hover:text-primary"
+            >
               <ShoppingCart size={24} strokeWidth={2} />
             </button>
+            
+    
           </div>
         </div>
 
@@ -89,7 +105,11 @@ export default function Header() {
       {menuOpen && (
         <nav className="border-t border-gray-100 bg-white p-4 lg:hidden">
           {navegacao.map((item) => (
-            <button key={item} type="button" onClick={() => setMenuOpen(false)} className="block w-full rounded-lg px-4 py-3 text-left text-sm transition-colors hover:bg-gray-50">
+            <button
+              key={item} 
+              type="button" 
+              onClick={() => setMenuOpen(false)} 
+              className="block w-full rounded-lg px-4 py-3 text-left text-sm transition-colors hover:bg-gray-50">
               {item}
             </button>
           ))}

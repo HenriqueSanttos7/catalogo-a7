@@ -14,4 +14,6 @@ export interface Produto {
   categoria: string;
   imagem: string;
   destaque: boolean;
+  imagens?: string[];
+  especificacoes?: Record<string, string>;
 }

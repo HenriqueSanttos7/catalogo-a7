@@ -18,6 +18,18 @@ export const produtos: Produto[] = [
     categoria: "audio",
     imagem: "/produtos/fone-jbl.jpg",
     destaque: true,
+
+    imagens: [
+      '/produtos/fone-jbl.jpg',
+      '/produtos/fone-jbl-2.jpg',
+      '/produtos/fone-jbl-3.jpg'
+    ],
+    especificacoes: {
+      'Marca': 'JBL',
+      'Modelo': 'Tune 520BT',
+      'Conectividade': 'Bluetooth',
+      'Cor': 'Preto',
+    },
   },
   {
     id: 2,
