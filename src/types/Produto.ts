@@ -1,3 +1,4 @@
+// Interface para representar um produto
 export interface Produto {
   id: number;
   codigo: string;
@@ -5,6 +6,10 @@ export interface Produto {
   marca: string;
   descricao: string;
   preco: number;
+  precoAntigo?: number;
+  precoCrediario?: number;
+  formaPagamento?: string;
+  promocaoSite?: boolean;
   estoque: number;
   categoria: string;
   imagem: string;

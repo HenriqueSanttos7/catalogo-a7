@@ -8,9 +8,12 @@ export default function ProdutosDestaque() {
 
   return (
     <section className="mt-10">
+
       {/* TÍTULO DA SEÇÃO */}
       <div className="mb-6 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold tracking-tight md:text-2xl">Produtos em destaque</h2>
+        <h2 className="text-xl font-semibold tracking-tight md:text-2xl">
+          Produtos em destaque
+        </h2>
 
         <Link to="/produtos" className="flex shrink-0 items-center gap-2 text-sm font-medium text-primary-hover">
           Ver todos

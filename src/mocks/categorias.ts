@@ -1,3 +1,5 @@
+// BANCO DE DADOS DE CATEGORIAS MOCKADAS
+
 import type { Categoria } from "../types/Categoria";
 
 export const categorias: Categoria[] = [

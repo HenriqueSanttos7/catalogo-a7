@@ -1,3 +1,5 @@
+// BANCO DE DADOS DE BANNERS MOCKADOS
+
 export const banners = [
   {
     id: 1,

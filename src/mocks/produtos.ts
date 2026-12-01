@@ -1,3 +1,5 @@
+// BANCO DE DADOS DE PRODUTOS MOCKADOS
+
 import type { Produto } from "../types/Produto";
 
 export const produtos: Produto[] = [
@@ -7,7 +9,11 @@ export const produtos: Produto[] = [
     nome: "Headphone Bluetooth JBL",
     marca: "JBL",
     descricao: "Fone de ouvido sem fio com conexão Bluetooth.",
-    preco: 249.9,
+    preco: 249.90,
+    precoAntigo: 299.90,
+    precoCrediario: 279.90,
+    formaPagamento: "no PIX",
+    promocaoSite: true,
     estoque: 15,
     categoria: "audio",
     imagem: "/produtos/fone-jbl.jpg",
@@ -20,6 +26,9 @@ export const produtos: Produto[] = [
     marca: "Logitech",
     descricao: "Mouse gamer com iluminação RGB.",
     preco: 129.9,
+    precoCrediario: 149.90,
+    formaPagamento: "no PIX",
+    promocaoSite: false,
     estoque: 20,
     categoria: "informatica",
     imagem: "/produtos/mouse-logitech.jpg",
@@ -31,7 +40,7 @@ export const produtos: Produto[] = [
     nome: "Apple iPhone 15 128GB",
     marca: "Apple",
     descricao: "Smartphone Apple com 128GB de armazenamento.",
-    preco: 3999.9,
+    preco: 3999.90,
     estoque: 8,
     categoria: "celulares",
     imagem: "/produtos/iphone.jpg",

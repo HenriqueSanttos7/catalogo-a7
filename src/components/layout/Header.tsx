@@ -11,6 +11,7 @@ export default function Header() {
     <header className="sticky top-0 z-50 border-b border-gray-200/50 bg-white/75 backdrop-blur-lg">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
         <div className="grid h-20 grid-cols-[1fr_auto_1fr] items-center">
+          
           {/* MENU MOBILE */}
           <button
             type="button"
@@ -37,7 +38,7 @@ export default function Header() {
           <a href="/" className="flex items-center gap-3 justify-self-center lg:justify-self-start">
             <img src="/catalogo-a7.svg" alt="Catálogo A7" className="h-12 w-auto" />
 
-            <span className="whitespace-nowrap text-xl font-semibold tracking-tight text-primary">Catálogo A7</span>
+            <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-primary">Catálogo A7</span>
           </a>
 
           {/* NAVEGAÇÃO DESKTOP */}
