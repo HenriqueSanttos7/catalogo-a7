@@ -84,12 +84,12 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
                     {/* PREÇO PRINCIPAL */}
                     <div className="flex flex-wrap items-baseline gap-x-2">
 
-                        <p className="text-xl font-bold tracking-tight text-primary-hover md:text-2xl">
+                        <p className="text-xl font-bold tracking-tight text-bluenavy md:text-2xl">
                             {formatarPreco(produto.preco)}
                         </p>
 
                         {produto.formaPagamento && (
-                            <span className="text-xs font-medium text-primary-hover">
+                            <span className="text-xs font-medium text-bluenavy">
                                 {produto.formaPagamento}
                             </span>
                         )}
