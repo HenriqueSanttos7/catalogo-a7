@@ -8,9 +8,9 @@
   --color-primary: #0095d9;
   --color-primary-hover: #2687be;
   --color-secondary: #79c9fa;
-  --color-background: #f5f7fa;
+  --color-background: #eaf0f8;
   --color-foreground: #26343d;
-  --color-bluenavy: #001F59;
+  --color-bluenavy: #002872;
 }
 
 @layer base {

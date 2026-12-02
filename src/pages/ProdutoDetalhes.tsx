@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom'
 import { Heart, ShoppingCart, Minus, Plus, Truck, ChevronRight, Package } from 'lucide-react'
 
 import { produtos } from '../mocks/produtos'
+import ProdutosSemelhantes from '../components/catalog/ProdutosSemelhantes'
 
 export default function ProdutoDetalhes() {
 
@@ -183,7 +184,7 @@ export default function ProdutoDetalhes() {
 
                         <div className="flex flex-wrap items-baseline gap-2">
 
-                            <p className="text-4xl font-bold tracking-tight text-primary-hover">
+                            <p className="text-4xl font-bold tracking-tight text-bluenavy">
                                 {formatarPreco(produto.preco)}
                             </p>
 
@@ -288,6 +289,9 @@ export default function ProdutoDetalhes() {
 
                 </div>
             )}
+
+            {/* PRODUTOS SEMELHANTES */}
+            <ProdutosSemelhantes produtoAtual={produto} />
 
         </section>
     )

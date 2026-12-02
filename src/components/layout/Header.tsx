@@ -36,7 +36,7 @@ export default function Header() {
 
           {/* LOGO DO CATÁLOGO */}
           <a href="/" className="flex items-center gap-3 justify-self-center lg:justify-self-start">
-            <img src="/catalogo-a7.svg" alt="Catálogo A7" className="h-12 w-auto" />
+            <img src="/catalogo-a7-2.svg" alt="Catálogo A7" className="h-10 w-auto" />
 
             <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-primary">Catálogo A7</span>
           </a>
