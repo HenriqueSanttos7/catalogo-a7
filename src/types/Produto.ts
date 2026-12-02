@@ -10,6 +10,7 @@ export interface Produto {
   precoCrediario?: number;
   formaPagamento?: string;
   promocaoSite?: boolean;
+  novidade?: boolean;
   estoque: number;
   categoria: string;
   imagem: string;

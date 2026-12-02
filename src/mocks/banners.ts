@@ -8,7 +8,7 @@ export const banners = [
     titulo: "Som que acompanha você.",
     subtitulo: "Fones de Ouvido",
     botao: "Ver fones",
-    categoria: "/categoria/fones",
+    categoria: "/categoria/audio",
   },
   {
     id: 2,
@@ -17,7 +17,7 @@ export const banners = [
     titulo: "Desempenho para todos os desafios.",
     subtitulo: "Notebook",
     botao: "Ver notebooks",
-    categoria: "/categoria/notebooks",
+    categoria: "/categoria/informatica",
   },
   {
     id: 3,
