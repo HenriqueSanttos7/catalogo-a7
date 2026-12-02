@@ -1,6 +1,7 @@
 
 import { ShoppingCart } from 'lucide-react'
 import type { Produto } from '../../types/Produto'
+import { useCarrinhoStore } from '../../stores/carrinhoStore'
 import { Link } from 'react-router-dom'
 
 interface ProdutoCardProps {
@@ -21,6 +22,11 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
     const temDesconto =
         produto.precoAntigo !== undefined &&
         produto.precoAntigo > produto.preco
+
+    // ADICIONAR PRODUTO AO CARRINHO
+    const adicionarProduto = useCarrinhoStore(
+    state => state.adicionarProduto
+)
 
     return (
         <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-all duration-300 hover:shadow-lg">
@@ -119,6 +125,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
                         type="button"
                         disabled={produto.estoque <= 0}
                         className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-2 py-3 text-xs font-medium text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                        onClick={() => adicionarProduto(produto)}
                     >
                         <ShoppingCart size={17} strokeWidth={1.5} />
                         Adicionar
