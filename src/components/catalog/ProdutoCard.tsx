@@ -23,12 +23,12 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
   const adicionarProduto = useCarrinhoStore((state) => state.adicionarProduto);
 
   return (
-    <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-all duration-300 hover:shadow-lg">
+    <article className="card-hover group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
       {/* FAIXA PROMOCIONAL */}
       {produto.promocaoSite && <div className="absolute inset-x-0 top-0 z-10 bg-primary-hover px-2 py-2 text-center text-[10px] font-semibold tracking-wide text-white md:text-xs">OFERTA EXCLUSIVA SITE</div>}
 
       {/* IMAGEM DO PRODUTO */}
-      <Link to={`/produto/${produto.id}`} className="block aspect-square overflow-hidden bg-white p-4 pt-10">
+      <Link to={`/produto/${produto.id}`} className="h-full w-full object-contain transition-transform duration-400 ease-out group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none">
         <img src={produto.imagem} alt={produto.nome} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
       </Link>
 

@@ -51,7 +51,11 @@ dialog[open] {
   }
 }
 
-/* BOTÃO COM PREENCHIMENTO ANIMADO */
+/* =========================================
+   ANIMAÇÕES - CATÁLOGO A7
+========================================= */
+
+/* BOTÃO COM PREENCHIMENTO LATERAL */
 
 .btn-slide {
   position: relative;
@@ -63,8 +67,8 @@ dialog[open] {
   color: white;
 
   transition:
-    color 0.4s ease,
-    transform 0.15s ease;
+    color 400ms ease,
+    transform 150ms ease;
 }
 
 .btn-slide::before {
@@ -79,15 +83,23 @@ dialog[open] {
   border-radius: 0 50px 50px 0;
 
   transform: translateX(-100%);
-  transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.3, 1);
+  transition: transform 450ms cubic-bezier(0.22, 0.8, 0.3, 1);
 }
 
-.btn-slide:not(:disabled):hover::before,
+@media (hover: hover) {
+  .btn-slide:not(:disabled):hover::before {
+    transform: translateX(0);
+  }
+
+  .btn-slide:not(:disabled):hover {
+    color: var(--color-primary-hover);
+  }
+}
+
 .btn-slide:not(:disabled):focus-visible::before {
   transform: translateX(0);
 }
 
-.btn-slide:not(:disabled):hover,
 .btn-slide:not(:disabled):focus-visible {
   color: var(--color-primary-hover);
 }
@@ -96,9 +108,159 @@ dialog[open] {
   transform: scale(0.97);
 }
 
+/* ELEVAÇÃO DOS CARDS */
+
+.card-hover {
+  transition:
+    transform 300ms ease,
+    box-shadow 300ms ease;
+}
+
+@media (hover: hover) {
+  .card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgb(0 0 0 / 8%);
+  }
+}
+
+/* SUBLINHADO DOS LINKS */
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+
+  transition: color 250ms ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+
+  bottom: -6px;
+  left: 0;
+
+  width: 100%;
+  height: 2px;
+
+  background-color: var(--color-primary);
+  border-radius: 999px;
+
+  transform: scaleX(0);
+  transform-origin: left;
+
+  transition: transform 250ms ease;
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--color-primary-hover);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after,
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* PULSAÇÃO DOS FAVORITOS */
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.28);
+  }
+  70% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.heart-pop {
+  animation: heart-pop 350ms ease;
+}
+
+/* ANIMAÇÃO DO CONTADOR DO CARRINHO */
+
+@keyframes cart-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cart-bump {
+  animation: cart-bump 300ms ease;
+}
+
+/* APARECIMENTO DURANTE A ROLAGEM */
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+
+  transition:
+    opacity 500ms ease,
+    transform 500ms ease;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* TRANSIÇÃO ENTRE PÁGINAS */
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: page-enter 250ms ease-out both;
+}
+
+/* ACESSIBILIDADE */
+
 @media (prefers-reduced-motion: reduce) {
   .btn-slide,
-  .btn-slide::before {
+  .btn-slide::before,
+  .card-hover,
+  .nav-link,
+  .nav-link::after,
+  .scroll-reveal {
     transition: none;
+  }
+
+  .card-hover:hover,
+  .btn-slide:not(:disabled):active {
+    transform: none;
+  }
+
+  .heart-pop,
+  .cart-bump,
+  .page-enter {
+    animation: none;
+  }
+
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
   }
 }

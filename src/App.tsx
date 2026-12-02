@@ -13,12 +13,20 @@ import TodasCategorias from "./pages/TodasCategorias";
 
 import Carrinho from "./pages/Carrinho";
 
+import ScrollReveal from "./components/ui/ScrollReveal";
+
 function Home() {
   return (
     <>
       <HeroBanner />
-      <Categorias />
-      <ProdutosDestaque />
+
+      <ScrollReveal>
+        <Categorias />
+      </ScrollReveal>
+
+      <ScrollReveal delay={100}>
+        <ProdutosDestaque />
+      </ScrollReveal>
     </>
   );
 }

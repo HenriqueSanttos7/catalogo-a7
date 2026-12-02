@@ -156,7 +156,7 @@ export default function MiniCarrinho({ aberto, fechar }: MiniCarrinhoProps) {
             <p className="mt-2 text-xs text-gray-500">Frete e condições comerciais a confirmar.</p>
 
             {/* IR PARA O CARRINHO */}
-            <Link to="/carrinho" onClick={fechar} className="mt-5 flex w-full items-center justify-center gap-3 rounded-xl bg-primary px-4 py-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover">
+            <Link to="/carrinho" onClick={fechar} className="btn-slide mt-5 flex w-full items-center justify-center gap-3 rounded-xl px-4 py-4 text-sm font-medium">
               Ir para o carrinho
               <ArrowRight size={19} strokeWidth={1.5} />
             </Link>

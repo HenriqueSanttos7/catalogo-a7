@@ -6,6 +6,8 @@ import { produtos } from "../mocks/produtos";
 import ProdutosSemelhantes from "../components/catalog/ProdutosSemelhantes";
 import { useCarrinhoStore } from "../stores/carrinhoStore";
 
+import ScrollReveal from "../components/ui/ScrollReveal";
+
 export default function ProdutoDetalhes() {
   const { id } = useParams();
 
@@ -59,7 +61,7 @@ export default function ProdutoDetalhes() {
           <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white">
             {/* FAVORITAR */}
             <button type="button" aria-label={favorito ? "Remover dos favoritos" : "Favoritar produto"} aria-pressed={favorito} onClick={() => setFavorito((prev) => !prev)} className="absolute right-4 top-4 z-10 rounded-full border border-gray-200 bg-white p-3 transition-colors hover:border-red-400">
-              <Heart size={24} strokeWidth={1.5} className={favorito ? "fill-red-500 text-red-500" : "text-gray-600"} />
+              <Heart size={24} strokeWidth={1.5} className={favorito ? "heart-pop fill-red-500 text-red-500" : "text-gray-600"} />
             </button>
 
             <img src={imagens[imagemAtual]} alt={produto.nome} className="aspect-square w-full object-contain p-8 transition-transform duration-500 hover:scale-110" />
@@ -136,7 +138,7 @@ export default function ProdutoDetalhes() {
               </button>
             </div>
 
-            <button type="button" disabled={produto.estoque <= 0} onClick={() => adicionarProduto(produto, quantidade)} className="flex flex-1 items-center justify-center gap-3 rounded-xl bg-primary px-5 py-4 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50">
+            <button type="button" disabled={produto.estoque <= 0} onClick={() => adicionarProduto(produto, quantidade)} className="btn-slide flex flex-1 items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-medium disabled:opacity-50">
               <ShoppingCart size={22} strokeWidth={1.5} />
               Adicionar ao carrinho
             </button>
@@ -168,7 +170,9 @@ export default function ProdutoDetalhes() {
       )}
 
       {/* PRODUTOS SEMELHANTES */}
-      <ProdutosSemelhantes produtoAtual={produto} />
+      <ScrollReveal>
+        <ProdutosSemelhantes produtoAtual={produto} />
+      </ScrollReveal>
     </section>
   );
 }

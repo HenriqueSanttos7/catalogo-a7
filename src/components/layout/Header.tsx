@@ -72,7 +72,7 @@ export default function Header() {
           {/* NAVEGAÇÃO DESKTOP */}
           <nav className="hidden items-center gap-8 lg:flex">
             {navegacao.map((item) => (
-              <Link key={item.rota} to={item.rota} className="text-sm font-medium transition-colors hover:text-primary">
+              <Link key={item.rota} to={item.rota} className="nav-link text-sm font-medium">
                 {item.nome}
               </Link>
             ))}
@@ -114,7 +114,11 @@ export default function Header() {
             >
               <ShoppingCart size={24} strokeWidth={1.5} />
 
-              {totalItens > 0 && <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">{totalItens > 99 ? "99+" : totalItens}</span>}
+              {totalItens > 0 && (
+                <span key={totalItens} className="cart-bump absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
+                  {totalItens > 99 ? "99+" : totalItens}
+                </span>
+              )}
             </button>
           </div>
         </div>
