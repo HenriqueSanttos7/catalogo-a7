@@ -28,8 +28,8 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
       {produto.promocaoSite && <div className="absolute inset-x-0 top-0 z-10 bg-primary-hover px-2 py-2 text-center text-[10px] font-semibold tracking-wide text-white md:text-xs">OFERTA EXCLUSIVA SITE</div>}
 
       {/* IMAGEM DO PRODUTO */}
-      <Link to={`/produto/${produto.id}`} className="h-full w-full object-contain transition-transform duration-400 ease-out group-hover:scale-105 motion-reduce:transform-none motion-reduce:transition-none">
-        <img src={produto.imagem} alt={produto.nome} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" />
+      <Link to={`/produto/${produto.id}`} className="block aspect-square shrink-0 overflow-hidden bg-white p-4 pt-10">
+        <img src={produto.imagem} alt={produto.nome} loading="lazy" className="h-full w-full object-contain transition-transform duration-400 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
       </Link>
 
       {/* INFORMAÇÕES DO PRODUTO */}
