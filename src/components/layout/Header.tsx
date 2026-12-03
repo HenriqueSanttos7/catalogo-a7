@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Search, ShoppingCart, X, UserRound, House, LayoutGrid } from "lucide-react"; //ICONES
 import { Link, NavLink, useNavigate } from "react-router-dom";
-
+import { empresa } from "../../mocks/empresa";
 import { useCarrinhoStore } from "../../stores/carrinhoStore";
 import MiniCarrinho from "../cart/MiniCarrinho";
 import FavoritosHeader from "./FavoritosHeader";
@@ -65,23 +65,9 @@ export default function Header() {
 
             {/* LOGO DO CATÁLOGO */}
             <a href="/" className="flex items-center gap-3 justify-self-center lg:justify-self-start">
-              <span
-                role="img"
-                aria-label="Catálogo A7"
-                className="block h-10 w-10 shrink-0 bg-primary"
-                style={{
-                  WebkitMaskImage: "url('/catalogo-a7.svg')",
-                  maskImage: "url('/catalogo-a7.svg')",
-                  WebkitMaskPosition: "center",
-                  maskPosition: "center",
-                  WebkitMaskRepeat: "no-repeat",
-                  maskRepeat: "no-repeat",
-                  WebkitMaskSize: "contain",
-                  maskSize: "contain",
-                }}
-              />
+              <img src={empresa.logo} alt="Catálogo A7" className="block h-10 w-10 shrink-0 object-contain" />
 
-              <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-primary">Catálogo A7</span>
+              <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-primary">{empresa.nome}</span>
             </a>
 
             {/* NAVEGAÇÃO DESKTOP */}
@@ -115,7 +101,7 @@ export default function Header() {
               </button>
 
               {/* FAVORITOS DESKTOP */}
-              <FavoritosHeader />
+              {empresa.funcionalidades.favoritos && <FavoritosHeader />}
 
               {/* CARRINHO */}
               <button
@@ -141,7 +127,7 @@ export default function Header() {
             </div>
 
             {/* FAVORITOS MOBILE */}
-            <FavoritosHeader className="justify-self-end md:hidden" />
+            {empresa.funcionalidades.favoritos && <FavoritosHeader className="justify-self-end md:hidden" />}
           </div>
 
           {/* CAMPO DE PESQUISA EXPANSÍVEL */}
@@ -170,7 +156,7 @@ export default function Header() {
         {menuOpen && (
           <nav className="border-t border-gray-100 bg-white p-4 lg:hidden">
             {navegacao.map((item) => (
-              <Link key={item.rota} to={item.rota} onClick={() => setMenuOpen(false)} className="block w-full rounded-lg px-4 py-3 text-left text-sm transition-colors hover:bg-gray-50">
+              <Link key={item.rota} to={item.rota} onClick={() => setMenuOpen(false)} className="block w-full rounded-lg px-4 py-3 text-left text-base transition-colors hover:bg-gray-50">
                 {item.nome}
               </Link>
             ))}

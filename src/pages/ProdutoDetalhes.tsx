@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ShoppingCart, Minus, Plus, Truck, ChevronRight, Package } from "lucide-react";
-
+import { empresa } from "../mocks/empresa";
 import { produtos } from "../mocks/produtos";
 import ProdutosSemelhantes from "../components/catalog/ProdutosSemelhantes";
 import { useCarrinhoStore } from "../stores/carrinhoStore";
@@ -93,13 +93,17 @@ export default function ProdutoDetalhes() {
           </div>
 
           {/* INFORMAÇÕES DE FRETE */}
-          <div className="mt-5 flex items-center gap-2 border-t border-gray-200 pt-4 text-sm">
-            <Truck size={20} strokeWidth={1.5} className="shrink-0 text-green-700" />
+          {empresa.frete.exibirAviso && (
+            <div className="mt-5 flex items-center gap-2 border-t border-gray-200 pt-4 text-sm">
+              <Truck size={20} strokeWidth={1.5} className="shrink-0 text-green-700" />
 
-            <p className="text-gray-500">
-              <span className="font-bold text-green-700">Frete grátis*</span> em compras acima de <strong>R$ 550,00</strong>
-            </p>
-          </div>
+              <p className="text-gray-500">
+                <span className="font-medium text-green-700">{empresa.frete.mensagem}</span>
+
+                {empresa.frete.freteGratis && <strong> {formatarPreco(empresa.frete.valorMinimo)}</strong>}
+              </p>
+            </div>
+          )}
 
           {/* PREÇOS */}
           <div className="mt-6 border-y border-gray-200 py-6">

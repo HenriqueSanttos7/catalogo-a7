@@ -1,0 +1,51 @@
+export interface Empresa {
+  id: number;
+  nome: string;
+  descricao: string;
+  segmento: string;
+  logo: string;
+  favicon: string;
+
+  identidadeVisual: {
+    primary: string;
+    primaryHover: string;
+    secondary: string;
+    background: string;
+    foreground: string;
+    fonte: string;
+  };
+
+  telefone: string;
+  whatsapp: string;
+  email: string;
+  endereco: string;
+  horarioFuncionamento: string;
+
+  redesSociais: {
+    instagram?: string;
+    facebook?: string;
+  };
+
+  permiteEntrega: boolean;
+  permiteRetirada: boolean;
+  formasPagamento: string[];
+
+  frete: {
+    exibirAviso: boolean;
+    freteGratis: boolean;
+    valorMinimo: number;
+    mensagem: string;
+  };
+
+  funcionalidades: {
+    exibirPrecos: boolean;
+    carrinho: boolean;
+    favoritos: boolean;
+    pedidosWhatsApp: boolean;
+    novidades: boolean;
+    destaques: boolean;
+    login: boolean;
+  };
+
+  modalidade: "catalogo" | "orcamento" | "cardapio";
+}

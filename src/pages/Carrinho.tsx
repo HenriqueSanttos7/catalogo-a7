@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ShoppingCart, Minus, Plus, Trash2, ArrowLeft, ChevronRight } from "lucide-react";
 import EnviarPedido from "../components/cart/EnviarPedido";
 import { useCarrinhoStore } from "../stores/carrinhoStore";
+import { empresa } from "../mocks/empresa";
 
 export default function Carrinho() {
   const itens = useCarrinhoStore((state) => state.itens);
@@ -148,7 +149,7 @@ export default function Carrinho() {
             <p className="mt-3 text-xs leading-relaxed text-gray-500">Valores sujeitos à confirmação de estoque e condições comerciais.</p>
 
             {/* ENVIO DO PEDIDO */}
-            <EnviarPedido />
+            {empresa.funcionalidades.pedidosWhatsApp && <EnviarPedido />}
 
             <Link to="/produtos" className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-3 text-sm font-medium text-primary-hover transition-colors hover:bg-blue-50">
               <ArrowLeft size={18} />
