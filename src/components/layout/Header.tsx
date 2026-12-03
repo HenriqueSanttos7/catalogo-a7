@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Search, ShoppingCart, X, UserRound, House, LayoutGrid, Heart } from "lucide-react"; //ICONES
+import { Search, ShoppingCart, X, UserRound, House, LayoutGrid } from "lucide-react"; //ICONES
 import { Link, NavLink, useNavigate } from "react-router-dom";
 
 import { useCarrinhoStore } from "../../stores/carrinhoStore";
 import MiniCarrinho from "../cart/MiniCarrinho";
+import FavoritosHeader from "./FavoritosHeader";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -113,6 +114,9 @@ export default function Header() {
                 <UserRound size={24} strokeWidth={2} />
               </button>
 
+              {/* FAVORITOS DESKTOP */}
+              <FavoritosHeader />
+
               {/* CARRINHO */}
               <button
                 type="button"
@@ -126,7 +130,7 @@ export default function Header() {
                 aria-expanded={carrinhoAberto}
                 className="relative transition-colors hover:text-primary"
               >
-                <ShoppingCart size={24} strokeWidth={1.5} />
+                <ShoppingCart size={24} strokeWidth={2} />
 
                 {totalItens > 0 && (
                   <span key={totalItens} className="cart-bump absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
@@ -137,9 +141,7 @@ export default function Header() {
             </div>
 
             {/* FAVORITOS MOBILE */}
-            <button type="button" aria-label="Meus favoritos" className="relative justify-self-end text-foreground transition-colors hover:text-bluenavy md:hidden">
-              <Heart size={24} strokeWidth={1.5} />
-            </button>
+            <FavoritosHeader className="justify-self-end md:hidden" />
           </div>
 
           {/* CAMPO DE PESQUISA EXPANSÍVEL */}
@@ -152,7 +154,7 @@ export default function Header() {
                 }}
                 className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white/80 px-4 py-3"
               >
-                <Search size={20} strokeWidth={1.5} className="shrink-0 text-gray-400" />
+                <Search size={20} strokeWidth={2} className="shrink-0 text-gray-400" />
 
                 <input autoFocus type="search" placeholder="Buscar por nome, código ou marca..." aria-label="Buscar produtos" value={busca} onChange={(event) => setBusca(event.target.value)} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
 
@@ -183,7 +185,7 @@ export default function Header() {
       <nav aria-label="Navegação mobile" className="mobile-nav fixed inset-x-4 bottom-4 z-50 flex items-center justify-around rounded-2xl border border-white/70 bg-white/75 px-2 py-3 shadow-xl backdrop-blur-xl md:hidden">
         {/* INÍCIO */}
         <NavLink to="/" end onClick={() => setSearchOpen(false)} className="mobile-nav-item">
-          <House size={23} strokeWidth={1.6} />
+          <House size={23} strokeWidth={2} />
           <span>Início</span>
         </NavLink>
 

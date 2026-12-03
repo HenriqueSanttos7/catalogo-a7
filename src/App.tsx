@@ -10,8 +10,8 @@ import ProdutoDetalhes from "./pages/ProdutoDetalhes";
 import Produtos from "./pages/Produtos";
 
 import TodasCategorias from "./pages/TodasCategorias";
-
 import Carrinho from "./pages/Carrinho";
+import Favoritos from "./pages/Favoritos";
 
 import ScrollReveal from "./components/ui/ScrollReveal";
 import ScrollToTop from "./components/layout/ScrollToTop";
@@ -80,6 +80,8 @@ export default function App() {
           <Route path="/destaques" element={<Produtos key="destaques" modo="destaques" />} />
 
           <Route path="/carrinho" element={<Carrinho />} />
+
+          <Route path="/favoritos" element={<Favoritos />} />
         </Routes>
       </MainLayout>
     </>

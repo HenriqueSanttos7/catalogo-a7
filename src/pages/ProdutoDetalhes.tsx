@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { Heart, ShoppingCart, Minus, Plus, Truck, ChevronRight, Package } from "lucide-react";
+import { ShoppingCart, Minus, Plus, Truck, ChevronRight, Package } from "lucide-react";
 
 import { produtos } from "../mocks/produtos";
 import ProdutosSemelhantes from "../components/catalog/ProdutosSemelhantes";
 import { useCarrinhoStore } from "../stores/carrinhoStore";
+import BotaoFavorito from "../components/ui/BotaoFavorito";
 
 import ScrollReveal from "../components/ui/ScrollReveal";
 
@@ -13,7 +14,6 @@ export default function ProdutoDetalhes() {
 
   const [imagemAtual, setImagemAtual] = useState(0);
   const [quantidade, setQuantidade] = useState(1);
-  const [favorito, setFavorito] = useState(false);
 
   const produto = produtos.find((item) => String(item.id) === id);
 
@@ -59,10 +59,8 @@ export default function ProdutoDetalhes() {
         {/* GALERIA DE IMAGENS */}
         <div className="min-w-0">
           <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white">
-            {/* FAVORITAR */}
-            <button type="button" aria-label={favorito ? "Remover dos favoritos" : "Favoritar produto"} aria-pressed={favorito} onClick={() => setFavorito((prev) => !prev)} className="absolute right-4 top-4 z-10 rounded-full border border-gray-200 bg-white p-3 transition-colors hover:border-red-400">
-              <Heart size={24} strokeWidth={1.5} className={favorito ? "heart-pop fill-red-500 text-red-500" : "text-gray-600"} />
-            </button>
+            {/* FAVORITAR PRODUTO */}
+            <BotaoFavorito produto={produto} tamanho={24} className="absolute right-4 top-4 z-10" />
 
             <img src={imagens[imagemAtual]} alt={produto.nome} className="aspect-square w-full object-contain p-8 transition-transform duration-500 hover:scale-110" />
           </div>
