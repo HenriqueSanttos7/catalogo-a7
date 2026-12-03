@@ -5,12 +5,11 @@
 @theme {
   --font-sans: "Google Sans", Arial, sans-serif;
 
-  --color-primary: #0095d9;
-  --color-primary-hover: #2687be;
-  --color-secondary: #79c9fa;
+  --color-primary: #002872;
+  --color-primary-hover: #001f5b;
+  --color-secondary: #f5f7fa;
   --color-background: #eaf0f8;
   --color-foreground: #26343d;
-  --color-bluenavy: #002872;
 }
 
 @layer base {
@@ -261,6 +260,97 @@ dialog[open] {
 
   .scroll-reveal {
     opacity: 1;
+    transform: none;
+  }
+}
+
+/* =========================================
+   NAVEGAÇÃO FLUTUANTE MOBILE
+========================================= */
+
+.mobile-nav {
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+
+  box-shadow:
+    0 8px 32px rgb(0 0 0 / 12%),
+    0 2px 8px rgb(0 0 0 / 4%);
+
+  animation: mobile-nav-enter 400ms ease-out;
+}
+
+.mobile-nav-item {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 48px;
+  gap: 5px;
+  padding: 5px 0;
+
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 500;
+
+  transition:
+    color 200ms ease,
+    background-color 200ms ease,
+    transform 150ms ease;
+}
+
+.mobile-nav-item > svg,
+.mobile-nav-item > div {
+  transition: transform 200ms ease;
+}
+
+.mobile-nav-item[aria-current="page"],
+.mobile-nav-active {
+  color: var(--color-bluenavy);
+  font-weight: 600;
+}
+
+.mobile-nav-item[aria-current="page"]::after,
+.mobile-nav-active::after {
+  content: "";
+  position: absolute;
+  bottom: -5px;
+
+  width: 14px;
+  height: 3px;
+  border-radius: 999px;
+
+  background-color: var(--color-bluenavy);
+}
+
+.mobile-nav-item:active {
+  transform: scale(0.9);
+}
+
+@keyframes mobile-nav-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav {
+    animation: none;
+  }
+
+  .mobile-nav-item {
+    transition: none;
+  }
+
+  .mobile-nav-item:active {
     transform: none;
   }
 }

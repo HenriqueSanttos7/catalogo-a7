@@ -14,6 +14,7 @@ import TodasCategorias from "./pages/TodasCategorias";
 import Carrinho from "./pages/Carrinho";
 
 import ScrollReveal from "./components/ui/ScrollReveal";
+import ScrollToTop from "./components/layout/ScrollToTop";
 
 function Home() {
   return (
@@ -45,12 +46,15 @@ function RotaCategoria() {
 
 export default function App() {
   return (
-    <MainLayout>
+    <>
+      <ScrollToTop />
       <Toaster
         position="bottom-right"
         richColors
         closeButton
         duration={3000}
+        offset={24}
+        mobileOffset={{ bottom: 110 }}
         toastOptions={{
           style: {
             width: "360px",
@@ -59,23 +63,25 @@ export default function App() {
         }}
       />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
+      <MainLayout>
+        <Routes>
+          <Route path="/" element={<Home />} />
 
-        <Route path="/produto/:id" element={<RotaProduto />} />
+          <Route path="/produto/:id" element={<RotaProduto />} />
 
-        <Route path="/produtos" element={<Produtos key="todos" />} />
+          <Route path="/produtos" element={<Produtos key="todos" />} />
 
-        <Route path="/categoria/:slug" element={<RotaCategoria />} />
+          <Route path="/categoria/:slug" element={<RotaCategoria />} />
 
-        <Route path="/categorias" element={<TodasCategorias />} />
+          <Route path="/categorias" element={<TodasCategorias />} />
 
-        <Route path="/novidades" element={<Produtos key="novidades" modo="novidades" />} />
+          <Route path="/novidades" element={<Produtos key="novidades" modo="novidades" />} />
 
-        <Route path="/destaques" element={<Produtos key="destaques" modo="destaques" />} />
+          <Route path="/destaques" element={<Produtos key="destaques" modo="destaques" />} />
 
-        <Route path="/carrinho" element={<Carrinho />} />
-      </Routes>
-    </MainLayout>
+          <Route path="/carrinho" element={<Carrinho />} />
+        </Routes>
+      </MainLayout>
+    </>
   );
 }

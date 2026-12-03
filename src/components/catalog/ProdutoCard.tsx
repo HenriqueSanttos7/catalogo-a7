@@ -25,7 +25,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
   return (
     <article className="card-hover group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
       {/* FAIXA PROMOCIONAL */}
-      {produto.promocaoSite && <div className="absolute inset-x-0 top-0 z-10 bg-primary-hover px-2 py-2 text-center text-[10px] font-semibold tracking-wide text-white md:text-xs">OFERTA EXCLUSIVA SITE</div>}
+      {produto.promocaoSite && <div className="absolute inset-x-0 top-0 z-10 bg-primary px-2 py-2 text-center text-[10px] font-semibold tracking-wide text-white md:text-xs">OFERTA EXCLUSIVA SITE</div>}
 
       {/* IMAGEM DO PRODUTO */}
       <Link to={`/produto/${produto.id}`} className="block aspect-square shrink-0 overflow-hidden bg-white p-4 pt-10">
@@ -62,9 +62,9 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
 
           {/* PREÇO PRINCIPAL */}
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <p className="text-xl font-bold tracking-tight text-bluenavy md:text-2xl">{formatarPreco(produto.preco)}</p>
+            <p className="text-lg font-bold tracking-tight text-primary md:text-2xl">{formatarPreco(produto.preco)}</p>
 
-            {produto.formaPagamento && <span className="text-xs font-medium text-bluenavy">{produto.formaPagamento}</span>}
+            {produto.formaPagamento && <span className="text-sm font-medium text-primary">{produto.formaPagamento}</span>}
           </div>
 
           {/* PREÇO NO CREDIÁRIO */}
