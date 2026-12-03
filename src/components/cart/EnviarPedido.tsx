@@ -64,13 +64,13 @@ export default function EnviarPedido() {
 
         subtotalCentavos += totalCentavos;
 
-        return [`*${quantidade}x ${produto.nome}*`, `*Código:* ${produto.codigo}`, preco !== undefined ? `*Valor:* ${formatarPreco(totalCentavos / 100)}` : "*Valor:* A consultar"].join("\n");
+        return [`> *${quantidade}x ${produto.nome}*`, `> *Código:* ${produto.codigo}`, preco !== undefined ? `> *Valor:* ${formatarPreco(totalCentavos / 100)}` : "> *Valor:* A consultar"].join("\n");
       })
       .join("\n\n");
 
     const separador = "----------------------------------------";
 
-    const mensagem = ["--------- *NOVO PEDIDO* ---------", `_${empresa.nome}_`, "", "*PRODUTO (S):*", listaProdutos, separador, valoresPendentes ? "*Subtotal estimado: A confirmar*" : `*Subtotal estimado: ${formatarPreco(subtotalCentavos / 100)}*`, separador, "", "*DADOS DO CLIENTE:*", `*Nome:* ${nome.trim()}`, `*Telefone:* ${telefone}`, `*Forma de Pgto:* ${pagamento}`, "", "*ENTREGA OU RETIRADA*", `*Recebimento:* ${recebimento === "entrega" ? "Entrega" : "Retirada na loja"}`, ...(recebimento === "entrega" ? [`*Endereço:* ${endereco.trim()}`] : []), "", `*Observações:* ${observacao.trim() || "Nenhuma"}`, "", separador, "Aguardo a confirmação do pedido, valores e disponibilidade."].join("\n");
+    const mensagem = ["--------- *NOVO PEDIDO* ---------", `_${empresa.nome}_`, "", "*PRODUTO (S):*", listaProdutos, separador, valoresPendentes ? "*Subtotal estimado: A confirmar*" : `*Subtotal estimado: ${formatarPreco(subtotalCentavos / 100)}*`, separador, "", "*DADOS DO CLIENTE:*", `> *Nome:* ${nome.trim()}`, `> *Telefone:* ${telefone}`, `> *Forma de Pgto:* ${pagamento}`, "", "*ENTREGA OU RETIRADA*", `> *Recebimento:* ${recebimento === "entrega" ? "Entrega" : "Retirada na loja"}`, ...(recebimento === "entrega" ? [`> *Endereço:* ${endereco.trim()}`] : []), "", `*Observações:* ${observacao.trim() || "Nenhuma"}`, "", separador, "Aguardo a confirmação do pedido, valores e disponibilidade."].join("\n");
 
     const url = `https://wa.me/${empresa.whatsapp}?text=${encodeURIComponent(mensagem)}`;
 
