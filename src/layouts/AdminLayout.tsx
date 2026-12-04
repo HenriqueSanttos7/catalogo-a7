@@ -1,0 +1,60 @@
+import { useState } from "react";
+import { Menu, X, CircleUserRound } from "lucide-react";
+import { Outlet } from "react-router-dom";
+
+import AdminSidebar from "../components/admin/AdminSidebar";
+import { useEmpresaStore } from "../stores/empresaStore";
+
+export default function AdminLayout() {
+  const [menuAberto, setMenuAberto] = useState(false);
+
+  const empresa = useEmpresaStore((state) => state.configuracoes);
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* SIDEBAR DESKTOP */}
+      <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">
+        <AdminSidebar />
+      </div>
+
+      {/* SIDEBAR MOBILE */}
+      {menuAberto && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button type="button" aria-label="Fechar menu" onClick={() => setMenuAberto(false)} className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
+
+          <div className="relative h-full w-fit">
+            <AdminSidebar aoNavegar={() => setMenuAberto(false)} />
+
+            <button type="button" aria-label="Fechar menu" onClick={() => setMenuAberto(false)} className="absolute -right-12 top-4 rounded-full bg-white p-2">
+              <X size={22} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="lg:ml-64">
+        {/* HEADER ADMIN */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-gray-200 bg-white/85 px-4 backdrop-blur-lg md:px-8">
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Abrir menu" onClick={() => setMenuAberto(true)} className="lg:hidden">
+              <Menu size={24} />
+            </button>
+
+            <span className="text-sm font-medium">Painel administrativo</span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="hidden text-sm text-gray-500 sm:block">{empresa.nome}</span>
+
+            <CircleUserRound size={27} strokeWidth={1.5} className="text-primary" />
+          </div>
+        </header>
+
+        {/* CONTEÚDO DAS PÁGINAS */}
+        <main className="mx-auto max-w-6xl p-4 md:p-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

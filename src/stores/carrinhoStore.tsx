@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { CheckCircle } from "lucide-react";
 
 import type { Produto } from "../types/Produto";
+import { useEmpresaStore } from "./empresaStore";
 
 interface ItemCarrinho {
   produto: Produto;
@@ -40,6 +41,8 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
         const quantidadeAtual = existente?.quantidade ?? 0;
 
         const disponivel = Math.max(0, produto.estoque - quantidadeAtual);
+
+        const exibirPrecos = useEmpresaStore.getState().configuracoes.funcionalidades.exibirPrecos;
 
         if (disponivel === 0) {
           toast.warning("Limite de estoque atingido", {
@@ -88,14 +91,16 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
 
                 <p className="mt-1 line-clamp-2 text-sm text-gray-700">{produto.nome}</p>
 
-                <p className="mt-1 text-xs text-gray-500">
-                  {quantidadeAdicionada} un. ·{" "}
-                  {produto.preco.toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-                  {" / un."}
-                </p>
+                {exibirPrecos && (
+                  <p className="mt-1 text-xs text-gray-500">
+                    {quantidadeAdicionada} un. ·{" "}
+                    {produto.preco.toLocaleString("pt-BR", {
+                      style: "currency",
+                      currency: "BRL",
+                    })}
+                    {" / un."}
+                  </p>
+                )}
               </div>
             </div>,
           );

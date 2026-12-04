@@ -3,10 +3,18 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import "./index.css";
 import App from "./App.tsx";
-import { empresa } from "./mocks/empresa";
+import { useEmpresaStore } from "./stores/empresaStore.ts";
 import { aplicarTema } from "./utils/aplicarTema";
 
-aplicarTema(empresa);
+// APLICAR CONFIGURAÇÕES SALVAS
+aplicarTema(useEmpresaStore.getState().configuracoes)
+
+// ATUALIZAR TEMA AUTOMATICAMENTE
+useEmpresaStore.subscribe((state, anterior) => {
+    if (state.configuracoes !== anterior.configuracoes) {
+        aplicarTema(state.configuracoes)
+    }
+})
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

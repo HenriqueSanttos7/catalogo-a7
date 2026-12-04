@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ShoppingCart, Minus, Plus, Truck, ChevronRight, Package } from "lucide-react";
-import { empresa } from "../mocks/empresa";
+import { useEmpresaStore } from "../stores/empresaStore";
 import { produtos } from "../mocks/produtos";
+import { useFuncionalidades } from "../hooks/useFuncionalidades";
 import ProdutosSemelhantes from "../components/catalog/ProdutosSemelhantes";
 import { useCarrinhoStore } from "../stores/carrinhoStore";
 import BotaoFavorito from "../components/ui/BotaoFavorito";
@@ -11,12 +12,13 @@ import ScrollReveal from "../components/ui/ScrollReveal";
 
 export default function ProdutoDetalhes() {
   const { id } = useParams();
+  const empresa = useEmpresaStore((state) => state.configuracoes);
+  const funcionalidades = useFuncionalidades();
 
   const [imagemAtual, setImagemAtual] = useState(0);
   const [quantidade, setQuantidade] = useState(1);
 
   const produto = produtos.find((item) => String(item.id) === id);
-
   const adicionarProduto = useCarrinhoStore((state) => state.adicionarProduto);
 
   if (!produto) {
@@ -106,45 +108,55 @@ export default function ProdutoDetalhes() {
           )}
 
           {/* PREÇOS */}
-          <div className="mt-6 border-y border-gray-200 py-6">
-            {produto.precoAntigo !== undefined && produto.precoAntigo > produto.preco && (
-              <p className="text-sm text-gray-400">
-                De: <span className="line-through">{formatarPreco(produto.precoAntigo)}</span>
-              </p>
-            )}
+          {funcionalidades.exibirPrecos && (
+            <div className="mt-6 border-y border-gray-200 py-6">
+              {produto.precoAntigo !== undefined && produto.precoAntigo > produto.preco && (
+                <p className="text-sm text-gray-400">
+                  De: <span className="line-through">{formatarPreco(produto.precoAntigo)}</span>
+                </p>
+              )}
 
-            <div className="flex flex-wrap items-baseline gap-2">
-              <p className="text-4xl font-bold tracking-tight text-bluenavy">{formatarPreco(produto.preco)}</p>
+              <div className="flex flex-wrap items-baseline gap-2">
+                <p className="text-4xl font-bold tracking-tight text-bluenavy">{formatarPreco(produto.preco)}</p>
 
-              <span className="text-sm text-primary-hover">{produto.formaPagamento}</span>
+                <span className="text-sm text-primary-hover">{produto.formaPagamento}</span>
+              </div>
+
+              {produto.precoCrediario !== undefined && (
+                <p className="mt-2 text-sm text-gray-500">
+                  <strong>{formatarPreco(produto.precoCrediario)}</strong> no crediário
+                </p>
+              )}
             </div>
+          )}
 
-            {produto.precoCrediario !== undefined && (
-              <p className="mt-2 text-sm text-gray-500">
-                <strong>{formatarPreco(produto.precoCrediario)}</strong> no crediário
-              </p>
-            )}
-          </div>
+          {!funcionalidades.exibirPrecos && (
+            <div className="mt-6 border-y border-gray-200 py-6">
+              <p className="text-lg font-medium text-primary">Consulte preço.</p>
+            </div>
+          )}
 
           {/* QUANTIDADE E CARRINHO */}
-          <div className="mt-6 flex flex-wrap gap-3">
-            <div className="flex items-center rounded-xl border border-gray-200 bg-white">
-              <button type="button" aria-label="Diminuir quantidade" disabled={quantidade <= 1} onClick={() => setQuantidade((prev) => prev - 1)} className="p-4 disabled:opacity-30">
-                <Minus size={18} />
-              </button>
+          {funcionalidades.carrinho && (
+            <div className="mt-6 flex flex-wrap gap-3">
+              <div className="flex items-center rounded-xl border border-gray-200 bg-white">
+                <button type="button" aria-label="Diminuir quantidade" disabled={quantidade <= 1} onClick={() => setQuantidade((prev) => prev - 1)} className="p-4 disabled:opacity-30">
+                  <Minus size={18} />
+                </button>
 
-              <span className="min-w-8 text-center font-medium">{quantidade}</span>
+                <span className="min-w-8 text-center font-medium">{quantidade}</span>
 
-              <button type="button" aria-label="Aumentar quantidade" disabled={quantidade >= produto.estoque} onClick={() => setQuantidade((prev) => prev + 1)} className="p-4 disabled:opacity-30">
-                <Plus size={18} />
+                <button type="button" aria-label="Aumentar quantidade" disabled={quantidade >= produto.estoque} onClick={() => setQuantidade((prev) => prev + 1)} className="p-4 disabled:opacity-30">
+                  <Plus size={18} />
+                </button>
+              </div>
+
+              <button type="button" disabled={produto.estoque <= 0} onClick={() => adicionarProduto(produto, quantidade)} className="btn-slide flex flex-1 items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-medium disabled:opacity-50">
+                <ShoppingCart size={22} strokeWidth={1.5} />
+                Adicionar ao carrinho
               </button>
             </div>
-
-            <button type="button" disabled={produto.estoque <= 0} onClick={() => adicionarProduto(produto, quantidade)} className="btn-slide flex flex-1 items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-medium disabled:opacity-50">
-              <ShoppingCart size={22} strokeWidth={1.5} />
-              Adicionar ao carrinho
-            </button>
-          </div>
+          )}
         </div>
       </div>
 

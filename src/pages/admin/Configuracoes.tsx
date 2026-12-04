@@ -1,0 +1,520 @@
+import { useState } from "react";
+import { Save, RotateCcw, ExternalLink } from "lucide-react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+
+import { useEmpresaStore } from "../../stores/empresaStore";
+import { empresa as empresaPadrao } from "../../mocks/empresa";
+
+type Secao = "geral" | "empresa" | "aparencia" | "funcionalidades" | "pagamentos" | "entrega" | "contatos";
+
+interface ConfiguracoesProps {
+  secao?: Secao;
+}
+
+const titulos: Record<Secao, string> = {
+  geral: "Visão geral",
+  empresa: "Minha empresa",
+  aparencia: "Aparência",
+  funcionalidades: "Funcionalidades",
+  pagamentos: "Formas de pagamento",
+  entrega: "Entrega e frete",
+  contatos: "Contatos e redes sociais",
+};
+
+const classeInput = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-primary";
+
+const cores = [
+  { chave: "primary", nome: "Cor primária" },
+  { chave: "primaryHover", nome: "Cor primária hover" },
+  { chave: "secondary", nome: "Cor secundária" },
+  { chave: "background", nome: "Cor de fundo" },
+  { chave: "foreground", nome: "Cor dos textos" },
+] as const;
+
+const funcionalidades = [
+  {
+    chave: "exibirPrecos",
+    nome: "Exibir preços",
+    descricao: "Mostrar os valores dos produtos.",
+  },
+  {
+    chave: "carrinho",
+    nome: "Carrinho de compras",
+    descricao: "Permitir adicionar produtos ao carrinho.",
+  },
+  {
+    chave: "favoritos",
+    nome: "Favoritos",
+    descricao: "Permitir salvar produtos preferidos.",
+  },
+  {
+    chave: "pedidosWhatsApp",
+    nome: "Pedidos pelo WhatsApp",
+    descricao: "Habilitar o envio de solicitações.",
+  },
+  {
+    chave: "novidades",
+    nome: "Novidades",
+    descricao: "Exibir produtos recém-adicionados.",
+  },
+  {
+    chave: "destaques",
+    nome: "Destaques",
+    descricao: "Exibir produtos em destaque.",
+  },
+  {
+    chave: "login",
+    nome: "Login do cliente",
+    descricao: "Habilitar acesso à conta do cliente.",
+  },
+] as const;
+
+export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
+  const configuracoes = useEmpresaStore((state) => state.configuracoes);
+
+  const salvarConfiguracoes = useEmpresaStore((state) => state.salvarConfiguracoes);
+
+  const [dados, setDados] = useState(configuracoes);
+
+  const [novoPagamento, setNovoPagamento] = useState("");
+
+  const alterado = JSON.stringify(dados) !== JSON.stringify(configuracoes);
+
+  function salvar() {
+    if (!dados.nome.trim()) {
+      toast.warning("Informe o nome da empresa.");
+      return;
+    }
+
+    if (dados.funcionalidades.pedidosWhatsApp && !/^\d{12,15}$/.test(dados.whatsapp)) {
+      toast.warning("Configure um WhatsApp válido.");
+      return;
+    }
+
+    if (dados.funcionalidades.pedidosWhatsApp && !dados.permiteEntrega && !dados.permiteRetirada) {
+      toast.warning("Habilite entrega ou retirada.");
+      return;
+    }
+
+    if (dados.funcionalidades.pedidosWhatsApp && dados.formasPagamento.length === 0) {
+      toast.warning("Configure uma forma de pagamento.");
+      return;
+    }
+
+    if (dados.funcionalidades.pedidosWhatsApp && !dados.funcionalidades.carrinho) {
+      toast.warning("Habilite o carrinho para utilizar pedidos pelo WhatsApp.");
+      return;
+    }
+
+    salvarConfiguracoes(dados);
+
+    toast.success("Configurações salvas com sucesso!");
+  }
+
+  return (
+    <section className="space-y-6">
+      {/* TÍTULO */}
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{titulos[secao]}</h1>
+
+        <p className="mt-2 text-sm text-gray-500">Gerencie as configurações do seu catálogo.</p>
+      </div>
+
+      {/* VISÃO GERAL */}
+      {secao === "geral" && (
+        <div className="grid gap-4 md:grid-cols-2">
+          {[
+            ["Empresa", configuracoes.nome],
+            ["Modalidade", configuracoes.modalidade],
+            ["Carrinho", configuracoes.funcionalidades.carrinho ? "Habilitado" : "Desabilitado"],
+            ["Pedidos pelo WhatsApp", configuracoes.funcionalidades.pedidosWhatsApp ? "Habilitado" : "Desabilitado"],
+          ].map(([titulo, valor]) => (
+            <div key={titulo} className="rounded-2xl border border-gray-200 bg-white p-6">
+              <p className="text-sm text-gray-500">{titulo}</p>
+
+              <p className="mt-3 text-xl font-semibold text-primary">{valor}</p>
+            </div>
+          ))}
+
+          <Link to="/" className="flex items-center gap-2 text-sm font-medium text-primary">
+            <ExternalLink size={18} />
+            Visualizar catálogo
+          </Link>
+        </div>
+      )}
+
+      {/* MINHA EMPRESA */}
+      {secao === "empresa" && (
+        <div className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+          {(
+            [
+              ["nome", "Nome da empresa"],
+              ["descricao", "Descrição"],
+              ["segmento", "Segmento comercial"],
+              ["logo", "Endereço da logomarca"],
+              ["favicon", "Endereço do favicon"],
+            ] as const
+          ).map(([chave, nome]) => (
+            <label key={chave} className="block space-y-2">
+              <span className="text-sm font-medium">{nome}</span>
+
+              <input
+                value={dados[chave]}
+                onChange={(e) =>
+                  setDados({
+                    ...dados,
+                    [chave]: e.target.value,
+                  })
+                }
+                className={classeInput}
+              />
+            </label>
+          ))}
+
+          <label className="block space-y-2">
+            <span className="text-sm font-medium">Modalidade</span>
+
+            <select
+              value={dados.modalidade}
+              onChange={(e) =>
+                setDados({
+                  ...dados,
+                  modalidade: e.target.value as typeof dados.modalidade,
+                })
+              }
+              className={classeInput}
+            >
+              <option value="catalogo">Catálogo</option>
+              <option value="orcamento">Orçamento</option>
+              <option value="cardapio">Cardápio digital</option>
+            </select>
+          </label>
+        </div>
+      )}
+
+      {/* APARÊNCIA */}
+      {secao === "aparencia" && (
+        <div className="grid gap-6 xl:grid-cols-2">
+          <div className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+            <h2 className="font-semibold">Identidade visual</h2>
+
+            {cores.map((cor) => (
+              <label key={cor.chave} className="flex items-center justify-between gap-3">
+                <span className="text-sm">{cor.nome}</span>
+
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={dados.identidadeVisual[cor.chave]}
+                    onChange={(e) =>
+                      setDados({
+                        ...dados,
+                        identidadeVisual: {
+                          ...dados.identidadeVisual,
+                          [cor.chave]: e.target.value,
+                        },
+                      })
+                    }
+                    className="h-10 w-12 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
+                  />
+
+                  <span className="w-18 font-mono text-xs text-gray-500">{dados.identidadeVisual[cor.chave].toUpperCase()}</span>
+                </div>
+              </label>
+            ))}
+          </div>
+
+          {/* PRÉVIA EM TEMPO REAL */}
+          <div className="rounded-2xl border border-gray-200 bg-white p-6">
+            <h2 className="mb-4 font-semibold">Pré-visualização</h2>
+
+            <div
+              style={{
+                backgroundColor: dados.identidadeVisual.background,
+                color: dados.identidadeVisual.foreground,
+              }}
+              className="space-y-4 rounded-xl p-5"
+            >
+              <div className="rounded-xl bg-white p-4">
+                <img src={dados.logo} alt={dados.nome} className="mb-3 h-10 w-auto object-contain" />
+
+                <h3 className="text-lg font-semibold">{dados.nome}</h3>
+              </div>
+
+              <div className="rounded-xl bg-white p-5">
+                <p className="text-sm">Produto demonstrativo</p>
+
+                <p
+                  style={{
+                    color: dados.identidadeVisual.primary,
+                  }}
+                  className="my-4 text-2xl font-bold"
+                >
+                  R$ 149,90
+                </p>
+
+                <div
+                  style={{
+                    backgroundColor: dados.identidadeVisual.primary,
+                  }}
+                  className="rounded-xl p-3 text-center text-sm font-medium text-white"
+                >
+                  Adicionar ao carrinho
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* FUNCIONALIDADES */}
+      {secao === "funcionalidades" && (
+        <div className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white px-6">
+          {funcionalidades.map((item) => (
+            <div key={item.chave} className="flex items-center justify-between gap-4 py-5">
+              <div>
+                <h3 className="text-sm font-semibold">{item.nome}</h3>
+
+                <p className="mt-1 text-xs text-gray-500">{item.descricao}</p>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-label={item.nome}
+                aria-checked={dados.funcionalidades[item.chave]}
+                onClick={() =>
+                  setDados({
+                    ...dados,
+                    funcionalidades: {
+                      ...dados.funcionalidades,
+                      [item.chave]: !dados.funcionalidades[item.chave],
+                    },
+                  })
+                }
+                className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${dados.funcionalidades[item.chave] ? "bg-primary" : "bg-gray-300"}`}
+              >
+                <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${dados.funcionalidades[item.chave] ? "translate-x-5" : "translate-x-0"}`} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* PAGAMENTOS */}
+      {secao === "pagamentos" && (
+        <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6">
+          {dados.formasPagamento.map((forma) => (
+            <div key={forma} className="flex items-center justify-between rounded-xl border border-gray-200 p-4">
+              <span className="text-sm">{forma}</span>
+
+              <button
+                type="button"
+                className="text-xs text-red-500"
+                onClick={() =>
+                  setDados({
+                    ...dados,
+                    formasPagamento: dados.formasPagamento.filter((item) => item !== forma),
+                  })
+                }
+              >
+                Remover
+              </button>
+            </div>
+          ))}
+
+          <div className="flex gap-2">
+            <input value={novoPagamento} onChange={(e) => setNovoPagamento(e.target.value)} placeholder="Nova forma de pagamento" className={classeInput} />
+
+            <button
+              type="button"
+              className="rounded-xl bg-primary px-4 text-sm text-white"
+              onClick={() => {
+                const forma = novoPagamento.trim();
+
+                if (!forma || dados.formasPagamento.includes(forma)) return;
+
+                setDados({
+                  ...dados,
+                  formasPagamento: [...dados.formasPagamento, forma],
+                });
+
+                setNovoPagamento("");
+              }}
+            >
+              Adicionar
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ENTREGA E FRETE */}
+      {secao === "entrega" && (
+        <div className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+          {(
+            [
+              ["permiteEntrega", "Permitir entrega"],
+              ["permiteRetirada", "Permitir retirada"],
+            ] as const
+          ).map(([chave, nome]) => (
+            <label key={chave} className="flex items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={dados[chave]}
+                onChange={(e) =>
+                  setDados({
+                    ...dados,
+                    [chave]: e.target.checked,
+                  })
+                }
+                className="h-4 w-4 accent-primary"
+              />
+
+              {nome}
+            </label>
+          ))}
+
+          {(
+            [
+              ["exibirAviso", "Exibir aviso de frete"],
+              ["freteGratis", "Oferecer frete grátis"],
+            ] as const
+          ).map(([chave, nome]) => (
+            <label key={chave} className="flex items-center gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={dados.frete[chave]}
+                onChange={(e) =>
+                  setDados({
+                    ...dados,
+                    frete: {
+                      ...dados.frete,
+                      [chave]: e.target.checked,
+                    },
+                  })
+                }
+                className="h-4 w-4 accent-primary"
+              />
+
+              {nome}
+            </label>
+          ))}
+
+          <label className="block space-y-2">
+            <span className="text-sm font-medium">Valor mínimo para frete grátis</span>
+
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              value={dados.frete.valorMinimo}
+              onChange={(e) =>
+                setDados({
+                  ...dados,
+                  frete: {
+                    ...dados.frete,
+                    valorMinimo: Math.max(0, Number(e.target.value)),
+                  },
+                })
+              }
+              className={classeInput}
+            />
+          </label>
+
+          <label className="block space-y-2">
+            <span className="text-sm font-medium">Mensagem de frete</span>
+
+            <input
+              value={dados.frete.mensagem}
+              onChange={(e) =>
+                setDados({
+                  ...dados,
+                  frete: {
+                    ...dados.frete,
+                    mensagem: e.target.value,
+                  },
+                })
+              }
+              className={classeInput}
+            />
+          </label>
+        </div>
+      )}
+
+      {/* CONTATOS */}
+      {secao === "contatos" && (
+        <div className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
+          {(
+            [
+              ["telefone", "Telefone"],
+              ["whatsapp", "WhatsApp com DDI e DDD"],
+              ["email", "E-mail"],
+              ["endereco", "Endereço"],
+              ["horarioFuncionamento", "Horário de funcionamento"],
+            ] as const
+          ).map(([chave, nome]) => (
+            <label key={chave} className="block space-y-2">
+              <span className="text-sm font-medium">{nome}</span>
+
+              <textarea
+                rows={chave === "endereco" || chave === "horarioFuncionamento" ? 3 : 1}
+                value={dados[chave]}
+                onChange={(e) =>
+                  setDados({
+                    ...dados,
+                    [chave]: chave === "whatsapp" ? e.target.value.replace(/\D/g, "") : e.target.value,
+                  })
+                }
+                className={classeInput}
+              />
+            </label>
+          ))}
+
+          {(["instagram", "facebook"] as const).map((rede) => (
+            <label key={rede} className="block space-y-2">
+              <span className="text-sm font-medium capitalize">{rede}</span>
+
+              <input
+                value={dados.redesSociais[rede] ?? ""}
+                onChange={(e) =>
+                  setDados({
+                    ...dados,
+                    redesSociais: {
+                      ...dados.redesSociais,
+                      [rede]: e.target.value,
+                    },
+                  })
+                }
+                className={classeInput}
+              />
+            </label>
+          ))}
+        </div>
+      )}
+
+      {/* AÇÕES */}
+      {secao !== "geral" && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              if (window.confirm("Restaurar todas as configurações padrão?")) {
+                setDados(empresaPadrao);
+              }
+            }}
+            className="flex items-center gap-2 text-sm text-gray-500 hover:text-red-500"
+          >
+            <RotateCcw size={17} />
+            Restaurar padrão
+          </button>
+
+          <button type="button" disabled={!alterado} onClick={salvar} className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-40">
+            <Save size={18} />
+            Salvar alterações
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}

@@ -1,16 +1,18 @@
 import { Link } from "react-router-dom";
 import { ShoppingCart, Minus, Plus, Trash2, ArrowLeft, ChevronRight } from "lucide-react";
 import EnviarPedido from "../components/cart/EnviarPedido";
+
 import { useCarrinhoStore } from "../stores/carrinhoStore";
-import { empresa } from "../mocks/empresa";
+import { useEmpresaStore } from "../stores/empresaStore";
+import { useFuncionalidades } from "../hooks/useFuncionalidades";
 
 export default function Carrinho() {
+  const funcionalidades = useFuncionalidades();
+  const empresa = useEmpresaStore((state) => state.configuracoes);
+
   const itens = useCarrinhoStore((state) => state.itens);
-
   const removerProduto = useCarrinhoStore((state) => state.removerProduto);
-
   const alterarQuantidade = useCarrinhoStore((state) => state.alterarQuantidade);
-
   const limparCarrinho = useCarrinhoStore((state) => state.limparCarrinho);
 
   // TOTAL DE ITENS
@@ -94,9 +96,11 @@ export default function Carrinho() {
                     {produto.nome}
                   </Link>
 
-                  <p className="mt-2 text-sm text-gray-500">
-                    {formatarPreco(produto.preco)} / un. {produto.formaPagamento}
-                  </p>
+                  {funcionalidades.exibirPrecos && (
+                    <p className="mt-2 text-sm text-gray-500">
+                      {formatarPreco(produto.preco)} / un. {produto.formaPagamento}
+                    </p>
+                  )}
 
                   {/* QUANTIDADE */}
                   <div className="mt-3 inline-flex items-center rounded-lg border border-gray-200">
@@ -114,7 +118,7 @@ export default function Carrinho() {
 
                 {/* PREÇO TOTAL E REMOÇÃO */}
                 <div className="flex w-full items-center justify-between gap-3 border-t border-gray-100 pt-3 sm:w-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0">
-                  <p className="font-semibold text-primary-hover">{formatarPreco((Math.round(produto.preco * 100) * quantidade) / 100)}</p>
+                  {funcionalidades.exibirPrecos && <p className="font-semibold text-primary-hover">{formatarPreco((Math.round(produto.preco * 100) * quantidade) / 100)}</p>}
 
                   <button type="button" aria-label={`Remover ${produto.nome}`} onClick={() => removerProduto(produto.id)} className="p-2 text-gray-400 transition-colors hover:text-red-500">
                     <Trash2 size={19} strokeWidth={1.5} />
@@ -140,11 +144,13 @@ export default function Carrinho() {
               </div>
             </div>
 
-            <div className="mt-6 flex items-center justify-between gap-2 border-t border-gray-200 pt-6">
-              <span className="font-medium">Subtotal</span>
+            {funcionalidades.exibirPrecos && (
+              <div className="mt-6 flex items-center justify-between gap-2 border-t border-gray-200 pt-6">
+                <span className="font-medium">Subtotal</span>
 
-              <span className="text-2xl font-bold text-primary-hover">{formatarPreco(subtotal)}</span>
-            </div>
+                <span className="text-2xl font-bold text-primary-hover">{formatarPreco(subtotal)}</span>
+              </div>
+            )}
 
             <p className="mt-3 text-xs leading-relaxed text-gray-500">Valores sujeitos à confirmação de estoque e condições comerciais.</p>
 

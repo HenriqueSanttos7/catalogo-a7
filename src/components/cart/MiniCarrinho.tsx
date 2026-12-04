@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { X, ShoppingCart, Minus, Plus, Trash2, ArrowRight } from "lucide-react";
-
+import { useFuncionalidades } from "../../hooks/useFuncionalidades";
 import { useCarrinhoStore } from "../../stores/carrinhoStore";
 
 interface MiniCarrinhoProps {
@@ -11,6 +11,7 @@ interface MiniCarrinhoProps {
 
 export default function MiniCarrinho({ aberto, fechar }: MiniCarrinhoProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const funcionalidades = useFuncionalidades();
 
   const itens = useCarrinhoStore((state) => state.itens);
   const removerProduto = useCarrinhoStore((state) => state.removerProduto);
@@ -115,9 +116,13 @@ export default function MiniCarrinho({ aberto, fechar }: MiniCarrinhoProps) {
                     {produto.nome}
                   </Link>
 
-                  <p className="mt-2 font-semibold text-primary-hover">{formatarPreco((Math.round(produto.preco * 100) * quantidade) / 100)}</p>
+                  {funcionalidades.exibirPrecos && (
+                    <>
+                      <p className="mt-2 font-semibold text-primary-hover">{formatarPreco((Math.round(produto.preco * 100) * quantidade) / 100)}</p>
 
-                  <p className="text-xs text-gray-400">{formatarPreco(produto.preco)} / un.</p>
+                      <p className="text-xs text-gray-400">{formatarPreco(produto.preco)} / un.</p>
+                    </>
+                  )}
 
                   {/* CONTROLES DE QUANTIDADE */}
                   <div className="mt-3 flex items-center justify-between gap-2">
@@ -147,11 +152,12 @@ export default function MiniCarrinho({ aberto, fechar }: MiniCarrinhoProps) {
         {/* RODAPÉ DO MINI CARRINHO */}
         {itens.length > 0 && (
           <div className="border-t border-gray-200 bg-white p-5">
-            <div className="flex items-center justify-between">
-              <span className="font-medium">Subtotal</span>
-
-              <span className="text-2xl font-bold text-primary-hover">{formatarPreco(subtotal)}</span>
-            </div>
+            {funcionalidades.exibirPrecos && (
+              <div className="flex items-center justify-between">
+                <span className="font-medium">Subtotal</span>
+                <span className="text-2xl font-bold text-primary-hover">{formatarPreco(subtotal)}</span>
+              </div>
+            )}
 
             <p className="mt-2 text-xs text-gray-500">Frete e condições comerciais a confirmar.</p>
 

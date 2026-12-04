@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { Search, ShoppingCart, X, UserRound, House, LayoutGrid } from "lucide-react"; //ICONES
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { empresa } from "../../mocks/empresa";
+
+import { useEmpresaStore } from "../../stores/empresaStore";
 import { useCarrinhoStore } from "../../stores/carrinhoStore";
+import { useFuncionalidades } from "../../hooks/useFuncionalidades";
+
 import MiniCarrinho from "../cart/MiniCarrinho";
 import FavoritosHeader from "./FavoritosHeader";
 
@@ -13,12 +16,27 @@ export default function Header() {
   const navigate = useNavigate();
   const [carrinhoAberto, setCarrinhoAberto] = useState(false);
 
+  const empresa = useEmpresaStore((state) => state.configuracoes);
+  const funcionalidades = useFuncionalidades();
+
   const navegacao = [
     { nome: "Categorias", rota: "/categorias" },
     { nome: "Todos os Produtos", rota: "/produtos" },
     { nome: "Novidades", rota: "/novidades" },
     { nome: "Destaques", rota: "/destaques" },
   ];
+
+  const linksVisiveis = navegacao.filter((link) => {
+    if (link.rota === "/novidades") {
+      return funcionalidades.novidades;
+    }
+
+    if (link.rota === "/destaques") {
+      return funcionalidades.destaques;
+    }
+
+    return true;
+  });
 
   // QUANTIDADE TOTAL DE ITENS NO CARRINHO
   const totalItens = useCarrinhoStore((state) => state.itens.reduce((total, item) => total + item.quantidade, 0));
@@ -72,7 +90,7 @@ export default function Header() {
 
             {/* NAVEGAÇÃO DESKTOP */}
             <nav className="hidden items-center gap-8 lg:flex">
-              {navegacao.map((item) => (
+              {linksVisiveis.map((item) => (
                 <Link key={item.rota} to={item.rota} className="nav-link text-base font-medium">
                   {item.nome}
                 </Link>
@@ -96,38 +114,42 @@ export default function Header() {
               </button>
 
               {/* USUÁRIO */}
-              <button type="button" aria-label="Abrir perfil" className="relative transition-colors hover:text-primary">
-                <UserRound size={24} strokeWidth={2} />
-              </button>
+              {funcionalidades.login && (
+                <button type="button" aria-label="Abrir perfil" className="relative transition-colors hover:text-primary">
+                  <UserRound size={24} strokeWidth={2} />
+                </button>
+              )}
 
               {/* FAVORITOS DESKTOP */}
-              {empresa.funcionalidades.favoritos && <FavoritosHeader />}
+              {funcionalidades.favoritos && <FavoritosHeader />}
 
               {/* CARRINHO */}
-              <button
-                type="button"
-                onClick={() => {
-                  setCarrinhoAberto(true);
-                  setSearchOpen(false);
-                  setMenuOpen(false);
-                }}
-                aria-label={`Abrir carrinho com ${totalItens} itens`}
-                aria-haspopup="dialog"
-                aria-expanded={carrinhoAberto}
-                className="relative transition-colors hover:text-primary"
-              >
-                <ShoppingCart size={24} strokeWidth={2} />
+              {funcionalidades.carrinho && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCarrinhoAberto(true);
+                    setSearchOpen(false);
+                    setMenuOpen(false);
+                  }}
+                  aria-label={`Abrir carrinho com ${totalItens} itens`}
+                  aria-haspopup="dialog"
+                  aria-expanded={carrinhoAberto}
+                  className="relative transition-colors hover:text-primary"
+                >
+                  <ShoppingCart size={24} strokeWidth={2} />
 
-                {totalItens > 0 && (
-                  <span key={totalItens} className="cart-bump absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
-                    {totalItens > 99 ? "99+" : totalItens}
-                  </span>
-                )}
-              </button>
+                  {totalItens > 0 && (
+                    <span key={totalItens} className="cart-bump absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
+                      {totalItens > 99 ? "99+" : totalItens}
+                    </span>
+                  )}
+                </button>
+              )}
             </div>
 
             {/* FAVORITOS MOBILE */}
-            {empresa.funcionalidades.favoritos && <FavoritosHeader className="justify-self-end md:hidden" />}
+            {funcionalidades.favoritos && <FavoritosHeader className="justify-self-end md:hidden" />}
           </div>
 
           {/* CAMPO DE PESQUISA EXPANSÍVEL */}
@@ -155,7 +177,7 @@ export default function Header() {
         {/* NAVEGAÇÃO MOBILE */}
         {menuOpen && (
           <nav className="border-t border-gray-100 bg-white p-4 lg:hidden">
-            {navegacao.map((item) => (
+            {linksVisiveis.map((item) => (
               <Link key={item.rota} to={item.rota} onClick={() => setMenuOpen(false)} className="block w-full rounded-lg px-4 py-3 text-left text-base transition-colors hover:bg-gray-50">
                 {item.nome}
               </Link>
@@ -164,7 +186,7 @@ export default function Header() {
         )}
 
         {/* MINI CARRINHO */}
-        <MiniCarrinho aberto={carrinhoAberto} fechar={() => setCarrinhoAberto(false)} />
+        {funcionalidades.carrinho && <MiniCarrinho aberto={carrinhoAberto} fechar={() => setCarrinhoAberto(false)} />}
       </header>
 
       {/* BARRA FLUTUANTE MOBILE */}
@@ -205,35 +227,39 @@ export default function Header() {
         </button>
 
         {/* CARRINHO */}
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={carrinhoAberto}
-          onClick={() => {
-            setCarrinhoAberto(true);
-            setSearchOpen(false);
-            setMenuOpen(false);
-          }}
-          className="mobile-nav-item"
-        >
-          <div className="relative">
-            <ShoppingCart size={23} strokeWidth={1.6} />
+        {funcionalidades.carrinho && (
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded={carrinhoAberto}
+            onClick={() => {
+              setCarrinhoAberto(true);
+              setSearchOpen(false);
+              setMenuOpen(false);
+            }}
+            className="mobile-nav-item"
+          >
+            <div className="relative">
+              <ShoppingCart size={23} strokeWidth={1.6} />
 
-            {totalItens > 0 && (
-              <span key={totalItens} className="cart-bump absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-white">
-                {totalItens > 99 ? "99+" : totalItens}
-              </span>
-            )}
-          </div>
+              {totalItens > 0 && (
+                <span key={totalItens} className="cart-bump absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-white">
+                  {totalItens > 99 ? "99+" : totalItens}
+                </span>
+              )}
+            </div>
 
-          <span>Carrinho</span>
-        </button>
+            <span>Carrinho</span>
+          </button>
+        )}
 
         {/* PERFIL */}
-        <button type="button" aria-label="Minha conta" className="mobile-nav-item">
-          <UserRound size={23} strokeWidth={1.6} />
-          <span>Perfil</span>
-        </button>
+        {funcionalidades.login && (
+          <button type="button" aria-label="Minha conta" className="mobile-nav-item">
+            <UserRound size={23} strokeWidth={1.6} />
+            <span>Perfil</span>
+          </button>
+        )}
       </nav>
     </>
   );

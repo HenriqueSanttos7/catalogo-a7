@@ -1,10 +1,11 @@
 import { Phone, Mail, Clock, MapPin } from "lucide-react";
 import { FaInstagram, FaFacebookF, FaWhatsapp } from "react-icons/fa";
 import { Link } from "react-router-dom";
-import { empresa } from "../../mocks/empresa";
+import { useEmpresaStore } from "../../stores/empresaStore";
 
 export default function Footer() {
   const anoAtual = new Date().getFullYear();
+  const empresa = useEmpresaStore((state) => state.configuracoes);
 
   const navegacao = [
     { nome: "Início", rota: "/" },

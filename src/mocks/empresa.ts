@@ -46,7 +46,7 @@ export const empresa: Empresa = {
     exibirAviso: true,
     freteGratis: true,
     valorMinimo: 550,
-    mensagem: "Frete grátis* em compras acima de",
+    mensagem: "Frete grátis em compras acima de",
   },
 
   // FUNCIONALIDADES

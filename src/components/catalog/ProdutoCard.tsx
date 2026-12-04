@@ -3,12 +3,15 @@ import type { Produto } from "../../types/Produto";
 import BotaoFavorito from "../ui/BotaoFavorito";
 import { useCarrinhoStore } from "../../stores/carrinhoStore";
 import { Link } from "react-router-dom";
+import { useFuncionalidades } from "../../hooks/useFuncionalidades";
 
 interface ProdutoCardProps {
   produto: Produto;
 }
 
 export default function ProdutoCard({ produto }: ProdutoCardProps) {
+  const funcionalidades = useFuncionalidades();
+
   // FORMATAÇÃO MONETÁRIA
   function formatarPreco(valor: number) {
     return valor.toLocaleString("pt-BR", {
@@ -29,7 +32,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
       {produto.promocaoSite && <div className="absolute inset-x-0 top-0 z-10 bg-primary px-2 py-2 text-center text-[10px] font-semibold tracking-wide text-white md:text-xs">OFERTA EXCLUSIVA SITE</div>}
 
       {/* BOTÃO DE FAVORITAR */}
-      <BotaoFavorito produto={produto} tamanho={20} className={`absolute right-3 z-20 ${produto.promocaoSite ? "top-12" : "top-3"}`} />
+      {funcionalidades.favoritos && <BotaoFavorito produto={produto} tamanho={20} className={`absolute right-3 z-20 ${produto.promocaoSite ? "top-12" : "top-3"}`} />}
 
       {/* IMAGEM DO PRODUTO */}
       <Link to={`/produto/${produto.id}`} className="block aspect-square shrink-0 overflow-hidden bg-white p-4 pt-10">
@@ -54,38 +57,46 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
         <p className={`mt-2 text-xs ${produto.estoque > 0 ? "text-green-600" : "text-red-500"}`}>{produto.estoque > 0 ? "Disponível em estoque" : "Indisponível"}</p>
 
         {/* ÁREA DE PREÇOS */}
-        <div className="mt-auto pt-4">
-          {/* PREÇO ANTIGO */}
-          <div className="min-h-5">
-            {temDesconto && produto.precoAntigo !== undefined && (
-              <p className="text-xs text-gray-400">
-                De: <span className="line-through">{formatarPreco(produto.precoAntigo)}</span>
-              </p>
-            )}
-          </div>
+        {funcionalidades.exibirPrecos && (
+          <>
+            <div className="mt-auto pt-4">
+              {/* PREÇO ANTIGO */}
+              <div className="min-h-5">
+                {temDesconto && produto.precoAntigo !== undefined && (
+                  <p className="text-xs text-gray-400">
+                    De: <span className="line-through">{formatarPreco(produto.precoAntigo)}</span>
+                  </p>
+                )}
+              </div>
 
-          {/* PREÇO PRINCIPAL */}
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <p className="text-lg font-bold tracking-tight text-primary md:text-2xl">{formatarPreco(produto.preco)}</p>
+              {/* PREÇO PRINCIPAL */}
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <p className="text-lg font-bold tracking-tight text-primary md:text-2xl">{formatarPreco(produto.preco)}</p>
 
-            {produto.formaPagamento && <span className="text-sm font-medium text-primary">{produto.formaPagamento}</span>}
-          </div>
+                {produto.formaPagamento && <span className="text-sm font-medium text-primary">{produto.formaPagamento}</span>}
+              </div>
 
-          {/* PREÇO NO CREDIÁRIO */}
-          <div className="mt-1 min-h-5">
-            {produto.precoCrediario !== undefined && (
-              <p className="text-xs text-gray-500">
-                <span className="font-medium text-foreground">{formatarPreco(produto.precoCrediario)}</span> no crediário
-              </p>
-            )}
-          </div>
+              {/* PREÇO NO CREDIÁRIO */}
+              <div className="mt-1 min-h-5">
+                {produto.precoCrediario !== undefined && (
+                  <p className="text-xs text-gray-500">
+                    <span className="font-medium text-foreground">{formatarPreco(produto.precoCrediario)}</span> no crediário
+                  </p>
+                )}
+              </div>
+            </div>
+          </>
+        )}
 
-          {/* BOTÃO ADICIONAR */}
-          <button type="button" onClick={() => adicionarProduto(produto)} disabled={produto.estoque <= 0} className="btn-slide mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-2 py-3 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 md:text-sm">
-            <ShoppingCart size={17} strokeWidth={1.5} />
-            Adicionar
-          </button>
-        </div>
+        {/* BOTÃO ADICIONAR */}
+        {funcionalidades.carrinho && (
+          <>
+            <button type="button" onClick={() => adicionarProduto(produto)} disabled={produto.estoque <= 0} className="btn-slide mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-2 py-3 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 md:text-sm">
+              <ShoppingCart size={17} strokeWidth={1.5} />
+              Adicionar
+            </button>
+          </>
+        )}
       </div>
     </article>
   );
