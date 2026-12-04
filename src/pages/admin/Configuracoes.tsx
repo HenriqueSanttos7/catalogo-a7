@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Save, RotateCcw, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-
+import UploadImagem from "../../components/admin/UploadImagem";
 import { useEmpresaStore } from "../../stores/empresaStore";
 import { empresa as empresaPadrao } from "../../mocks/empresa";
 
@@ -149,11 +149,9 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
         <div className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
           {(
             [
-              ["nome", "Nome da empresa"],
+              ["nome", "Nome da Empresa"],
               ["descricao", "Descrição"],
-              ["segmento", "Segmento comercial"],
-              ["logo", "Endereço da logomarca"],
-              ["favicon", "Endereço do favicon"],
+              ["segmento", "Segmento Comercial"],
             ] as const
           ).map(([chave, nome]) => (
             <label key={chave} className="block space-y-2">
@@ -171,6 +169,33 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
               />
             </label>
           ))}
+          {/* UPLOAD DE IDENTIDADE VISUAL */}
+
+          <div className="grid gap-6 md:grid-cols-2">
+            <UploadImagem
+              titulo="Logomarca da Empresa"
+              valor={dados.logo}
+              tamanhoMaximo={1}
+              onChange={(logo) =>
+                setDados((anterior) => ({
+                  ...anterior,
+                  logo,
+                }))
+              }
+            />
+
+            <UploadImagem
+              titulo="Favicon (Ícone do navegador)"
+              valor={dados.favicon}
+              tamanhoMaximo={0.2}
+              onChange={(favicon) =>
+                setDados((anterior) => ({
+                  ...anterior,
+                  favicon,
+                }))
+              }
+            />
+          </div>
 
           <label className="block space-y-2">
             <span className="text-sm font-medium">Modalidade</span>

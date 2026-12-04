@@ -29,12 +29,12 @@ export default function Footer() {
           {/* IDENTIDADE DA EMPRESA */}
           <div>
             <Link to="/" className="inline-flex items-center gap-3" aria-label={empresa.nome}>
-              <img src="/catalogo-a7.svg" alt="" className="h-10 w-10 shrink-0 object-contain" />
+              {empresa.logo && <img src={empresa.logo} alt={empresa.nome} className="h-10 w-10 shrink-0 object-contain" />}
 
               <span className="text-2xl text-primary font-semibold tracking-tight">{empresa.nome}</span>
             </Link>
 
-            <p className="mt-4 max-w-xs text-base leading-relaxed text-gray-500">Explore nossos produtos e monte seu pedido de forma simples e prática.</p>
+            <p className="mt-4 max-w-xs text-base leading-relaxed text-gray-500">{empresa.descricao}</p>
 
             {/* REDES SOCIAIS */}
             <div className="mt-5 flex items-center gap-3">

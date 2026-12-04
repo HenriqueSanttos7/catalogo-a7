@@ -7,7 +7,7 @@ export const empresa: Empresa = {
   segmento: "Varejo",
 
   logo: "/catalogo-a7.svg",
-  favicon: "/catalogo-a7.svg",
+  favicon: "/fav.svg",
 
   // IDENTIDADE VISUAL
   identidadeVisual: {

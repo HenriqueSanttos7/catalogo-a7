@@ -20,9 +20,13 @@ export function aplicarTema(empresa: Empresa) {
   document.title = empresa.nome;
 
   // FAVICON
-  const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  let favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 
-  if (favicon) {
-    favicon.href = empresa.favicon;
+  if (!favicon) {
+    favicon = document.createElement("link");
+    favicon.rel = "icon";
+    document.head.appendChild(favicon);
   }
+
+  favicon.href = empresa.favicon || "/favicon.svg";
 }
