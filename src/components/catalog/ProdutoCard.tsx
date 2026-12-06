@@ -73,7 +73,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <p className="text-lg font-bold tracking-tight text-primary md:text-2xl">{formatarPreco(produto.preco)}</p>
 
-                {produto.formaPagamento && <span className="text-sm font-medium text-primary">{produto.formaPagamento}</span>}
+                {produto.formaPagamento && <span className="text-sm font-medium text-secondary">{produto.formaPagamento}</span>}
               </div>
 
               {/* PREÇO NO CREDIÁRIO */}

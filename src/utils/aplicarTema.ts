@@ -19,7 +19,8 @@ export function aplicarTema(empresa: Empresa) {
   // TÍTULO DA PÁGINA
   document.title = empresa.nome;
 
-  // FAVICON
+  // FAVICON AUTOMÁTICO A PARTIR DA LOGOMARCA
+
   let favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 
   if (!favicon) {
@@ -28,5 +29,6 @@ export function aplicarTema(empresa: Empresa) {
     document.head.appendChild(favicon);
   }
 
-  favicon.href = empresa.favicon || "/favicon.svg";
+  favicon.removeAttribute("type");
+  favicon.href = empresa.logo || "/favicon.svg";
 }

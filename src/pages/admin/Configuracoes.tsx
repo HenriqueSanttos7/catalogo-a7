@@ -171,31 +171,20 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
           ))}
           {/* UPLOAD DE IDENTIDADE VISUAL */}
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <UploadImagem
-              titulo="Logomarca da Empresa"
-              valor={dados.logo}
-              tamanhoMaximo={1}
-              onChange={(logo) =>
-                setDados((anterior) => ({
-                  ...anterior,
-                  logo,
-                }))
-              }
-            />
+          <UploadImagem
+            titulo="Logomarca da Empresa"
+            valor={dados.logo}
+            tamanhoMaximo={10}
+            limiteKB={150}
+            onChange={(logo) =>
+              setDados((anterior) => ({
+                ...anterior,
+                logo,
+              }))
+            }
+          />
 
-            <UploadImagem
-              titulo="Favicon (Ícone do navegador)"
-              valor={dados.favicon}
-              tamanhoMaximo={0.2}
-              onChange={(favicon) =>
-                setDados((anterior) => ({
-                  ...anterior,
-                  favicon,
-                }))
-              }
-            />
-          </div>
+          <p className="text-xs text-gray-500">A logomarca também será utilizada como ícone da aba do navegador.</p>
 
           <label className="block space-y-2">
             <span className="text-sm font-medium">Modalidade</span>

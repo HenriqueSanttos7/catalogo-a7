@@ -4,7 +4,6 @@ export interface Empresa {
   descricao: string;
   segmento: string;
   logo: string;
-  favicon: string;
 
   identidadeVisual: {
     primary: string;
