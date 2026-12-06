@@ -22,6 +22,7 @@ import ScrollToTop from "./components/layout/ScrollToTop";
 import AdminLayout from "./layouts/AdminLayout";
 import Configuracoes from "./pages/admin/Configuracoes";
 import Banners from "./pages/admin/Banners";
+import CategoriasAdmin from "./pages/admin/CategoriasAdmin";
 
 import { useLocation } from "react-router-dom";
 
@@ -78,6 +79,8 @@ export default function App() {
             <Route path="aparencia" element={<Configuracoes key="aparencia" secao="aparencia" />} />
 
             <Route path="banners" element={<Banners />} />
+
+            <Route path="categorias" element={<CategoriasAdmin />} />
 
             <Route path="funcionalidades" element={<Configuracoes key="funcionalidades" secao="funcionalidades" />} />
 

@@ -52,7 +52,7 @@ export default function HeroBanner() {
     }, 6000);
 
     return () => clearInterval(intervalo);
-  }, [pausado, bannerAtual]);
+  }, [pausado, banners.length]);
 
   return (
     <section className="relative touch-pan-y overflow-hidden rounded-xl" aria-label="Banners em destaque" onTouchStart={iniciarToque} onTouchMove={moverToque} onTouchEnd={finalizarToque}>

@@ -83,9 +83,7 @@ export default function Header() {
 
             {/* LOGO DO CATÁLOGO */}
             <a href="/" className="flex items-center gap-3 justify-self-center lg:justify-self-start">
-              {empresa.logo && (
-                <img src={empresa.logo} alt={empresa.nome} className="block h-10 w-10 shrink-0 object-contain" />
-              )}
+              {empresa.logo && <img src={empresa.logo} alt={empresa.nome} className="block h-10 w-10 shrink-0 object-contain" />}
               <span className="whitespace-nowrap text-xl font-extrabold tracking-tight text-primary">{empresa.nome}</span>
             </a>
 

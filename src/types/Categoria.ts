@@ -4,4 +4,8 @@ export interface Categoria {
   nome: string;
   slug: string;
   imagem: string;
+  tipoVisual: "imagem" | "icone";
+  icone: string;
+  ativo: boolean;
+  ordem: number;
 }

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Building2, Palette, SlidersHorizontal, CreditCard, Truck, MessageCircle, ExternalLink, Images } from "lucide-react";
+import { LayoutDashboard, Building2, Palette, SlidersHorizontal, CreditCard, Truck, MessageCircle, ExternalLink, Images, LayoutGrid } from "lucide-react";
 
 import { NavLink, Link } from "react-router-dom";
 
@@ -22,6 +22,11 @@ const menus = [
     nome: "Banners",
     rota: "/admin/banners",
     icone: Images,
+  },
+  {
+    nome: "Categorias",
+    rota: "/admin/categorias",
+    icone: LayoutGrid,
   },
   {
     nome: "Funcionalidades",
