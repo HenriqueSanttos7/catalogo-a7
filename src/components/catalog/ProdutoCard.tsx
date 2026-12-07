@@ -26,6 +26,10 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
 
   // ADICIONAR PRODUTO AO CARRINHO
   const adicionarProduto = useCarrinhoStore((state) => state.adicionarProduto);
+  function adicionarAoCarrinho() {
+    if (!disponivel) return;
+    adicionarProduto(produto);
+  }
 
   return (
     <article className="card-hover group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
@@ -92,7 +96,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
         {/* BOTÃO ADICIONAR */}
         {funcionalidades.carrinho && (
           <>
-            <button type="button" onClick={() => adicionarProduto(produto)} disabled={produto.estoque <= 0} className="btn-slide mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-2 py-3 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 md:text-sm">
+            <button type="button" onClick={adicionarAoCarrinho} disabled={!disponivel} className="btn-slide mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-2 py-3 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 md:text-sm">
               <ShoppingCart size={17} strokeWidth={1.5} />
               Adicionar
             </button>

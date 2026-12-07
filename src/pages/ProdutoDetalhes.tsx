@@ -20,7 +20,7 @@ export default function ProdutoDetalhes() {
 
   const produtos = useProdutos();
   const produto = produtos.find((item) => String(item.id) === id);
-  const disponivel = produto.disponivelVenda !== false && produto.estoque > 0;
+  const disponivel = produto?.disponivelVenda !== false && (produto?.estoque ?? 0) > 0;
   const adicionarProduto = useCarrinhoStore((state) => state.adicionarProduto);
 
   if (!produto) {
@@ -153,7 +153,10 @@ export default function ProdutoDetalhes() {
                 </button>
               </div>
 
-              <button type="button" disabled={produto.estoque <= 0} onClick={() => adicionarProduto(produto, quantidade)} className="btn-slide flex flex-1 items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-medium disabled:opacity-50">
+              <button type="button" disabled={!disponivel} onClick={() => {
+                if (!disponivel) return;
+                adicionarProduto(produto, quantidade);
+              }} className="btn-slide flex flex-1 items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-medium disabled:opacity-50">
                 <ShoppingCart size={22} strokeWidth={1.5} />
                 Adicionar ao carrinho
               </button>
