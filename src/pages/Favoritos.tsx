@@ -2,11 +2,12 @@ import { Link } from "react-router-dom";
 import { Heart, ChevronRight, ArrowRight } from "lucide-react";
 
 import { useFavoritosStore } from "../stores/favoritosStore";
-import { produtos } from "../mocks/produtos";
+import { useProdutos } from "../hooks/useProdutos";
 import ProdutoCard from "../components/catalog/ProdutoCard";
 
 export default function Favoritos() {
   const favoritos = useFavoritosStore((state) => state.favoritos);
+  const produtos = useProdutos();
 
   const limparFavoritos = useFavoritosStore((state) => state.limparFavoritos);
 

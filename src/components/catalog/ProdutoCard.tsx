@@ -11,6 +11,7 @@ interface ProdutoCardProps {
 
 export default function ProdutoCard({ produto }: ProdutoCardProps) {
   const funcionalidades = useFuncionalidades();
+  const disponivel = produto.disponivelVenda !== false && produto.estoque > 0;
 
   // FORMATAÇÃO MONETÁRIA
   function formatarPreco(valor: number) {

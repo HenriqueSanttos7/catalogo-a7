@@ -8,6 +8,7 @@ import Categorias from "./components/catalog/Categorias";
 import ProdutosDestaque from "./components/catalog/ProdutosDestaque";
 import ProdutoDetalhes from "./pages/ProdutoDetalhes";
 import Produtos from "./pages/Produtos";
+import ProdutosAdmin from "./pages/admin/ProdutosAdmin";
 
 import { useFuncionalidades } from "./hooks/useFuncionalidades";
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
@@ -81,6 +82,8 @@ export default function App() {
             <Route path="banners" element={<Banners />} />
 
             <Route path="categorias" element={<CategoriasAdmin />} />
+
+            <Route path="produtos" element={<ProdutosAdmin />} />
 
             <Route path="funcionalidades" element={<Configuracoes key="funcionalidades" secao="funcionalidades" />} />
 

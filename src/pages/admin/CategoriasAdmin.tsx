@@ -1,7 +1,5 @@
 import { useState } from "react";
-
 import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, Save, X, Image, Shapes, LayoutGrid } from "lucide-react";
-
 import { toast } from "sonner";
 
 import UploadImagem from "../../components/admin/UploadImagem";
@@ -9,7 +7,7 @@ import SeletorIcone from "../../components/admin/SeletorIcone";
 import ImagemCategoria from "../../components/catalog/ImagemCategoria";
 
 import { useCategoriasStore } from "../../stores/categoriasStore";
-import { produtos } from "../../mocks/produtos";
+import { useProdutosStore } from "../../stores/produtosStore";
 import type { Categoria } from "../../types/Categoria";
 
 const classeInput = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-primary";
@@ -24,14 +22,12 @@ function gerarSlug(nome: string) {
 }
 
 export default function CategoriasAdmin() {
+  const produtos = useProdutosStore((state) => state.produtos);
+
   const categorias = useCategoriasStore((state) => state.categorias);
-
   const salvarCategoria = useCategoriasStore((state) => state.salvarCategoria);
-
   const removerCategoria = useCategoriasStore((state) => state.removerCategoria);
-
   const alternarStatus = useCategoriasStore((state) => state.alternarStatus);
-
   const moverCategoria = useCategoriasStore((state) => state.moverCategoria);
 
   const [editando, setEditando] = useState<Categoria | null>(null);

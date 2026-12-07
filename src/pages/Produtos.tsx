@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, ChevronRight, PackageSearch } from "lucide-react";
 
-import { produtos } from "../mocks/produtos";
+import { useProdutos } from "../hooks/useProdutos";
 import { useCategoriasStore } from "../stores/categoriasStore";
 import ProdutoCard from "../components/catalog/ProdutoCard";
 
@@ -13,6 +13,8 @@ interface ProdutosProps {
 export default function Produtos({ modo = "todos" }: ProdutosProps) {
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const produtos = useProdutos();
 
   const categoriasSalvas = useCategoriasStore((state) => state.categorias);
   const categorias = categoriasSalvas.filter((categoria) => categoria.ativo).sort((a, b) => a.ordem - b.ordem);
