@@ -24,6 +24,7 @@ import AdminLayout from "./layouts/AdminLayout";
 import Configuracoes from "./pages/admin/Configuracoes";
 import Banners from "./pages/admin/Banners";
 import CategoriasAdmin from "./pages/admin/CategoriasAdmin";
+import VisaoGeral from "./pages/admin/VisaoGeral";
 
 import { useLocation } from "react-router-dom";
 
@@ -81,6 +82,11 @@ export default function App() {
             path="/admin"
             element={<AdminLayout />}
           >
+            <Route
+              index
+              element={<VisaoGeral />}
+            />
+
             <Route
               index
               element={<Configuracoes key="geral" />}
