@@ -24,7 +24,7 @@ export const useProdutosStore = create<ProdutosStore>()(
         disponivelEcommerce: produto.disponivelEcommerce ?? true,
         disponivelVenda: produto.disponivelVenda ?? true,
         permiteEntrega: produto.permiteEntrega ?? true,
-        emPromocao: produto.emPromocao ?? false,
+        promocaoSite: produto.promocaoSite ?? false,
       })),
 
       // CADASTRAR OU EDITAR

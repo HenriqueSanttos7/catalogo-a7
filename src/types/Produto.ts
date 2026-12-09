@@ -29,5 +29,4 @@ export interface Produto {
   disponivelEcommerce?: boolean;
   disponivelVenda?: boolean;
   permiteEntrega?: boolean;
-  emPromocao?: boolean;
 }

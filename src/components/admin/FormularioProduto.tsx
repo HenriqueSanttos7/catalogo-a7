@@ -211,7 +211,6 @@ export default function FormularioProduto({ produto, onSalvar, onCancelar }: For
                 ["disponivelEcommerce", "Disponível para e-commerce", true],
                 ["disponivelVenda", "Disponível para venda", true],
                 ["permiteEntrega", "Permite entrega", true],
-                ["emPromocao", "Item em promoção", false],
               ] as const
             ).map(([chave, titulo, padrao]) => (
               <label key={chave} className="flex items-center justify-between gap-4 rounded-xl border border-gray-200 p-4">
@@ -253,10 +252,14 @@ export default function FormularioProduto({ produto, onSalvar, onCancelar }: For
             <input value={dados.formaPagamento ?? ""} placeholder="Ex.: no PIX" onChange={(e) => atualizar("formaPagamento", e.target.value)} className={classeInput} />
           </label>
 
-          <label className="block space-y-2">
-            <span className="text-sm font-medium">Faixa promocional</span>
+          <label className="flex items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 md:col-span-2">
+            <div>
+              <span className="text-sm font-medium">Oferta exclusiva do site</span>
 
-            <input value={dados.promocaoSite ?? ""} placeholder="Ex.: Oferta exclusiva site" onChange={(e) => atualizar("promocaoSite", e.target.value)} className={classeInput} />
+              <p className="mt-1 text-xs text-gray-500">Exibir faixa de oferta exclusiva no produto.</p>
+            </div>
+
+            <input type="checkbox" checked={dados.promocaoSite ?? false} onChange={(e) => atualizar("promocaoSite", e.target.checked)} className="h-4 w-4 accent-primary" />
           </label>
         </div>
       )}
@@ -347,7 +350,7 @@ export default function FormularioProduto({ produto, onSalvar, onCancelar }: For
                 <div className="min-w-0">
                   <p className="text-sm font-medium">{nome}</p>
 
-                  <p className="break-words text-sm text-gray-500">{valor}</p>
+                  <p className="wrap-break-word text-sm text-gray-500">{valor}</p>
                 </div>
 
                 <button type="button" aria-label={`Remover ${nome}`} onClick={() => removerEspecificacao(nome)} className="text-red-500">

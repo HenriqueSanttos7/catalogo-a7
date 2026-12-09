@@ -81,7 +81,7 @@ export default function ProdutoDetalhes() {
 
         {/* INFORMAÇÕES DO PRODUTO */}
         <div>
-          {produto.promocaoSite && <span className="inline-block rounded-md bg-primary-hover px-3 py-2 text-xs font-medium text-white">OFERTA EXCLUSIVA SITE</span>}
+          {produto.promocaoSite && funcionalidades.exibirPrecos && <span className="inline-flex w-fit rounded-md bg-primary px-3 py-1.5 text-xs font-semibold uppercase text-white">OFERTA EXCLUSIVA SITE</span>}
 
           <p className="mt-4 text-xs uppercase tracking-wider text-gray-400">
             {produto.marca} · Cód. {produto.codigo}
@@ -153,10 +153,15 @@ export default function ProdutoDetalhes() {
                 </button>
               </div>
 
-              <button type="button" disabled={!disponivel} onClick={() => {
-                if (!disponivel) return;
-                adicionarProduto(produto, quantidade);
-              }} className="btn-slide flex flex-1 items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-medium disabled:opacity-50">
+              <button
+                type="button"
+                disabled={!disponivel}
+                onClick={() => {
+                  if (!disponivel) return;
+                  adicionarProduto(produto, quantidade);
+                }}
+                className="btn-slide flex flex-1 items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-medium disabled:opacity-50"
+              >
                 <ShoppingCart size={22} strokeWidth={1.5} />
                 Adicionar ao carrinho
               </button>
@@ -169,7 +174,12 @@ export default function ProdutoDetalhes() {
       <div className="mt-12 rounded-xl border border-gray-200 bg-white p-6 md:p-8">
         <h2 className="text-xl font-semibold">Descrição do produto</h2>
 
-        <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-gray-600">{produto.descricao}</p>
+        <p
+          className="mt-4 
+        whitespace-pre-line text-sm leading-relaxed text-gray-600"
+        >
+          {produto.descricao}
+        </p>
       </div>
 
       {/* ESPECIFICAÇÕES TÉCNICAS */}

@@ -34,10 +34,10 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
   return (
     <article className="card-hover group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
       {/* FAIXA PROMOCIONAL */}
-      {produto.promocaoSite && <div className="absolute inset-x-0 top-0 z-10 bg-primary px-2 py-2 text-center text-[10px] font-semibold tracking-wide text-white md:text-xs">OFERTA EXCLUSIVA SITE</div>}
+      {produto.promocaoSite && funcionalidades.exibirPrecos && <div className="absolute inset-x-0 top-0 z-10 bg-primary px-2 py-2 text-center text-[10px] font-bold uppercase text-white">OFERTA EXCLUSIVA SITE</div>}
 
       {/* BOTÃO DE FAVORITAR */}
-      {funcionalidades.favoritos && <BotaoFavorito produto={produto} tamanho={20} className={`absolute right-3 z-20 ${produto.promocaoSite ? "top-12" : "top-3"}`} />}
+      {funcionalidades.favoritos && <BotaoFavorito produto={produto} tamanho={20} className={`absolute right-3 z-20 ${produto.promocaoSite && funcionalidades.exibirPrecos ? "top-12" : "top-3"}`} />}
 
       {/* IMAGEM DO PRODUTO */}
       <Link to={`/produto/${produto.id}`} className="block aspect-square shrink-0 overflow-hidden bg-white p-4 pt-10">
