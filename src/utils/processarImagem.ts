@@ -1,4 +1,9 @@
-import type { Area } from "react-easy-crop";
+interface Area {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
 
 // CARREGAR IMAGEM
 function carregarImagem(src: string): Promise<HTMLImageElement> {
