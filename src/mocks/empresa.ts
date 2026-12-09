@@ -3,7 +3,8 @@ import type { Empresa } from "../types/Empresa";
 export const empresa: Empresa = {
   id: 1,
   nome: "Catálogo A7",
-  descricao: "Explore nossos produtos e monte seu pedido de forma simples e prática.",
+  descricao:
+    "Explore nossos produtos e monte seu pedido de forma simples e prática.",
   segmento: "Varejo",
 
   logo: "/catalogo-a7.svg",
@@ -23,7 +24,8 @@ export const empresa: Empresa = {
   whatsapp: "5592981826512",
   email: "contato@siahonline.com.br",
 
-  endereco: "Av. Prof. Cláudio Portinho, 365, Japiim\nEliza Miranda Mall, Bloco C\nSalas 105, 106 e 107\nManaus-AM, CEP 69077-738",
+  endereco:
+    "Av. Prof. Cláudio Portinho, 365, Japiim\nEliza Miranda Mall, Bloco C\nSalas 105, 106 e 107\nManaus-AM, CEP 69077-738",
 
   horarioFuncionamento: "Segunda a sexta\nDas 8h às 17:30h",
 
@@ -38,7 +40,13 @@ export const empresa: Empresa = {
   permiteRetirada: true,
 
   // PAGAMENTOS
-  formasPagamento: ["PIX", "Dinheiro", "Cartão de crédito", "Cartão de débito", "Crediário"],
+  formasPagamento: [
+    "PIX",
+    "Dinheiro",
+    "Cartão de crédito",
+    "Cartão de débito",
+    "Crediário",
+  ],
 
   // FRETE
   frete: {
