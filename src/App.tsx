@@ -4,8 +4,8 @@ import { Toaster } from "sonner"; //animações notificacao
 import MainLayout from "./layouts/MainLayout";
 import HeroBanner from "./components/catalog/HeroBanner";
 import Categorias from "./components/catalog/Categorias";
+import VitrinesHome from "./components/catalog/VitrinesHome";
 
-import ProdutosDestaque from "./components/catalog/ProdutosDestaque";
 import ProdutoDetalhes from "./pages/ProdutoDetalhes";
 import Produtos from "./pages/Produtos";
 import ProdutosAdmin from "./pages/admin/ProdutosAdmin";
@@ -40,7 +40,7 @@ function Home() {
 
       {funcionalidades.destaques && (
         <ScrollReveal>
-          <ProdutosDestaque />
+          <VitrinesHome />
         </ScrollReveal>
       )}
     </>
@@ -69,29 +69,97 @@ export default function App() {
       <>
         <ScrollToTop />
 
-        <Toaster position="bottom-right" richColors closeButton duration={3000} />
+        <Toaster
+          position="bottom-right"
+          richColors
+          closeButton
+          duration={3000}
+        />
 
         <Routes>
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<Configuracoes key="geral" />} />
+          <Route
+            path="/admin"
+            element={<AdminLayout />}
+          >
+            <Route
+              index
+              element={<Configuracoes key="geral" />}
+            />
 
-            <Route path="empresa" element={<Configuracoes key="empresa" secao="empresa" />} />
+            <Route
+              path="empresa"
+              element={
+                <Configuracoes
+                  key="empresa"
+                  secao="empresa"
+                />
+              }
+            />
 
-            <Route path="aparencia" element={<Configuracoes key="aparencia" secao="aparencia" />} />
+            <Route
+              path="aparencia"
+              element={
+                <Configuracoes
+                  key="aparencia"
+                  secao="aparencia"
+                />
+              }
+            />
 
-            <Route path="banners" element={<Banners />} />
+            <Route
+              path="banners"
+              element={<Banners />}
+            />
 
-            <Route path="categorias" element={<CategoriasAdmin />} />
+            <Route
+              path="categorias"
+              element={<CategoriasAdmin />}
+            />
 
-            <Route path="produtos" element={<ProdutosAdmin />} />
+            <Route
+              path="produtos"
+              element={<ProdutosAdmin />}
+            />
 
-            <Route path="funcionalidades" element={<Configuracoes key="funcionalidades" secao="funcionalidades" />} />
+            <Route
+              path="funcionalidades"
+              element={
+                <Configuracoes
+                  key="funcionalidades"
+                  secao="funcionalidades"
+                />
+              }
+            />
 
-            <Route path="pagamentos" element={<Configuracoes key="pagamentos" secao="pagamentos" />} />
+            <Route
+              path="pagamentos"
+              element={
+                <Configuracoes
+                  key="pagamentos"
+                  secao="pagamentos"
+                />
+              }
+            />
 
-            <Route path="entrega" element={<Configuracoes key="entrega" secao="entrega" />} />
+            <Route
+              path="entrega"
+              element={
+                <Configuracoes
+                  key="entrega"
+                  secao="entrega"
+                />
+              }
+            />
 
-            <Route path="contatos" element={<Configuracoes key="contatos" secao="contatos" />} />
+            <Route
+              path="contatos"
+              element={
+                <Configuracoes
+                  key="contatos"
+                  secao="contatos"
+                />
+              }
+            />
           </Route>
         </Routes>
       </>
@@ -118,21 +186,39 @@ export default function App() {
 
       <MainLayout>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route
+            path="/"
+            element={<Home />}
+          />
 
-          <Route path="/produto/:id" element={<RotaProduto />} />
+          <Route
+            path="/produto/:id"
+            element={<RotaProduto />}
+          />
 
-          <Route path="/produtos" element={<Produtos key="todos" />} />
+          <Route
+            path="/produtos"
+            element={<Produtos key="todos" />}
+          />
 
-          <Route path="/categoria/:slug" element={<RotaCategoria />} />
+          <Route
+            path="/categoria/:slug"
+            element={<RotaCategoria />}
+          />
 
-          <Route path="/categorias" element={<TodasCategorias />} />
+          <Route
+            path="/categorias"
+            element={<TodasCategorias />}
+          />
 
           <Route
             path="/novidades"
             element={
               <RotaFuncionalidade funcionalidade="novidades">
-                <Produtos key="novidades" modo="novidades" />
+                <Produtos
+                  key="novidades"
+                  modo="novidades"
+                />
               </RotaFuncionalidade>
             }
           />
@@ -141,7 +227,10 @@ export default function App() {
             path="/destaques"
             element={
               <RotaFuncionalidade funcionalidade="destaques">
-                <Produtos key="destaques" modo="destaques" />
+                <Produtos
+                  key="destaques"
+                  modo="destaques"
+                />
               </RotaFuncionalidade>
             }
           />

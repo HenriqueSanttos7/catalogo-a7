@@ -378,3 +378,14 @@ dialog[open] {
     animation: none;
   }
 }
+
+/* CARROSSEL DE PRODUTOS */
+
+.carrossel-produtos {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.carrossel-produtos::-webkit-scrollbar {
+  display: none;
+}
