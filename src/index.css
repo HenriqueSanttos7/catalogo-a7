@@ -389,3 +389,27 @@ dialog[open] {
 .carrossel-produtos::-webkit-scrollbar {
   display: none;
 }
+
+/* ESTILOS MODAL DE CONFIRMACAO */
+
+@keyframes modalConfirmacaoEntrada {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+dialog[open] .modal-confirmacao {
+  animation: modalConfirmacaoEntrada 0.2s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] .modal-confirmacao {
+    animation: none;
+  }
+}

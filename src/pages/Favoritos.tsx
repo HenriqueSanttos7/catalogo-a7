@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Heart, ChevronRight, ArrowRight } from "lucide-react";
-
+import { useState } from "react";
+import ModalConfirmacao from "../components/ui/ModalConfirmacao";
 import { useFavoritosStore } from "../stores/favoritosStore";
 import { useProdutos } from "../hooks/useProdutos";
 import ProdutoCard from "../components/catalog/ProdutoCard";
@@ -8,9 +9,8 @@ import ProdutoCard from "../components/catalog/ProdutoCard";
 export default function Favoritos() {
   const favoritos = useFavoritosStore((state) => state.favoritos);
   const produtos = useProdutos();
-
+  const [confirmarLimpeza, setConfirmarLimpeza] = useState(false);
   const limparFavoritos = useFavoritosStore((state) => state.limparFavoritos);
-
   const produtosFavoritos = produtos.filter((produto) =>
     favoritos.includes(produto.id)
   );
@@ -58,16 +58,21 @@ export default function Favoritos() {
 
             <button
               type="button"
-              onClick={() => {
-                if (window.confirm("Deseja limpar seus favoritos?")) {
-                  limparFavoritos();
-                }
-              }}
+              onClick={() => setConfirmarLimpeza(true)}
               className="text-sm text-red-500 hover:underline"
             >
               Limpar favoritos
             </button>
           </div>
+
+          <ModalConfirmacao
+            aberto={confirmarLimpeza}
+            titulo="Limpar favoritos?"
+            descricao="Todos os produtos serão removidos da sua lista de favoritos."
+            textoConfirmar="Sim, limpar"
+            onCancelar={() => setConfirmarLimpeza(false)}
+            onConfirmar={limparFavoritos}
+          />
 
           {/* GRADE DE PRODUTOS */}
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">

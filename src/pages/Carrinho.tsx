@@ -1,5 +1,14 @@
 import { Link } from "react-router-dom";
-import { ShoppingCart, Minus, Plus, Trash2, ArrowLeft, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import ModalConfirmacao from "../components/ui/ModalConfirmacao";
+import {
+  ShoppingCart,
+  Minus,
+  Plus,
+  Trash2,
+  ArrowLeft,
+  ChevronRight,
+} from "lucide-react";
 import EnviarPedido from "../components/cart/EnviarPedido";
 
 import { useCarrinhoStore } from "../stores/carrinhoStore";
@@ -10,16 +19,25 @@ export default function Carrinho() {
   const funcionalidades = useFuncionalidades();
   const empresa = useEmpresaStore((state) => state.configuracoes);
 
+  const [confirmarLimpeza, setConfirmarLimpeza] = useState(false);
+
   const itens = useCarrinhoStore((state) => state.itens);
   const removerProduto = useCarrinhoStore((state) => state.removerProduto);
-  const alterarQuantidade = useCarrinhoStore((state) => state.alterarQuantidade);
+  const alterarQuantidade = useCarrinhoStore(
+    (state) => state.alterarQuantidade
+  );
   const limparCarrinho = useCarrinhoStore((state) => state.limparCarrinho);
 
   // TOTAL DE ITENS
   const totalItens = itens.reduce((total, item) => total + item.quantidade, 0);
 
   // SUBTOTAL EM CENTAVOS
-  const subtotal = itens.reduce((total, item) => total + Math.round(item.produto.preco * 100) * item.quantidade, 0) / 100;
+  const subtotal =
+    itens.reduce(
+      (total, item) =>
+        total + Math.round(item.produto.preco * 100) * item.quantidade,
+      0
+    ) / 100;
 
   // FORMATAÇÃO MONETÁRIA
   function formatarPreco(valor: number) {
@@ -33,7 +51,10 @@ export default function Carrinho() {
     <section className="pb-8">
       {/* CAMINHO DE NAVEGAÇÃO */}
       <div className="mb-6 flex items-center gap-2 text-xs text-gray-500">
-        <Link to="/" className="hover:text-primary">
+        <Link
+          to="/"
+          className="hover:text-primary"
+        >
           Início
         </Link>
 
@@ -42,20 +63,35 @@ export default function Carrinho() {
         <span>Meu carrinho</span>
       </div>
 
-      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Meu carrinho</h1>
+      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
+        Meu carrinho
+      </h1>
 
-      <p className="mt-2 text-sm text-gray-500">Confira os produtos selecionados.</p>
+      <p className="mt-2 text-sm text-gray-500">
+        Confira os produtos selecionados.
+      </p>
 
       {itens.length === 0 ? (
         /* CARRINHO VAZIO */
         <div className="mt-8 flex flex-col items-center rounded-2xl border border-gray-200 bg-white px-6 py-20 text-center">
-          <ShoppingCart size={64} strokeWidth={1} className="text-gray-300" />
+          <ShoppingCart
+            size={64}
+            strokeWidth={1}
+            className="text-gray-300"
+          />
 
-          <h2 className="mt-6 text-xl font-semibold">Seu carrinho está vazio</h2>
+          <h2 className="mt-6 text-xl font-semibold">
+            Seu carrinho está vazio
+          </h2>
 
-          <p className="mt-2 text-sm text-gray-500">Explore nosso catálogo e adicione seus produtos.</p>
+          <p className="mt-2 text-sm text-gray-500">
+            Explore nosso catálogo e adicione seus produtos.
+          </p>
 
-          <Link to="/produtos" className="mt-6 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-white hover:bg-primary-hover">
+          <Link
+            to="/produtos"
+            className="mt-6 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-white hover:bg-primary-hover"
+          >
             Explorar produtos
           </Link>
         </div>
@@ -68,22 +104,36 @@ export default function Carrinho() {
 
               <button
                 type="button"
-                onClick={() => {
-                  if (window.confirm("Deseja limpar o carrinho?")) {
-                    limparCarrinho();
-                  }
-                }}
+                onClick={() => setConfirmarLimpeza(true)}
                 className="text-xs text-red-500 hover:underline"
               >
                 Limpar carrinho
               </button>
             </div>
-
+            <ModalConfirmacao
+              aberto={confirmarLimpeza}
+              titulo="Limpar carrinho?"
+              descricao="Todos os produtos serão removidos do seu carrinho."
+              textoConfirmar="Sim, limpar"
+              onCancelar={() => setConfirmarLimpeza(false)}
+              onConfirmar={limparCarrinho}
+            />
+            
             {itens.map(({ produto, quantidade }) => (
-              <article key={produto.id} className="flex flex-wrap items-center gap-4 border-b border-gray-100 p-4 last:border-b-0 md:p-5">
+              <article
+                key={produto.id}
+                className="flex flex-wrap items-center gap-4 border-b border-gray-100 p-4 last:border-b-0 md:p-5"
+              >
                 {/* IMAGEM */}
-                <Link to={`/produto/${produto.id}`} className="h-20 w-20 shrink-0 md:h-28 md:w-28">
-                  <img src={produto.imagem} alt={produto.nome} className="h-full w-full object-contain" />
+                <Link
+                  to={`/produto/${produto.id}`}
+                  className="h-20 w-20 shrink-0 md:h-28 md:w-28"
+                >
+                  <img
+                    src={produto.imagem}
+                    alt={produto.nome}
+                    className="h-full w-full object-contain"
+                  />
                 </Link>
 
                 {/* INFORMAÇÕES */}
@@ -92,25 +142,47 @@ export default function Carrinho() {
                     {produto.marca} · Cód. {produto.codigo}
                   </p>
 
-                  <Link to={`/produto/${produto.id}`} className="mt-1 block text-sm font-medium hover:text-primary-hover md:text-base">
+                  <Link
+                    to={`/produto/${produto.id}`}
+                    className="mt-1 block text-sm font-medium hover:text-primary-hover md:text-base"
+                  >
                     {produto.nome}
                   </Link>
 
                   {funcionalidades.exibirPrecos && (
                     <p className="mt-2 text-sm text-gray-500">
-                      {formatarPreco(produto.preco)} / un. {produto.formaPagamento}
+                      {formatarPreco(produto.preco)} / un.{" "}
+                      {produto.formaPagamento}
                     </p>
                   )}
 
                   {/* QUANTIDADE */}
                   <div className="mt-3 inline-flex items-center rounded-lg border border-gray-200">
-                    <button type="button" aria-label="Diminuir quantidade" disabled={quantidade <= 1} onClick={() => alterarQuantidade(produto.id, quantidade - 1)} className="p-2 disabled:opacity-30">
+                    <button
+                      type="button"
+                      aria-label="Diminuir quantidade"
+                      disabled={quantidade <= 1}
+                      onClick={() =>
+                        alterarQuantidade(produto.id, quantidade - 1)
+                      }
+                      className="p-2 disabled:opacity-30"
+                    >
                       <Minus size={16} />
                     </button>
 
-                    <span className="min-w-8 text-center text-sm font-medium">{quantidade}</span>
+                    <span className="min-w-8 text-center text-sm font-medium">
+                      {quantidade}
+                    </span>
 
-                    <button type="button" aria-label="Aumentar quantidade" disabled={quantidade >= produto.estoque} onClick={() => alterarQuantidade(produto.id, quantidade + 1)} className="p-2 disabled:opacity-30">
+                    <button
+                      type="button"
+                      aria-label="Aumentar quantidade"
+                      disabled={quantidade >= produto.estoque}
+                      onClick={() =>
+                        alterarQuantidade(produto.id, quantidade + 1)
+                      }
+                      className="p-2 disabled:opacity-30"
+                    >
                       <Plus size={16} />
                     </button>
                   </div>
@@ -118,10 +190,24 @@ export default function Carrinho() {
 
                 {/* PREÇO TOTAL E REMOÇÃO */}
                 <div className="flex w-full items-center justify-between gap-3 border-t border-gray-100 pt-3 sm:w-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0">
-                  {funcionalidades.exibirPrecos && <p className="font-semibold text-primary-hover">{formatarPreco((Math.round(produto.preco * 100) * quantidade) / 100)}</p>}
+                  {funcionalidades.exibirPrecos && (
+                    <p className="font-semibold text-primary-hover">
+                      {formatarPreco(
+                        (Math.round(produto.preco * 100) * quantidade) / 100
+                      )}
+                    </p>
+                  )}
 
-                  <button type="button" aria-label={`Remover ${produto.nome}`} onClick={() => removerProduto(produto.id)} className="p-2 text-gray-400 transition-colors hover:text-red-500">
-                    <Trash2 size={19} strokeWidth={1.5} />
+                  <button
+                    type="button"
+                    aria-label={`Remover ${produto.nome}`}
+                    onClick={() => removerProduto(produto.id)}
+                    className="p-2 text-gray-400 transition-colors hover:text-red-500"
+                  >
+                    <Trash2
+                      size={19}
+                      strokeWidth={1.5}
+                    />
                   </button>
                 </div>
               </article>
@@ -148,16 +234,23 @@ export default function Carrinho() {
               <div className="mt-6 flex items-center justify-between gap-2 border-t border-gray-200 pt-6">
                 <span className="font-medium">Subtotal</span>
 
-                <span className="text-2xl font-bold text-primary-hover">{formatarPreco(subtotal)}</span>
+                <span className="text-2xl font-bold text-primary-hover">
+                  {formatarPreco(subtotal)}
+                </span>
               </div>
             )}
 
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">Valores sujeitos à confirmação de estoque e condições comerciais.</p>
+            <p className="mt-3 text-xs leading-relaxed text-gray-500">
+              Valores sujeitos à confirmação de estoque e condições comerciais.
+            </p>
 
             {/* ENVIO DO PEDIDO */}
             {empresa.funcionalidades.pedidosWhatsApp && <EnviarPedido />}
 
-            <Link to="/produtos" className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-3 text-sm font-medium text-primary-hover transition-colors hover:bg-blue-50">
+            <Link
+              to="/produtos"
+              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-primary px-4 py-3 text-sm font-medium text-primary-hover transition-colors hover:bg-blue-50"
+            >
               <ArrowLeft size={18} />
               Continuar explorando
             </Link>
