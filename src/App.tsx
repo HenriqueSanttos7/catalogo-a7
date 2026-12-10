@@ -1,46 +1,36 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route, useParams } from "react-router-dom";
 import { Toaster } from "sonner"; //animações notificacao
 
-import MainLayout from "./layouts/MainLayout";
-import HeroBanner from "./components/catalog/HeroBanner";
-import Categorias from "./components/catalog/Categorias";
-import VitrinesHome from "./components/catalog/VitrinesHome";
-
-import ProdutoDetalhes from "./pages/ProdutoDetalhes";
-import Produtos from "./pages/Produtos";
-import ProdutosAdmin from "./pages/admin/ProdutosAdmin";
+const MainLayout = lazy(() => import("./layouts/MainLayout"));
+const Home = lazy(() => import("./pages/Home"));
+const ProdutoDetalhes = lazy(() => import("./pages/ProdutoDetalhes"));
+const Produtos = lazy(() => import("./pages/Produtos"));
+const ProdutosAdmin = lazy(() => import("./pages/admin/ProdutosAdmin"));
+const TodasCategorias = lazy(() => import("./pages/TodasCategorias"));
+const Carrinho = lazy(() => import("./pages/Carrinho"));
+const Favoritos = lazy(() => import("./pages/Favoritos"));
+const AdminLayout = lazy(() => import("./layouts/AdminLayout"));
+const Configuracoes = lazy(() => import("./pages/admin/Configuracoes"));
+const Banners = lazy(() => import("./pages/admin/Banners"));
+const CategoriasAdmin = lazy(() => import("./pages/admin/CategoriasAdmin"));
+const VisaoGeral = lazy(() => import("./pages/admin/VisaoGeral"));
+const VitrinesAdmin = lazy(() => import("./pages/admin/VitrinesAdmin"));
 
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
-
-import TodasCategorias from "./pages/TodasCategorias";
-import Carrinho from "./pages/Carrinho";
-import Favoritos from "./pages/Favoritos";
-
-import ScrollReveal from "./components/ui/ScrollReveal";
 import ScrollToTop from "./components/layout/ScrollToTop";
-
-import AdminLayout from "./layouts/AdminLayout";
-import Configuracoes from "./pages/admin/Configuracoes";
-import Banners from "./pages/admin/Banners";
-import CategoriasAdmin from "./pages/admin/CategoriasAdmin";
-import VisaoGeral from "./pages/admin/VisaoGeral";
-import VitrinesAdmin from "./pages/admin/VitrinesAdmin";
 
 import { useLocation } from "react-router-dom";
 
-function Home() {
+function CarregandoPagina() {
   return (
-    <>
-      <HeroBanner />
-
-      <ScrollReveal>
-        <Categorias />
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <VitrinesHome />
-      </ScrollReveal>
-    </>
+    <div
+      role="status"
+      className="flex min-h-[40vh] items-center justify-center gap-2 text-sm text-gray-500"
+    >
+      <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+      Carregando...
+    </div>
   );
 }
 
@@ -73,93 +63,94 @@ export default function App() {
           duration={3000}
         />
 
-        <Routes>
-          <Route
-            path="/admin"
-            element={<AdminLayout />}
-          >
+        <Suspense fallback={<CarregandoPagina />}>
+          <Routes>
             <Route
-              index
-              element={<VisaoGeral />}
-            />
+              path="/admin"
+              element={<AdminLayout />}
+            >
+              <Route
+                index
+                element={<VisaoGeral />}
+              />
 
-            <Route
-              index
-              element={<Configuracoes key="geral" />}
-            />
+              <Route
+                index
+                element={<Configuracoes key="geral" />}
+              />
 
-            <Route
-              path="empresa"
-              element={
-                <Configuracoes
-                  key="empresa"
-                  secao="empresa"
-                />
-              }
-            />
+              <Route
+                path="empresa"
+                element={
+                  <Configuracoes
+                    key="empresa"
+                    secao="empresa"
+                  />
+                }
+              />
 
-            <Route
-              path="aparencia"
-              element={
-                <Configuracoes
-                  key="aparencia"
-                  secao="aparencia"
-                />
-              }
-            />
+              <Route
+                path="aparencia"
+                element={
+                  <Configuracoes
+                    key="aparencia"
+                    secao="aparencia"
+                  />
+                }
+              />
 
-            <Route
-              path="banners"
-              element={<Banners />}
-            />
+              <Route
+                path="banners"
+                element={<Banners />}
+              />
 
-            <Route
-              path="categorias"
-              element={<CategoriasAdmin />}
-            />
+              <Route
+                path="categorias"
+                element={<CategoriasAdmin />}
+              />
 
-            <Route
-              path="vitrines"
-              element={<VitrinesAdmin />}
-            />
+              <Route
+                path="vitrines"
+                element={<VitrinesAdmin />}
+              />
 
-            <Route
-              path="produtos"
-              element={<ProdutosAdmin />}
-            />
+              <Route
+                path="produtos"
+                element={<ProdutosAdmin />}
+              />
 
-            <Route
-              path="funcionalidades"
-              element={
-                <Configuracoes
-                  key="funcionalidades"
-                  secao="funcionalidades"
-                />
-              }
-            />
+              <Route
+                path="funcionalidades"
+                element={
+                  <Configuracoes
+                    key="funcionalidades"
+                    secao="funcionalidades"
+                  />
+                }
+              />
 
-            <Route
-              path="pagamentos"
-              element={
-                <Configuracoes
-                  key="pagamentos"
-                  secao="pagamentos"
-                />
-              }
-            />
+              <Route
+                path="pagamentos"
+                element={
+                  <Configuracoes
+                    key="pagamentos"
+                    secao="pagamentos"
+                  />
+                }
+              />
 
-            <Route
-              path="entrega"
-              element={
-                <Configuracoes
-                  key="entrega"
-                  secao="entrega"
-                />
-              }
-            />
-
-          </Route>
-        </Routes>
+              <Route
+                path="entrega"
+                element={
+                  <Configuracoes
+                    key="entrega"
+                    secao="entrega"
+                  />
+                }
+              />
+            </Route>
+          </Routes>
+        </Suspense>
       </>
     );
   }
@@ -182,76 +173,78 @@ export default function App() {
         }}
       />
 
-      <MainLayout>
-        <Routes>
-          <Route
-            path="/"
-            element={<Home />}
-          />
+      <Suspense fallback={<CarregandoPagina />}>
+        <MainLayout>
+          <Routes>
+            <Route
+              path="/"
+              element={<Home />}
+            />
 
-          <Route
-            path="/produto/:id"
-            element={<RotaProduto />}
-          />
+            <Route
+              path="/produto/:id"
+              element={<RotaProduto />}
+            />
 
-          <Route
-            path="/produtos"
-            element={<Produtos key="todos" />}
-          />
+            <Route
+              path="/produtos"
+              element={<Produtos key="todos" />}
+            />
 
-          <Route
-            path="/categoria/:slug"
-            element={<RotaCategoria />}
-          />
+            <Route
+              path="/categoria/:slug"
+              element={<RotaCategoria />}
+            />
 
-          <Route
-            path="/categorias"
-            element={<TodasCategorias />}
-          />
+            <Route
+              path="/categorias"
+              element={<TodasCategorias />}
+            />
 
-          <Route
-            path="/novidades"
-            element={
-              <RotaFuncionalidade funcionalidade="novidades">
-                <Produtos
-                  key="novidades"
-                  modo="novidades"
-                />
-              </RotaFuncionalidade>
-            }
-          />
+            <Route
+              path="/novidades"
+              element={
+                <RotaFuncionalidade funcionalidade="novidades">
+                  <Produtos
+                    key="novidades"
+                    modo="novidades"
+                  />
+                </RotaFuncionalidade>
+              }
+            />
 
-          <Route
-            path="/destaques"
-            element={
-              <RotaFuncionalidade funcionalidade="destaques">
-                <Produtos
-                  key="destaques"
-                  modo="destaques"
-                />
-              </RotaFuncionalidade>
-            }
-          />
+            <Route
+              path="/destaques"
+              element={
+                <RotaFuncionalidade funcionalidade="destaques">
+                  <Produtos
+                    key="destaques"
+                    modo="destaques"
+                  />
+                </RotaFuncionalidade>
+              }
+            />
 
-          <Route
-            path="/carrinho"
-            element={
-              <RotaFuncionalidade funcionalidade="carrinho">
-                <Carrinho />
-              </RotaFuncionalidade>
-            }
-          />
+            <Route
+              path="/carrinho"
+              element={
+                <RotaFuncionalidade funcionalidade="carrinho">
+                  <Carrinho />
+                </RotaFuncionalidade>
+              }
+            />
 
-          <Route
-            path="/favoritos"
-            element={
-              <RotaFuncionalidade funcionalidade="favoritos">
-                <Favoritos />
-              </RotaFuncionalidade>
-            }
-          />
-        </Routes>
-      </MainLayout>
+            <Route
+              path="/favoritos"
+              element={
+                <RotaFuncionalidade funcionalidade="favoritos">
+                  <Favoritos />
+                </RotaFuncionalidade>
+              }
+            />
+          </Routes>
+        </MainLayout>
+      </Suspense>
     </>
   );
 }
