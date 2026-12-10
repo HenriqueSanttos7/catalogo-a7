@@ -146,64 +146,156 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
 
       {/* MINHA EMPRESA */}
       {secao === "empresa" && (
-        <div className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
-          {(
-            [
-              ["nome", "Nome da Empresa"],
-              ["descricao", "Descrição"],
-              ["segmento", "Segmento Comercial"],
-            ] as const
-          ).map(([chave, nome]) => (
-            <label key={chave} className="block space-y-2">
-              <span className="text-sm font-medium">{nome}</span>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="space-y-6 rounded-2xl border border-gray-200 bg-white p-6">
+            <div>
+              <h2 className="font-semibold">Dados da empresa</h2>
+              <p className="mt-1 text-xs text-gray-500">Informações exibidas no catálogo e na visão geral.</p>
+            </div>
 
-              <input
-                value={dados[chave]}
+            {(
+              [
+                ["nome", "Nome da Empresa"],
+                ["segmento", "Segmento Comercial"],
+                ["descricao", "Descrição"],
+              ] as const
+            ).map(([chave, nome]) => (
+              <label key={chave} className="block space-y-2">
+                <span className="text-sm font-medium">{nome}</span>
+
+                {chave === "descricao" ? (
+                  <textarea
+                    rows={3}
+                    value={dados[chave]}
+                    onChange={(e) =>
+                      setDados({
+                        ...dados,
+                        [chave]: e.target.value,
+                      })
+                    }
+                    className={classeInput}
+                  />
+                ) : (
+                  <input
+                    value={dados[chave]}
+                    onChange={(e) =>
+                      setDados({
+                        ...dados,
+                        [chave]: e.target.value,
+                      })
+                    }
+                    className={classeInput}
+                  />
+                )}
+              </label>
+            ))}
+
+            <label className="block space-y-2">
+              <span className="text-sm font-medium">Modalidade</span>
+
+              <select
+                value={dados.modalidade}
                 onChange={(e) =>
                   setDados({
                     ...dados,
-                    [chave]: e.target.value,
+                    modalidade: e.target.value as typeof dados.modalidade,
                   })
                 }
                 className={classeInput}
-              />
+              >
+                <option value="catalogo">Catálogo</option>
+                <option value="orcamento">Orçamento</option>
+                <option value="cardapio">Cardápio digital</option>
+              </select>
             </label>
-          ))}
-          {/* UPLOAD DE IDENTIDADE VISUAL */}
 
-          <UploadImagem
-            titulo="Logomarca da Empresa"
-            valor={dados.logo}
-            tamanhoMaximo={10}
-            limiteKB={150}
-            onChange={(logo) =>
-              setDados((anterior) => ({
-                ...anterior,
-                logo,
-              }))
-            }
-          />
+            <div className="border-t border-gray-100 pt-6">
+              <h2 className="font-semibold">Contato e localização</h2>
+              <div className="mt-4 grid gap-5 md:grid-cols-2">
+                {(
+                  [
+                    ["telefone", "Telefone"],
+                    ["whatsapp", "WhatsApp com DDI e DDD"],
+                    ["email", "E-mail"],
+                  ] as const
+                ).map(([chave, nome]) => (
+                  <label key={chave} className="block space-y-2">
+                    <span className="text-sm font-medium">{nome}</span>
 
-          <p className="text-xs text-gray-500">A logomarca também será utilizada como ícone da aba do navegador.</p>
+                    <input
+                      type={chave === "email" ? "email" : "text"}
+                      value={dados[chave]}
+                      onChange={(e) =>
+                        setDados({
+                          ...dados,
+                          [chave]: chave === "whatsapp" ? e.target.value.replace(/\D/g, "") : e.target.value,
+                        })
+                      }
+                      className={classeInput}
+                    />
+                  </label>
+                ))}
 
-          <label className="block space-y-2">
-            <span className="text-sm font-medium">Modalidade</span>
+                <label className="block space-y-2 md:col-span-2">
+                  <span className="text-sm font-medium">Endereço</span>
 
-            <select
-              value={dados.modalidade}
-              onChange={(e) =>
-                setDados({
-                  ...dados,
-                  modalidade: e.target.value as typeof dados.modalidade,
-                })
+                  <textarea
+                    rows={4}
+                    value={dados.endereco}
+                    onChange={(e) =>
+                      setDados({
+                        ...dados,
+                        endereco: e.target.value,
+                      })
+                    }
+                    className={classeInput}
+                  />
+                </label>
+
+                <label className="block space-y-2 md:col-span-2">
+                  <span className="text-sm font-medium">Horário de funcionamento</span>
+
+                  <textarea
+                    rows={3}
+                    value={dados.horarioFuncionamento}
+                    onChange={(e) =>
+                      setDados({
+                        ...dados,
+                        horarioFuncionamento: e.target.value,
+                      })
+                    }
+                    className={classeInput}
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6 lg:sticky lg:top-24">
+            <div>
+              <h2 className="font-semibold">Logomarca da empresa</h2>
+              <p className="mt-1 text-xs text-gray-500">Também utilizada como ícone da aba do navegador.</p>
+            </div>
+
+            <UploadImagem
+              titulo="Logomarca"
+              valor={dados.logo}
+              tamanhoMaximo={10}
+              limiteKB={150}
+              onChange={(logo) =>
+                setDados((anterior) => ({
+                  ...anterior,
+                  logo,
+                }))
               }
-              className={classeInput}
-            >
-              <option value="catalogo">Catálogo</option>
-              <option value="orcamento">Orçamento</option>
-              <option value="cardapio">Cardápio digital</option>
-            </select>
-          </label>
+            />
+
+            {dados.logo && (
+              <div className="flex min-h-36 items-center justify-center rounded-xl border border-gray-100 bg-gray-50 p-6">
+                <img src={dados.logo} alt={dados.nome || "Logomarca da empresa"} className="max-h-24 max-w-full object-contain" />
+              </div>
+            )}
+          </div>
         </div>
       )}
 

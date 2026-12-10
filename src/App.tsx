@@ -10,7 +10,6 @@ import ProdutoDetalhes from "./pages/ProdutoDetalhes";
 import Produtos from "./pages/Produtos";
 import ProdutosAdmin from "./pages/admin/ProdutosAdmin";
 
-import { useFuncionalidades } from "./hooks/useFuncionalidades";
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
 
 import TodasCategorias from "./pages/TodasCategorias";
@@ -25,12 +24,11 @@ import Configuracoes from "./pages/admin/Configuracoes";
 import Banners from "./pages/admin/Banners";
 import CategoriasAdmin from "./pages/admin/CategoriasAdmin";
 import VisaoGeral from "./pages/admin/VisaoGeral";
+import VitrinesAdmin from "./pages/admin/VitrinesAdmin";
 
 import { useLocation } from "react-router-dom";
 
 function Home() {
-  const funcionalidades = useFuncionalidades();
-
   return (
     <>
       <HeroBanner />
@@ -39,11 +37,9 @@ function Home() {
         <Categorias />
       </ScrollReveal>
 
-      {funcionalidades.destaques && (
-        <ScrollReveal>
-          <VitrinesHome />
-        </ScrollReveal>
-      )}
+      <ScrollReveal>
+        <VitrinesHome />
+      </ScrollReveal>
     </>
   );
 }
@@ -120,6 +116,11 @@ export default function App() {
             <Route
               path="categorias"
               element={<CategoriasAdmin />}
+            />
+
+            <Route
+              path="vitrines"
+              element={<VitrinesAdmin />}
             />
 
             <Route

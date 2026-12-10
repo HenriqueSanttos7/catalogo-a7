@@ -1,11 +1,12 @@
 import CarrosselProdutos from "./CarrosselProdutos";
 
-import { vitrines } from "../../mocks/vitrines";
+import { useVitrinesStore } from "../../stores/vitrinesStore";
 import { useProdutos } from "../../hooks/useProdutos";
 import { useFuncionalidades } from "../../hooks/useFuncionalidades";
 
 export default function VitrinesHome() {
   const produtos = useProdutos();
+  const vitrines = useVitrinesStore((state) => state.vitrines);
 
   const funcionalidades = useFuncionalidades();
 
@@ -22,32 +23,39 @@ export default function VitrinesHome() {
         if (vitrine.tipo === "novidades" && !funcionalidades.novidades)
           return null;
 
-        if (vitrine.tipo === "promocoes" && !funcionalidades.exibirPrecos)
-          return null;
+        const produtosAutomaticos = vitrine.tipo === "personalizada"
+          ? []
+          : produtos.filter((produto) => {
+              switch (vitrine.tipo) {
+                case "destaques":
+                  return produto.destaque;
 
-        const selecionados = produtos
-          .filter((produto) => {
-            switch (vitrine.tipo) {
-              case "destaques":
-                return produto.destaque;
+                case "novidades":
+                  return produto.novidade;
 
-              case "novidades":
-                return produto.novidade;
+                case "promocoes":
+                  return produto.promocaoSite === true;
 
-              case "promocoes":
-                return produto.promocaoSite === true;
+                case "categoria":
+                  return produto.categoria === vitrine.categoria;
 
-              case "categoria":
-                return produto.categoria === vitrine.categoria;
+                default:
+                  return false;
+              }
+            });
 
-              case "personalizada":
-                return vitrine.produtosIds?.includes(produto.id) ?? false;
+        const produtosManuais = vitrine.produtosIds
+          ?.map((id) => produtos.find((produto) => produto.id === id))
+          .filter((produto): produto is (typeof produtos)[number] => produto !== undefined) || [];
 
-              default:
-                return false;
-            }
-          })
-          .slice(0, vitrine.limite);
+        const produtosUnicos = vitrine.tipo === "personalizada"
+          ? produtosManuais
+          : [...produtosManuais, ...produtosAutomaticos].filter(
+              (produto, indice, lista) =>
+                lista.findIndex((item) => item.id === produto.id) === indice,
+            );
+
+        const selecionados = produtosUnicos.slice(0, vitrine.limite);
 
         if (selecionados.length === 0) {
           return null;

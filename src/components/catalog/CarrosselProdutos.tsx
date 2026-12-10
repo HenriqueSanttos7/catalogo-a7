@@ -13,7 +13,7 @@ interface CarrosselProdutosProps {
 }
 
 function obterQuantidade() {
-  if (window.innerWidth >= 1024) return 4;
+  if (window.innerWidth >= 1024) return 5;
   if (window.innerWidth >= 768) return 3;
   return 2;
 }
@@ -28,7 +28,7 @@ export default function CarrosselProdutos(props: CarrosselProdutosProps) {
   const quantidade = useSyncExternalStore(
     observarTela,
     obterQuantidade,
-    () => 4
+    () => 5
   );
 
   if (props.produtos.length === 0) return null;
@@ -148,7 +148,7 @@ function Carrossel({
         {paginas.map((grupo, index) => (
           <div
             key={index}
-            className="grid w-full shrink-0 snap-start snap-always grid-cols-2 gap-3 pb-3 pt-2 md:grid-cols-3 md:gap-4 lg:grid-cols-4"
+            className="grid w-full shrink-0 snap-start snap-always grid-cols-2 gap-3 pb-3 pt-2 md:grid-cols-3 md:gap-4 lg:grid-cols-5"
           >
             {grupo.map((produto) => (
               <ProdutoCard

@@ -12,6 +12,10 @@
   --color-foreground: #26343d;
 }
 
+.bg-degrade {
+  background-image: var(--degrade);
+}
+
 @layer base {
   body {
     margin: 0;
