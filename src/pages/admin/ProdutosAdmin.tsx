@@ -23,9 +23,7 @@ const classeInput =
 
 export default function ProdutosAdmin() {
   const produtos = useProdutosStore((state) => state.produtos);
-
   const salvarProduto = useProdutosStore((state) => state.salvarProduto);
-
   const removerProduto = useProdutosStore((state) => state.removerProduto);
 
   const alternarStatus = useProdutosStore((state) => state.alternarStatus);

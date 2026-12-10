@@ -10,6 +10,11 @@ export function aplicarTema(empresa: Empresa) {
 
   root.style.setProperty("--color-secondary", tema.secondary);
 
+  root.style.setProperty(
+    "--degrade",
+    `linear-gradient(90deg, ${empresa.identidadeVisual.primary} 0%, ${empresa.identidadeVisual.secondary} 100%)`
+  );
+
   root.style.setProperty("--color-background", tema.background);
 
   root.style.setProperty("--color-foreground", tema.foreground);

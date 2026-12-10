@@ -81,7 +81,7 @@ export default function ProdutoDetalhes() {
 
         {/* INFORMAÇÕES DO PRODUTO */}
         <div>
-          {produto.promocaoSite && funcionalidades.exibirPrecos && <span className="inline-flex w-fit rounded-md bg-primary px-3 py-1.5 text-xs font-semibold uppercase text-white">OFERTA EXCLUSIVA SITE</span>}
+          {produto.promocaoSite && <span className="inline-flex w-fit rounded-md bg-primary px-3 py-1.5 text-xs font-semibold uppercase text-white">OFERTA EXCLUSIVA SITE</span>}
 
           <p className="mt-4 text-xs uppercase tracking-wider text-gray-400">
             {produto.marca} · Cód. {produto.codigo}

@@ -24,6 +24,11 @@ const menus = [
     icone: Images,
   },
   {
+    nome: "Vitrines",
+    rota: "/admin/vitrines",
+    icone: LayoutGrid,
+  },
+  {
     nome: "Categorias",
     rota: "/admin/categorias",
     icone: LayoutGrid,

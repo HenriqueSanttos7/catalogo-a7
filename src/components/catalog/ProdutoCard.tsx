@@ -12,6 +12,7 @@ interface ProdutoCardProps {
 export default function ProdutoCard({ produto }: ProdutoCardProps) {
   const funcionalidades = useFuncionalidades();
   const disponivel = produto.disponivelVenda !== false && produto.estoque > 0;
+  const exibirOfertaSite = produto.promocaoSite === true;
 
   // FORMATAÇÃO MONETÁRIA
   function formatarPreco(valor: number) {
@@ -35,8 +36,8 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
   return (
     <article className="card-hover group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-gray-200 bg-white">
       {/* FAIXA PROMOCIONAL */}
-      {produto.promocaoSite && funcionalidades.exibirPrecos && (
-        <div className="absolute inset-x-0 top-0 z-10 bg-secondary px-2 py-2 text-center text-[12px] font-bold uppercase text-white">
+      {exibirOfertaSite && (
+        <div className="absolute inset-x-0 top-0 z-10 bg-primary bg-degrade px-2 py-2 text-center text-[12px] font-bold uppercase text-white">
           OFERTA EXCLUSIVA SITE
         </div>
       )}
@@ -46,14 +47,14 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
         <BotaoFavorito
           produto={produto}
           tamanho={20}
-          className={`absolute right-3 z-20 ${produto.promocaoSite && funcionalidades.exibirPrecos ? "top-12" : "top-3"}`}
+          className={`absolute right-3 z-20 ${exibirOfertaSite ? "top-12" : "top-3"}`}
         />
       )}
 
       {/* IMAGEM DO PRODUTO */}
       <Link
         to={`/produto/${produto.id}`}
-        className="block aspect-5/4 shrink-0 overflow-hidden bg-white p-3 pt-8"
+        className="block aspect-4/4 shrink-0 overflow-hidden bg-white p-3 pt-8"
       >
         <img
           src={produto.imagem}
