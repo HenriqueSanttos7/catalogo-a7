@@ -64,7 +64,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
       </Link>
 
       {/* INFORMAÇÕES DO PRODUTO */}
-      <div className="flex flex-1 flex-col p-1 md:p-3">
+      <div className="flex flex-1 flex-col p-3 md:p-2">
         {/* MARCA E CÓDIGO */}
         <p className="text-[10px] uppercase tracking-wide text-gray-400 md:text-xs">
           {produto.marca} · Cód. {produto.codigo}
