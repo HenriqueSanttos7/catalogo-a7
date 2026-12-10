@@ -158,15 +158,6 @@ export default function App() {
               }
             />
 
-            <Route
-              path="contatos"
-              element={
-                <Configuracoes
-                  key="contatos"
-                  secao="contatos"
-                />
-              }
-            />
           </Route>
         </Routes>
       </>

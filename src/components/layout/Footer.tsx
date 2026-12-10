@@ -3,9 +3,32 @@ import { FaInstagram, FaFacebookF, FaWhatsapp } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useEmpresaStore } from "../../stores/empresaStore";
 
+function obterLinkRede(valor: string | undefined, rede: "instagram" | "facebook") {
+  const entrada = valor?.trim();
+  if (!entrada) return undefined;
+
+  if (/^https?:\/\//i.test(entrada)) return entrada;
+
+  if (/^(?:www\.)?(?:instagram\.com|facebook\.com)\//i.test(entrada)) {
+    return `https://${entrada}`;
+  }
+
+  const endereco = entrada.replace(/^@/, "");
+  const host = rede === "instagram" ? "www.instagram.com" : "www.facebook.com";
+
+  return `https://${host}/${endereco.replace(/^\/+|\/+$/g, "")}`;
+}
+
 export default function Footer() {
   const anoAtual = new Date().getFullYear();
   const empresa = useEmpresaStore((state) => state.configuracoes);
+  const telefoneLink = empresa.telefone.replace(/[^\d+]/g, "");
+  const whatsapp = empresa.whatsapp.replace(/\D/g, "");
+  const whatsappLink = /^\d{10,15}$/.test(whatsapp)
+    ? `https://wa.me/${whatsapp}`
+    : undefined;
+  const instagramLink = obterLinkRede(empresa.redesSociais.instagram, "instagram");
+  const facebookLink = obterLinkRede(empresa.redesSociais.facebook, "facebook");
 
   const navegacao = [
     { nome: "Início", rota: "/" },
@@ -38,17 +61,23 @@ export default function Footer() {
 
             {/* REDES SOCIAIS */}
             <div className="mt-5 flex items-center gap-3">
-              <button type="button" aria-label="Instagram" className="rounded-full border border-gray-200 p-3 transition-colors hover:border-primary hover:text-primary">
-                <FaInstagram size={19} />
-              </button>
+              {instagramLink && (
+                <a href={instagramLink} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="rounded-full border border-gray-200 p-3 transition-colors hover:border-primary hover:text-primary">
+                  <FaInstagram size={19} />
+                </a>
+              )}
 
-              <button type="button" aria-label="Facebook" className="rounded-full border border-gray-200 p-3 transition-colors hover:border-primary hover:text-primary">
-                <FaFacebookF size={19} />
-              </button>
+              {facebookLink && (
+                <a href={facebookLink} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="rounded-full border border-gray-200 p-3 transition-colors hover:border-primary hover:text-primary">
+                  <FaFacebookF size={19} />
+                </a>
+              )}
 
-              <button type="button" aria-label="WhatsApp" className="rounded-full border border-gray-200 p-3 transition-colors hover:border-primary hover:text-primary">
-                <FaWhatsapp size={19} />
-              </button>
+              {whatsappLink && (
+                <a href={whatsappLink} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="rounded-full border border-gray-200 p-3 transition-colors hover:border-primary hover:text-primary">
+                  <FaWhatsapp size={19} />
+                </a>
+              )}
             </div>
           </div>
 
@@ -72,15 +101,19 @@ export default function Footer() {
             <h3 className="mb-5 font-semibold text-xl">Atendimento</h3>
 
             <div className="space-y-4 text-base text-gray-500">
-              <div className="flex items-center gap-3">
-                <Phone size={18} strokeWidth={1.5} className="shrink-0" />
-                <span>{empresa.telefone}</span>
-              </div>
+              {empresa.telefone && <div className="flex items-center gap-3">
+                <a href={`tel:${telefoneLink}`} aria-label={`Ligar para ${empresa.telefone}`} className="shrink-0 transition-colors hover:text-primary">
+                  <Phone size={18} strokeWidth={1.5} />
+                </a>
+                <a href={`tel:${telefoneLink}`} className="transition-colors hover:text-primary">{empresa.telefone}</a>
+              </div>}
 
-              <div className="flex items-center gap-3">
-                <Mail size={18} strokeWidth={1.5} className="shrink-0" />
-                <span className="break-all">{empresa.email}</span>
-              </div>
+              {empresa.email && <div className="flex items-center gap-3">
+                <a href={`mailto:${empresa.email}`} aria-label={`Enviar e-mail para ${empresa.email}`} className="shrink-0 transition-colors hover:text-primary">
+                  <Mail size={18} strokeWidth={1.5} />
+                </a>
+                <a href={`mailto:${empresa.email}`} className="break-all transition-colors hover:text-primary">{empresa.email}</a>
+              </div>}
 
               <div className="flex items-start gap-3">
                 <Clock size={18} strokeWidth={1.5} className="shrink-0" />
@@ -88,11 +121,22 @@ export default function Footer() {
                 <div>{empresa.horarioFuncionamento}</div>
               </div>
 
-              <div className="flex items-start gap-3">
-                <MapPin size={18} strokeWidth={1.5} className="shrink-0" />
+              {empresa.endereco && <div className="flex items-start gap-3">
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(empresa.endereco)}`} target="_blank" rel="noopener noreferrer" aria-label={`Ver endereço no mapa: ${empresa.endereco}`} className="shrink-0 transition-colors hover:text-primary">
+                  <MapPin size={18} strokeWidth={1.5} />
+                </a>
 
-                <div className="whitespace-pre-line">{empresa.endereco}</div>
-              </div>
+                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(empresa.endereco)}`} target="_blank" rel="noopener noreferrer" className="whitespace-pre-line transition-colors hover:text-primary">{empresa.endereco}</a>
+              </div>}
+
+              {whatsappLink && (
+                <div className="flex items-center gap-3">
+                  <a href={whatsappLink} target="_blank" rel="noopener noreferrer" aria-label="Conversar pelo WhatsApp" className="shrink-0 transition-colors hover:text-primary">
+                    <FaWhatsapp size={18} />
+                  </a>
+                  <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary">WhatsApp</a>
+                </div>
+              )}
             </div>
           </div>
 

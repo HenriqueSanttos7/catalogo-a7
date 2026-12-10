@@ -227,7 +227,7 @@ export default function Produtos({ modo = "todos" }: ProdutosProps) {
         {/* GRADE DE PRODUTOS */}
         <div className="min-w-0">
           {produtosOrdenados.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
               {produtosOrdenados.map((produto) => (
                 <ProdutoCard key={produto.id} produto={produto} />
               ))}

@@ -6,7 +6,13 @@ import UploadImagem from "../../components/admin/UploadImagem";
 import { useEmpresaStore } from "../../stores/empresaStore";
 import { empresa as empresaPadrao } from "../../mocks/empresa";
 
-type Secao = "geral" | "empresa" | "aparencia" | "funcionalidades" | "pagamentos" | "entrega" | "contatos";
+type Secao =
+  | "geral"
+  | "empresa"
+  | "aparencia"
+  | "funcionalidades"
+  | "pagamentos"
+  | "entrega";
 
 interface ConfiguracoesProps {
   secao?: Secao;
@@ -19,10 +25,10 @@ const titulos: Record<Secao, string> = {
   funcionalidades: "Funcionalidades",
   pagamentos: "Formas de pagamento",
   entrega: "Entrega e frete",
-  contatos: "Contatos e redes sociais",
 };
 
-const classeInput = "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-primary";
+const classeInput =
+  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-primary";
 
 const cores = [
   { chave: "primary", nome: "Cor primária" },
@@ -73,7 +79,9 @@ const funcionalidades = [
 export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
   const configuracoes = useEmpresaStore((state) => state.configuracoes);
 
-  const salvarConfiguracoes = useEmpresaStore((state) => state.salvarConfiguracoes);
+  const salvarConfiguracoes = useEmpresaStore(
+    (state) => state.salvarConfiguracoes
+  );
 
   const [dados, setDados] = useState(configuracoes);
 
@@ -87,22 +95,35 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
       return;
     }
 
-    if (dados.funcionalidades.pedidosWhatsApp && !/^\d{12,15}$/.test(dados.whatsapp)) {
+    if (
+      dados.funcionalidades.pedidosWhatsApp &&
+      !/^\d{12,15}$/.test(dados.whatsapp)
+    ) {
       toast.warning("Configure um WhatsApp válido.");
       return;
     }
 
-    if (dados.funcionalidades.pedidosWhatsApp && !dados.permiteEntrega && !dados.permiteRetirada) {
+    if (
+      dados.funcionalidades.pedidosWhatsApp &&
+      !dados.permiteEntrega &&
+      !dados.permiteRetirada
+    ) {
       toast.warning("Habilite entrega ou retirada.");
       return;
     }
 
-    if (dados.funcionalidades.pedidosWhatsApp && dados.formasPagamento.length === 0) {
+    if (
+      dados.funcionalidades.pedidosWhatsApp &&
+      dados.formasPagamento.length === 0
+    ) {
       toast.warning("Configure uma forma de pagamento.");
       return;
     }
 
-    if (dados.funcionalidades.pedidosWhatsApp && !dados.funcionalidades.carrinho) {
+    if (
+      dados.funcionalidades.pedidosWhatsApp &&
+      !dados.funcionalidades.carrinho
+    ) {
       toast.warning("Habilite o carrinho para utilizar pedidos pelo WhatsApp.");
       return;
     }
@@ -116,9 +137,13 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
     <section className="space-y-6">
       {/* TÍTULO */}
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{titulos[secao]}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+          {titulos[secao]}
+        </h1>
 
-        <p className="mt-2 text-sm text-gray-500">Gerencie as configurações do seu catálogo.</p>
+        <p className="mt-2 text-sm text-gray-500">
+          Gerencie as configurações do seu catálogo.
+        </p>
       </div>
 
       {/* VISÃO GERAL */}
@@ -127,17 +152,33 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
           {[
             ["Empresa", configuracoes.nome],
             ["Modalidade", configuracoes.modalidade],
-            ["Carrinho", configuracoes.funcionalidades.carrinho ? "Habilitado" : "Desabilitado"],
-            ["Pedidos pelo WhatsApp", configuracoes.funcionalidades.pedidosWhatsApp ? "Habilitado" : "Desabilitado"],
+            [
+              "Carrinho",
+              configuracoes.funcionalidades.carrinho
+                ? "Habilitado"
+                : "Desabilitado",
+            ],
+            [
+              "Pedidos pelo WhatsApp",
+              configuracoes.funcionalidades.pedidosWhatsApp
+                ? "Habilitado"
+                : "Desabilitado",
+            ],
           ].map(([titulo, valor]) => (
-            <div key={titulo} className="rounded-2xl border border-gray-200 bg-white p-6">
+            <div
+              key={titulo}
+              className="rounded-2xl border border-gray-200 bg-white p-6"
+            >
               <p className="text-sm text-gray-500">{titulo}</p>
 
               <p className="mt-3 text-xl font-semibold text-primary">{valor}</p>
             </div>
           ))}
 
-          <Link to="/" className="flex items-center gap-2 text-sm font-medium text-primary">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-sm font-medium text-primary"
+          >
             <ExternalLink size={18} />
             Visualizar catálogo
           </Link>
@@ -150,7 +191,9 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
           <div className="space-y-6 rounded-2xl border border-gray-200 bg-white p-6">
             <div>
               <h2 className="font-semibold">Dados da empresa</h2>
-              <p className="mt-1 text-xs text-gray-500">Informações exibidas no catálogo e na visão geral.</p>
+              <p className="mt-1 text-xs text-gray-500">
+                Informações exibidas no catálogo e na visão geral.
+              </p>
             </div>
 
             {(
@@ -160,7 +203,10 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                 ["descricao", "Descrição"],
               ] as const
             ).map(([chave, nome]) => (
-              <label key={chave} className="block space-y-2">
+              <label
+                key={chave}
+                className="block space-y-2"
+              >
                 <span className="text-sm font-medium">{nome}</span>
 
                 {chave === "descricao" ? (
@@ -219,7 +265,10 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                     ["email", "E-mail"],
                   ] as const
                 ).map(([chave, nome]) => (
-                  <label key={chave} className="block space-y-2">
+                  <label
+                    key={chave}
+                    className="block space-y-2"
+                  >
                     <span className="text-sm font-medium">{nome}</span>
 
                     <input
@@ -228,7 +277,10 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                       onChange={(e) =>
                         setDados({
                           ...dados,
-                          [chave]: chave === "whatsapp" ? e.target.value.replace(/\D/g, "") : e.target.value,
+                          [chave]:
+                            chave === "whatsapp"
+                              ? e.target.value.replace(/\D/g, "")
+                              : e.target.value,
                         })
                       }
                       className={classeInput}
@@ -253,7 +305,9 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                 </label>
 
                 <label className="block space-y-2 md:col-span-2">
-                  <span className="text-sm font-medium">Horário de funcionamento</span>
+                  <span className="text-sm font-medium">
+                    Horário de funcionamento
+                  </span>
 
                   <textarea
                     rows={3}
@@ -267,6 +321,42 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                     className={classeInput}
                   />
                 </label>
+
+                <div className="space-y-4 border-t border-gray-100 pt-5 md:col-span-2">
+                  <div>
+                    <h3 className="text-sm font-semibold">Redes sociais</h3>
+                    <p className="mt-1 text-xs text-gray-500">
+                      Informe o link completo ou o nome de usuário sem @.
+                    </p>
+                  </div>
+
+                  {(["instagram", "facebook"] as const).map((rede) => (
+                    <label
+                      key={rede}
+                      className="block space-y-2"
+                    >
+                      <span className="text-sm font-medium capitalize">
+                        {rede}
+                      </span>
+
+                      <input
+                        type="text"
+                        value={dados.redesSociais[rede] ?? ""}
+                        onChange={(e) =>
+                          setDados({
+                            ...dados,
+                            redesSociais: {
+                              ...dados.redesSociais,
+                              [rede]: e.target.value,
+                            },
+                          })
+                        }
+                        placeholder={rede === "instagram" ? "instagram.com/suaempresa ou suaempresa" : "facebook.com/suaempresa ou suaempresa"}
+                        className={classeInput}
+                      />
+                    </label>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -274,7 +364,9 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
           <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6 lg:sticky lg:top-24">
             <div>
               <h2 className="font-semibold">Logomarca da empresa</h2>
-              <p className="mt-1 text-xs text-gray-500">Também utilizada como ícone da aba do navegador.</p>
+              <p className="mt-1 text-xs text-gray-500">
+                Também utilizada como ícone da aba do navegador.
+              </p>
             </div>
 
             <UploadImagem
@@ -292,7 +384,11 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
 
             {dados.logo && (
               <div className="flex min-h-36 items-center justify-center rounded-xl border border-gray-100 bg-gray-50 p-6">
-                <img src={dados.logo} alt={dados.nome || "Logomarca da empresa"} className="max-h-24 max-w-full object-contain" />
+                <img
+                  src={dados.logo}
+                  alt={dados.nome || "Logomarca da empresa"}
+                  className="max-h-24 max-w-full object-contain"
+                />
               </div>
             )}
           </div>
@@ -306,7 +402,10 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
             <h2 className="font-semibold">Identidade visual</h2>
 
             {cores.map((cor) => (
-              <label key={cor.chave} className="flex items-center justify-between gap-3">
+              <label
+                key={cor.chave}
+                className="flex items-center justify-between gap-3"
+              >
                 <span className="text-sm">{cor.nome}</span>
 
                 <div className="flex items-center gap-3">
@@ -325,7 +424,9 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                     className="h-10 w-12 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
                   />
 
-                  <span className="w-18 font-mono text-xs text-gray-500">{dados.identidadeVisual[cor.chave].toUpperCase()}</span>
+                  <span className="w-18 font-mono text-xs text-gray-500">
+                    {dados.identidadeVisual[cor.chave].toUpperCase()}
+                  </span>
                 </div>
               </label>
             ))}
@@ -343,7 +444,11 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
               className="space-y-4 rounded-xl p-5"
             >
               <div className="rounded-xl bg-white p-4">
-                <img src={dados.logo} alt={dados.nome} className="mb-3 h-10 w-auto object-contain" />
+                <img
+                  src={dados.logo}
+                  alt={dados.nome}
+                  className="mb-3 h-10 w-auto object-contain"
+                />
 
                 <h3 className="text-lg font-semibold">{dados.nome}</h3>
               </div>
@@ -378,7 +483,10 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
       {secao === "funcionalidades" && (
         <div className="divide-y divide-gray-100 rounded-2xl border border-gray-200 bg-white px-6">
           {funcionalidades.map((item) => (
-            <div key={item.chave} className="flex items-center justify-between gap-4 py-5">
+            <div
+              key={item.chave}
+              className="flex items-center justify-between gap-4 py-5"
+            >
               <div>
                 <h3 className="text-sm font-semibold">{item.nome}</h3>
 
@@ -401,7 +509,9 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                 }
                 className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${dados.funcionalidades[item.chave] ? "bg-primary" : "bg-gray-300"}`}
               >
-                <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${dados.funcionalidades[item.chave] ? "translate-x-5" : "translate-x-0"}`} />
+                <span
+                  className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${dados.funcionalidades[item.chave] ? "translate-x-5" : "translate-x-0"}`}
+                />
               </button>
             </div>
           ))}
@@ -412,7 +522,10 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
       {secao === "pagamentos" && (
         <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6">
           {dados.formasPagamento.map((forma) => (
-            <div key={forma} className="flex items-center justify-between rounded-xl border border-gray-200 p-4">
+            <div
+              key={forma}
+              className="flex items-center justify-between rounded-xl border border-gray-200 p-4"
+            >
               <span className="text-sm">{forma}</span>
 
               <button
@@ -421,7 +534,9 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                 onClick={() =>
                   setDados({
                     ...dados,
-                    formasPagamento: dados.formasPagamento.filter((item) => item !== forma),
+                    formasPagamento: dados.formasPagamento.filter(
+                      (item) => item !== forma
+                    ),
                   })
                 }
               >
@@ -431,7 +546,12 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
           ))}
 
           <div className="flex gap-2">
-            <input value={novoPagamento} onChange={(e) => setNovoPagamento(e.target.value)} placeholder="Nova forma de pagamento" className={classeInput} />
+            <input
+              value={novoPagamento}
+              onChange={(e) => setNovoPagamento(e.target.value)}
+              placeholder="Nova forma de pagamento"
+              className={classeInput}
+            />
 
             <button
               type="button"
@@ -464,7 +584,10 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
               ["permiteRetirada", "Permitir retirada"],
             ] as const
           ).map(([chave, nome]) => (
-            <label key={chave} className="flex items-center gap-3 text-sm">
+            <label
+              key={chave}
+              className="flex items-center gap-3 text-sm"
+            >
               <input
                 type="checkbox"
                 checked={dados[chave]}
@@ -487,7 +610,10 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
               ["freteGratis", "Oferecer frete grátis"],
             ] as const
           ).map(([chave, nome]) => (
-            <label key={chave} className="flex items-center gap-3 text-sm">
+            <label
+              key={chave}
+              className="flex items-center gap-3 text-sm"
+            >
               <input
                 type="checkbox"
                 checked={dados.frete[chave]}
@@ -508,7 +634,9 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
           ))}
 
           <label className="block space-y-2">
-            <span className="text-sm font-medium">Valor mínimo para frete grátis</span>
+            <span className="text-sm font-medium">
+              Valor mínimo para frete grátis
+            </span>
 
             <input
               type="number"
@@ -548,57 +676,6 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
         </div>
       )}
 
-      {/* CONTATOS */}
-      {secao === "contatos" && (
-        <div className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
-          {(
-            [
-              ["telefone", "Telefone"],
-              ["whatsapp", "WhatsApp com DDI e DDD"],
-              ["email", "E-mail"],
-              ["endereco", "Endereço"],
-              ["horarioFuncionamento", "Horário de funcionamento"],
-            ] as const
-          ).map(([chave, nome]) => (
-            <label key={chave} className="block space-y-2">
-              <span className="text-sm font-medium">{nome}</span>
-
-              <textarea
-                rows={chave === "endereco" || chave === "horarioFuncionamento" ? 3 : 1}
-                value={dados[chave]}
-                onChange={(e) =>
-                  setDados({
-                    ...dados,
-                    [chave]: chave === "whatsapp" ? e.target.value.replace(/\D/g, "") : e.target.value,
-                  })
-                }
-                className={classeInput}
-              />
-            </label>
-          ))}
-
-          {(["instagram", "facebook"] as const).map((rede) => (
-            <label key={rede} className="block space-y-2">
-              <span className="text-sm font-medium capitalize">{rede}</span>
-
-              <input
-                value={dados.redesSociais[rede] ?? ""}
-                onChange={(e) =>
-                  setDados({
-                    ...dados,
-                    redesSociais: {
-                      ...dados.redesSociais,
-                      [rede]: e.target.value,
-                    },
-                  })
-                }
-                className={classeInput}
-              />
-            </label>
-          ))}
-        </div>
-      )}
-
       {/* AÇÕES */}
       {secao !== "geral" && (
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -615,7 +692,12 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
             Restaurar padrão
           </button>
 
-          <button type="button" disabled={!alterado} onClick={salvar} className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-40">
+          <button
+            type="button"
+            disabled={!alterado}
+            onClick={salvar}
+            className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-40"
+          >
             <Save size={18} />
             Salvar alterações
           </button>
