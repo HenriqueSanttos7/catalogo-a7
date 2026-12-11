@@ -1,6 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, useParams } from "react-router-dom";
-import { Toaster } from "sonner"; //animações notificacao
+import { Toaster } from "sonner";
 
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
 const Home = lazy(() => import("./pages/Home"));
@@ -16,11 +16,13 @@ const Banners = lazy(() => import("./pages/admin/Banners"));
 const CategoriasAdmin = lazy(() => import("./pages/admin/CategoriasAdmin"));
 const VisaoGeral = lazy(() => import("./pages/admin/VisaoGeral"));
 const VitrinesAdmin = lazy(() => import("./pages/admin/VitrinesAdmin"));
+const Login = lazy(() => import("./pages/Login"));
+const Cadastro = lazy(() => import("./pages/Cadastro"));
+const LoginAdmin = lazy(() => import("./pages/admin/LoginAdmin"));
 
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
+import RotaProtegida from "./components/layout/RotaProtegida";
 import ScrollToTop from "./components/layout/ScrollToTop";
-
-import { useLocation } from "react-router-dom";
 
 function CarregandoPagina() {
   return (
@@ -36,125 +38,15 @@ function CarregandoPagina() {
 
 function RotaProduto() {
   const { id } = useParams();
-
   return <ProdutoDetalhes key={id} />;
 }
 
 function RotaCategoria() {
   const { slug } = useParams();
-
   return <Produtos key={slug} />;
 }
 
 export default function App() {
-  const { pathname } = useLocation();
-
-  const rotaAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
-
-  if (rotaAdmin) {
-    return (
-      <>
-        <ScrollToTop />
-
-        <Toaster
-          position="bottom-right"
-          richColors
-          closeButton
-          duration={3000}
-        />
-
-        <Suspense fallback={<CarregandoPagina />}>
-          <Routes>
-            <Route
-              path="/admin"
-              element={<AdminLayout />}
-            >
-              <Route
-                index
-                element={<VisaoGeral />}
-              />
-
-              <Route
-                index
-                element={<Configuracoes key="geral" />}
-              />
-
-              <Route
-                path="empresa"
-                element={
-                  <Configuracoes
-                    key="empresa"
-                    secao="empresa"
-                  />
-                }
-              />
-
-              <Route
-                path="aparencia"
-                element={
-                  <Configuracoes
-                    key="aparencia"
-                    secao="aparencia"
-                  />
-                }
-              />
-
-              <Route
-                path="banners"
-                element={<Banners />}
-              />
-
-              <Route
-                path="categorias"
-                element={<CategoriasAdmin />}
-              />
-
-              <Route
-                path="vitrines"
-                element={<VitrinesAdmin />}
-              />
-
-              <Route
-                path="produtos"
-                element={<ProdutosAdmin />}
-              />
-
-              <Route
-                path="funcionalidades"
-                element={
-                  <Configuracoes
-                    key="funcionalidades"
-                    secao="funcionalidades"
-                  />
-                }
-              />
-
-              <Route
-                path="pagamentos"
-                element={
-                  <Configuracoes
-                    key="pagamentos"
-                    secao="pagamentos"
-                  />
-                }
-              />
-
-              <Route
-                path="entrega"
-                element={
-                  <Configuracoes
-                    key="entrega"
-                    secao="entrega"
-                  />
-                }
-              />
-            </Route>
-          </Routes>
-        </Suspense>
-      </>
-    );
-  }
-
   return (
     <>
       <ScrollToTop />
@@ -174,76 +66,189 @@ export default function App() {
       />
 
       <Suspense fallback={<CarregandoPagina />}>
-        <MainLayout>
-          <Routes>
-            <Route
-              path="/"
-              element={<Home />}
-            />
+        <Routes>
+          <Route
+            path="/login"
+            element={
+              <RotaProtegida
+                perfil="cliente"
+                acessoInverso
+              >
+                <Login />
+              </RotaProtegida>
+            }
+          />
 
-            <Route
-              path="/produto/:id"
-              element={<RotaProduto />}
-            />
+          <Route
+            path="/cadastro"
+            element={
+              <RotaProtegida
+                perfil="cliente"
+                acessoInverso
+              >
+                <Cadastro />
+              </RotaProtegida>
+            }
+          />
 
-            <Route
-              path="/produtos"
-              element={<Produtos key="todos" />}
-            />
+          <Route
+            path="/admin/login"
+            element={
+              <RotaProtegida
+                perfil="admin"
+                acessoInverso
+              >
+                <LoginAdmin />
+              </RotaProtegida>
+            }
+          />
 
+          <Route
+            path="/admin/*"
+            element={
+              <RotaProtegida
+                perfil="admin"
+                redirecionarPara="/admin/login"
+              >
+                <AdminLayout />
+              </RotaProtegida>
+            }
+          >
             <Route
-              path="/categoria/:slug"
-              element={<RotaCategoria />}
+              index
+              element={<VisaoGeral />}
             />
-
             <Route
-              path="/categorias"
-              element={<TodasCategorias />}
-            />
-
-            <Route
-              path="/novidades"
+              path="empresa"
               element={
-                <RotaFuncionalidade funcionalidade="novidades">
-                  <Produtos
-                    key="novidades"
-                    modo="novidades"
+                <Configuracoes
+                  key="empresa"
+                  secao="empresa"
+                />
+              }
+            />
+            <Route
+              path="aparencia"
+              element={
+                <Configuracoes
+                  key="aparencia"
+                  secao="aparencia"
+                />
+              }
+            />
+            <Route
+              path="banners"
+              element={<Banners />}
+            />
+            <Route
+              path="categorias"
+              element={<CategoriasAdmin />}
+            />
+            <Route
+              path="vitrines"
+              element={<VitrinesAdmin />}
+            />
+            <Route
+              path="produtos"
+              element={<ProdutosAdmin />}
+            />
+            <Route
+              path="funcionalidades"
+              element={
+                <Configuracoes
+                  key="funcionalidades"
+                  secao="funcionalidades"
+                />
+              }
+            />
+            <Route
+              path="pagamentos"
+              element={
+                <Configuracoes
+                  key="pagamentos"
+                  secao="pagamentos"
+                />
+              }
+            />
+            <Route
+              path="entrega"
+              element={
+                <Configuracoes
+                  key="entrega"
+                  secao="entrega"
+                />
+              }
+            />
+          </Route>
+
+          <Route
+            path="*"
+            element={
+              <MainLayout>
+                <Routes>
+                  <Route
+                    path="/"
+                    element={<Home />}
                   />
-                </RotaFuncionalidade>
-              }
-            />
-
-            <Route
-              path="/destaques"
-              element={
-                <RotaFuncionalidade funcionalidade="destaques">
-                  <Produtos
-                    key="destaques"
-                    modo="destaques"
+                  <Route
+                    path="/produto/:id"
+                    element={<RotaProduto />}
                   />
-                </RotaFuncionalidade>
-              }
-            />
-
-            <Route
-              path="/carrinho"
-              element={
-                <RotaFuncionalidade funcionalidade="carrinho">
-                  <Carrinho />
-                </RotaFuncionalidade>
-              }
-            />
-
-            <Route
-              path="/favoritos"
-              element={
-                <RotaFuncionalidade funcionalidade="favoritos">
-                  <Favoritos />
-                </RotaFuncionalidade>
-              }
-            />
-          </Routes>
-        </MainLayout>
+                  <Route
+                    path="/produtos"
+                    element={<Produtos key="todos" />}
+                  />
+                  <Route
+                    path="/categoria/:slug"
+                    element={<RotaCategoria />}
+                  />
+                  <Route
+                    path="/categorias"
+                    element={<TodasCategorias />}
+                  />
+                  <Route
+                    path="/novidades"
+                    element={
+                      <RotaFuncionalidade funcionalidade="novidades">
+                        <Produtos
+                          key="novidades"
+                          modo="novidades"
+                        />
+                      </RotaFuncionalidade>
+                    }
+                  />
+                  <Route
+                    path="/destaques"
+                    element={
+                      <RotaFuncionalidade funcionalidade="destaques">
+                        <Produtos
+                          key="destaques"
+                          modo="destaques"
+                        />
+                      </RotaFuncionalidade>
+                    }
+                  />
+                  <Route
+                    path="/carrinho"
+                    element={
+                      <RotaFuncionalidade funcionalidade="carrinho">
+                        <Carrinho />
+                      </RotaFuncionalidade>
+                    }
+                  />
+                  <Route
+                    path="/favoritos"
+                    element={
+                      <RotaFuncionalidade funcionalidade="favoritos">
+                        <Favoritos />
+                      </RotaFuncionalidade>
+                    }
+                  />
+                </Routes>
+              </MainLayout>
+            }
+          />
+        </Routes>
       </Suspense>
     </>
   );

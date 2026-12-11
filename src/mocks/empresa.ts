@@ -64,7 +64,7 @@ export const empresa: Empresa = {
     pedidosWhatsApp: true,
     novidades: true,
     destaques: true,
-    login: false,
+    login: true,
   },
 
   // MODALIDADE DO SISTEMA

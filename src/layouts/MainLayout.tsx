@@ -15,7 +15,10 @@ export default function MainLayout({ children }: MainLayoutProps) {
       <Header />
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 lg:px-8">
-        <div key={location.pathname} className="page-enter">
+        <div
+          key={location.pathname}
+          className="page-enter"
+        >
           {children}
         </div>
       </main>
