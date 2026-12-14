@@ -3,8 +3,8 @@
 export const banners = [
   {
     id: 1,
-    imagemDesktop: "/banners/banner-01-desktop.png",
-    imagemMobile: "/banners/banner-01-mobile.png",
+    imagemDesktop: "/banners/banner-01-desktop.webp",
+    imagemMobile: "/banners/banner-01-mobile.webp",
     titulo: "Som que acompanha você.",
     subtitulo: "Fones de Ouvido",
     textoBotao: "Ver fones",
