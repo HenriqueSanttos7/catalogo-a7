@@ -8,6 +8,9 @@ export const permissoesDisponiveis = [
   { id: "vitrines", nome: "Gerenciar vitrines" },
   { id: "identidade_visual", nome: "Alterar identidade visual" },
   { id: "empresa", nome: "Alterar dados da empresa" },
+  { id: "funcionalidades", nome: "Configurar funcionalidades" },
+  { id: "pagamentos", nome: "Configurar pagamentos" },
+  { id: "entrega", nome: "Configurar entrega e frete" },
   { id: "usuarios", nome: "Gerenciar usuários" },
   { id: "permissoes", nome: "Gerenciar permissões" },
 ] as const;

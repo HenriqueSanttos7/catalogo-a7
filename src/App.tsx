@@ -21,9 +21,11 @@ const Cadastro = lazy(() => import("./pages/Cadastro"));
 const LoginAdmin = lazy(() => import("./pages/admin/LoginAdmin"));
 const Usuarios = lazy(() => import("./pages/admin/Usuarios"));
 const Permissoes = lazy(() => import("./pages/admin/Permissoes"));
+const NaoEncontrado = lazy(() => import("./pages/NaoEncontrado"));
 
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
 import RotaProtegida from "./components/layout/RotaProtegida";
+import RotaPermissao from "./components/layout/RotaPermissao";
 import ScrollToTop from "./components/layout/ScrollToTop";
 
 function CarregandoPagina() {
@@ -118,76 +120,121 @@ export default function App() {
           >
             <Route
               index
-              element={<VisaoGeral />}
+              element={
+                <RotaPermissao
+                  permissao="visao_geral"
+                  inicio
+                >
+                  <VisaoGeral />
+                </RotaPermissao>
+              }
             />
             <Route
               path="empresa"
               element={
-                <Configuracoes
-                  key="empresa"
-                  secao="empresa"
-                />
+                <RotaPermissao permissao="empresa">
+                  <Configuracoes
+                    key="empresa"
+                    secao="empresa"
+                  />
+                </RotaPermissao>
               }
             />
             <Route
               path="aparencia"
               element={
-                <Configuracoes
-                  key="aparencia"
-                  secao="aparencia"
-                />
+                <RotaPermissao permissao="identidade_visual">
+                  <Configuracoes
+                    key="aparencia"
+                    secao="aparencia"
+                  />
+                </RotaPermissao>
               }
             />
             <Route
               path="banners"
-              element={<Banners />}
+              element={
+                <RotaPermissao permissao="banners">
+                  <Banners />
+                </RotaPermissao>
+              }
             />
             <Route
               path="categorias"
-              element={<CategoriasAdmin />}
+              element={
+                <RotaPermissao permissao="categorias">
+                  <CategoriasAdmin />
+                </RotaPermissao>
+              }
             />
             <Route
               path="vitrines"
-              element={<VitrinesAdmin />}
+              element={
+                <RotaPermissao permissao="vitrines">
+                  <VitrinesAdmin />
+                </RotaPermissao>
+              }
             />
             <Route
               path="produtos"
-              element={<ProdutosAdmin />}
+              element={
+                <RotaPermissao permissao="produtos_visualizar">
+                  <ProdutosAdmin />
+                </RotaPermissao>
+              }
             />
             <Route
               path="funcionalidades"
               element={
-                <Configuracoes
-                  key="funcionalidades"
-                  secao="funcionalidades"
-                />
+                <RotaPermissao permissao="funcionalidades">
+                  <Configuracoes
+                    key="funcionalidades"
+                    secao="funcionalidades"
+                  />
+                </RotaPermissao>
               }
             />
             <Route
               path="pagamentos"
               element={
-                <Configuracoes
-                  key="pagamentos"
-                  secao="pagamentos"
-                />
+                <RotaPermissao permissao="pagamentos">
+                  <Configuracoes
+                    key="pagamentos"
+                    secao="pagamentos"
+                  />
+                </RotaPermissao>
               }
             />
             <Route
               path="entrega"
               element={
-                <Configuracoes
-                  key="entrega"
-                  secao="entrega"
-                />
+                <RotaPermissao permissao="entrega">
+                  <Configuracoes
+                    key="entrega"
+                    secao="entrega"
+                  />
+                </RotaPermissao>
               }
             />
             <Route
               path="usuarios"
-              element={<Usuarios />}
+              element={
+                <RotaPermissao permissao="usuarios">
+                  <Usuarios />
+                </RotaPermissao>
+              }
             />
             <Route
               path="permissoes"
-              element={<Permissoes />}
+              element={
+                <RotaPermissao permissao="permissoes">
+                  <Permissoes />
+                </RotaPermissao>
+              }
+            />
+            <Route
+              path="*"
+              element={<NaoEncontrado administrativo />}
             />
           </Route>
 
@@ -253,6 +300,10 @@ export default function App() {
                         <Favoritos />
                       </RotaFuncionalidade>
                     }
+                  />
+                  <Route
+                    path="*"
+                    element={<NaoEncontrado />}
                   />
                 </Routes>
               </MainLayout>

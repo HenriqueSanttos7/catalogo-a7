@@ -24,6 +24,8 @@ import { useProdutosStore } from "../../stores/produtosStore";
 import { useCategoriasStore } from "../../stores/categoriasStore";
 import { useBannersStore } from "../../stores/bannersStore";
 import { useProdutos } from "../../hooks/useProdutos";
+import { useAcessoAdmin } from "../../hooks/useAcessoAdmin";
+import { menusAdmin } from "../../config/menusAdmin";
 
 const acessosRapidos = [
   {
@@ -53,6 +55,12 @@ const acessosRapidos = [
 ];
 
 export default function VisaoGeral() {
+  const { pode } = useAcessoAdmin();
+
+  function podeAcessar(rota: string) {
+    const menu = menusAdmin.find((item) => item.rota === rota);
+    return menu ? pode(menu.permissao) : false;
+  }
   const empresa = useEmpresaStore((state) => state.configuracoes);
 
   const produtos = useProdutosStore((state) => state.produtos);
@@ -237,13 +245,15 @@ export default function VisaoGeral() {
               </p>
             </div>
 
-            <Link
+            {pode("empresa") && (
+<Link
               to="/admin/empresa"
               className="flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-primary transition-colors hover:bg-primary/5"
             >
               <Settings size={17} />
               Editar empresa
             </Link>
+            )}
           </div>
 
           {empresa.descricao && (
@@ -298,7 +308,7 @@ export default function VisaoGeral() {
 
       {/* INDICADORES */}
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-5">
-        {indicadores.map(({ titulo, valor, descricao, icone: Icone, rota }) => (
+        {indicadores.filter((item) => podeAcessar(item.rota)).map(({ titulo, valor, descricao, icone: Icone, rota }) => (
           <Link
             key={titulo}
             to={rota}
@@ -344,12 +354,14 @@ export default function VisaoGeral() {
               <h2 className="font-semibold">Identidade visual</h2>
             </div>
 
-            <Link
+            {pode("identidade_visual") && (
+<Link
               to="/admin/aparencia"
               className="text-xs font-medium text-primary hover:underline"
             >
               Personalizar
             </Link>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-4 sm:grid-cols-5">
@@ -413,12 +425,14 @@ export default function VisaoGeral() {
               <h2 className="font-semibold">Funcionalidades</h2>
             </div>
 
-            <Link
+            {pode("funcionalidades") && (
+<Link
               to="/admin/funcionalidades"
               className="text-xs font-medium text-primary hover:underline"
             >
               Configurar
             </Link>
+            )}
           </div>
 
           <div className="divide-y divide-gray-100">
@@ -483,7 +497,7 @@ export default function VisaoGeral() {
         <h2 className="text-lg font-semibold">Acesso rápido</h2>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {acessosRapidos.map(({ titulo, descricao, icone: Icone, rota }) => (
+          {acessosRapidos.filter((item) => podeAcessar(item.rota)).map(({ titulo, descricao, icone: Icone, rota }) => (
             <Link
               key={titulo}
               to={rota}

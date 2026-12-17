@@ -19,3 +19,16 @@ export const perfisUsuario: Record<PerfilUsuario, string> = {
     operador: 'Operador',
     visualizador: 'Visualizador',
 }
+
+/** Conta fixa de desenvolvimento; o backend substituirá este cadastro. */
+export const ADMIN_DEMO_ID = 'admin-demo'
+export const ADMIN_DEMO_EMAIL = 'admin@catalogoa7.com'
+
+export const adminDemo: Usuario = {
+    id: ADMIN_DEMO_ID,
+    nome: 'Administrador (teste)',
+    email: ADMIN_DEMO_EMAIL,
+    perfil: 'administrador',
+    ativo: true,
+    criadoEm: new Date().toISOString(),
+}

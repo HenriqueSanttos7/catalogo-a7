@@ -1,89 +1,15 @@
-import {
-  LayoutDashboard,
-  Building2,
-  Palette,
-  SlidersHorizontal,
-  CreditCard,
-  Truck,
-  ExternalLink,
-  Package,
-  Images,
-  LayoutGrid,
-  UsersRound,
-  ShieldCheck,
-} from "lucide-react";
-
+import { ExternalLink } from "lucide-react";
 import { NavLink, Link } from "react-router-dom";
-
-const menus = [
-  {
-    nome: "Visão geral",
-    rota: "/admin",
-    icone: LayoutDashboard,
-  },
-  {
-    nome: "Minha empresa",
-    rota: "/admin/empresa",
-    icone: Building2,
-  },
-
-  {
-    nome: "Aparência",
-    rota: "/admin/aparencia",
-    icone: Palette,
-  },
-  {
-    nome: "Banners",
-    rota: "/admin/banners",
-    icone: Images,
-  },
-  {
-    nome: "Vitrines",
-    rota: "/admin/vitrines",
-    icone: LayoutGrid,
-  },
-  {
-    nome: "Categorias",
-    rota: "/admin/categorias",
-    icone: LayoutGrid,
-  },
-  {
-    nome: "Produtos",
-    rota: "/admin/produtos",
-    icone: Package,
-  },
-  {
-    nome: "Funcionalidades",
-    rota: "/admin/funcionalidades",
-    icone: SlidersHorizontal,
-  },
-  {
-    nome: "Pagamentos",
-    rota: "/admin/pagamentos",
-    icone: CreditCard,
-  },
-  {
-    nome: "Entrega e frete",
-    rota: "/admin/entrega",
-    icone: Truck,
-  },
-  {
-    nome: "Usuários",
-    rota: "/admin/usuarios",
-    icone: UsersRound,
-  },
-  {
-    nome: "Permissões",
-    rota: "/admin/permissoes",
-    icone: ShieldCheck,
-  },
-];
+import { menusAdmin } from "../../config/menusAdmin";
+import { useAcessoAdmin } from "../../hooks/useAcessoAdmin";
 
 interface AdminSidebarProps {
   aoNavegar?: () => void;
 }
 
 export default function AdminSidebar({ aoNavegar }: AdminSidebarProps) {
+  const { pode } = useAcessoAdmin();
+
   return (
     <aside className="flex h-full w-64 flex-col overflow-y-auto border-r border-gray-200 bg-white p-4">
       <div className="mb-8 px-3 py-4">
@@ -97,7 +23,7 @@ export default function AdminSidebar({ aoNavegar }: AdminSidebarProps) {
       </p>
 
       <nav className="flex flex-1 flex-col gap-1">
-        {menus.map((menu) => {
+        {menusAdmin.filter((menu) => pode(menu.permissao)).map((menu) => {
           const Icone = menu.icone;
 
           return (

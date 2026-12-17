@@ -12,7 +12,7 @@ import {
 
 import { toast } from "sonner";
 import { useUsuariosStore } from "../../stores/useUsuariosStore";
-import { perfisUsuario, type Usuario } from "../../types/Usuario";
+import { ADMIN_DEMO_ID, perfisUsuario, type Usuario } from "../../types/Usuario";
 import FormularioUsuario from "../../components/admin/FormularioUsuario";
 
 export default function Usuarios() {
@@ -78,11 +78,13 @@ export default function Usuarios() {
   }
 
   function editarUsuario(usuario: Usuario) {
+    if (usuario.id === ADMIN_DEMO_ID) return;
     setUsuarioEditando(usuario);
     setFormAberto(true);
   }
 
   function alterarSituacao(usuario: Usuario) {
+    if (usuario.id === ADMIN_DEMO_ID) return;
     alternarSituacao(usuario.id);
 
     toast.success(usuario.ativo ? "Usuário desativado." : "Usuário ativado.");
@@ -258,19 +260,21 @@ export default function Usuarios() {
                   <td className="px-5 py-4">
                     <div className="flex justify-end gap-2">
                       <button
+                        disabled={usuario.id === ADMIN_DEMO_ID}
                         onClick={() => editarUsuario(usuario)}
                         title="Editar usuário"
                         aria-label={`Editar ${usuario.nome}`}
-                        className="rounded-lg p-2 text-gray-500 transition hover:bg-blue-50 hover:text-primary"
+                        className="rounded-lg p-2 text-gray-500 transition hover:bg-blue-50 hover:text-primary disabled:opacity-30 disabled:cursor-not-allowed"
                       >
                         <Pencil size={18} />
                       </button>
 
                       <button
+                        disabled={usuario.id === ADMIN_DEMO_ID}
                         onClick={() => alterarSituacao(usuario)}
                         title={usuario.ativo ? "Desativar" : "Ativar"}
                         aria-label={`${usuario.ativo ? "Desativar" : "Ativar"} ${usuario.nome}`}
-                        className={`rounded-lg p-2 transition ${
+                        className={`rounded-lg p-2 transition disabled:opacity-30 disabled:cursor-not-allowed ${
                           usuario.ativo
                             ? "text-gray-500 hover:bg-red-50 hover:text-red-600"
                             : "text-green-600 hover:bg-green-50"

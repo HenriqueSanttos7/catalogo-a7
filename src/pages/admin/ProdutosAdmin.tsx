@@ -17,11 +17,16 @@ import FormularioProduto from "../../components/admin/FormularioProduto";
 import { useProdutosStore } from "../../stores/produtosStore";
 import { useCategoriasStore } from "../../stores/categoriasStore";
 import type { Produto } from "../../types/Produto";
+import { useAcessoAdmin } from "../../hooks/useAcessoAdmin";
 
 const classeInput =
   "rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-primary";
 
 export default function ProdutosAdmin() {
+  const { pode } = useAcessoAdmin();
+  const podeEditar = pode("produtos_editar");
+  const podePrecos = pode("produtos_precos");
+  const podeCadastrar = podeEditar && podePrecos;
   const produtos = useProdutosStore((state) => state.produtos);
   const salvarProduto = useProdutosStore((state) => state.salvarProduto);
   const removerProduto = useProdutosStore((state) => state.removerProduto);
@@ -92,6 +97,7 @@ export default function ProdutosAdmin() {
   }
 
   function abrirFormulario(produto: Produto) {
+    if (!podeEditar && !podePrecos) return;
     setEditando(produto);
 
     window.scrollTo({
@@ -101,6 +107,7 @@ export default function ProdutosAdmin() {
   }
 
   function novoProduto() {
+    if (!podeCadastrar) return;
     abrirFormulario({
       id: gerarId(),
       codigo: "",
@@ -128,6 +135,7 @@ export default function ProdutosAdmin() {
   }
 
   function duplicar(produto: Produto) {
+    if (!podeCadastrar) return;
     abrirFormulario({
       ...produto,
       id: gerarId(),
@@ -142,8 +150,36 @@ export default function ProdutosAdmin() {
   }
 
   function salvar(produto: Produto) {
+    const original = useProdutosStore.getState().produtos.find((p) => p.id === produto.id);
+    if ((!podeEditar && !podePrecos) || (!original && !podeCadastrar)) {
+      toast.error("Seu perfil não permite esta operação.");
+      return;
+    }
+
+    // Preservar todos os campos fora das permissões concedidas.
+    let dados = produto;
+    if (original && !podeEditar) {
+      dados = {
+        ...original,
+        preco: produto.preco,
+        precoAntigo: produto.precoAntigo,
+        precoCrediario: produto.precoCrediario,
+        formaPagamento: produto.formaPagamento,
+        promocaoSite: produto.promocaoSite,
+      };
+    } else if (original && !podePrecos) {
+      dados = {
+        ...produto,
+        preco: original.preco,
+        precoAntigo: original.precoAntigo,
+        precoCrediario: original.precoCrediario,
+        formaPagamento: original.formaPagamento,
+        promocaoSite: original.promocaoSite,
+      };
+    }
+
     try {
-      salvarProduto(produto);
+      salvarProduto(dados);
       setEditando(null);
       toast.success("Produto salvo com sucesso!");
     } catch {
@@ -152,6 +188,7 @@ export default function ProdutosAdmin() {
   }
 
   function excluir(produto: Produto) {
+    if (!podeEditar) return;
     if (window.confirm(`Excluir o produto "${produto.nome}"?`)) {
       removerProduto(produto.id);
       toast.success("Produto removido!");
@@ -179,7 +216,8 @@ export default function ProdutosAdmin() {
 
         <button
           type="button"
-          disabled={!!editando}
+          disabled={(!!editando && (podeEditar || podePrecos)) || !podeCadastrar}
+          title={podeCadastrar ? "Novo produto" : "Cadastro exige permissão de edição e preços"}
           onClick={novoProduto}
           className="flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50"
         >
@@ -188,10 +226,18 @@ export default function ProdutosAdmin() {
         </button>
       </div>
 
+      {!podeEditar && !podePrecos && (
+        <p className="rounded-xl bg-gray-100 p-3 text-sm text-gray-600">
+          Seu perfil possui acesso somente para consulta.
+        </p>
+      )}
+
       {/* FORMULÁRIO */}
-      {editando && (
+      {editando && (podeEditar || podePrecos) && (
         <FormularioProduto
-          key={editando.id}
+          key={`${editando.id}-${podeEditar}-${podePrecos}`}
+          podeEditar={podeEditar}
+          podePrecos={podePrecos}
           produto={editando}
           onSalvar={salvar}
           onCancelar={() => setEditando(null)}
@@ -379,9 +425,9 @@ export default function ProdutosAdmin() {
                       role="switch"
                       aria-label={`Ativar ${produto.nome}`}
                       aria-checked={produto.ativo !== false}
-                      disabled={!!editando}
-                      onClick={() => alternarStatus(produto.id)}
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${produto.ativo !== false ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"}`}
+                      disabled={(!!editando && (podeEditar || podePrecos)) || !podeEditar}
+                      onClick={() => { if (podeEditar) alternarStatus(produto.id); }}
+                      className={`rounded-full px-3 py-1 text-xs font-medium disabled:cursor-default ${produto.ativo !== false ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"}`}
                     >
                       {produto.ativo !== false ? "Ativo" : "Inativo"}
                     </button>
@@ -393,7 +439,7 @@ export default function ProdutosAdmin() {
                         type="button"
                         title="Editar"
                         aria-label="Editar produto"
-                        disabled={!!editando}
+                        disabled={(!!editando && (podeEditar || podePrecos)) || (!podeEditar && !podePrecos)}
                         onClick={() => abrirFormulario(produto)}
                         className="rounded-lg p-2 text-primary hover:bg-primary/10 disabled:opacity-30"
                       >
@@ -404,7 +450,7 @@ export default function ProdutosAdmin() {
                         type="button"
                         title="Duplicar"
                         aria-label="Duplicar produto"
-                        disabled={!!editando}
+                        disabled={(!!editando && (podeEditar || podePrecos)) || !podeCadastrar}
                         onClick={() => duplicar(produto)}
                         className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 disabled:opacity-30"
                       >
@@ -415,7 +461,7 @@ export default function ProdutosAdmin() {
                         type="button"
                         title="Excluir"
                         aria-label="Excluir produto"
-                        disabled={!!editando}
+                        disabled={(!!editando && (podeEditar || podePrecos)) || !podeEditar}
                         onClick={() => excluir(produto)}
                         className="rounded-lg p-2 text-red-500 hover:bg-red-50 disabled:opacity-30"
                       >

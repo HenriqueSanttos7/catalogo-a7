@@ -25,6 +25,8 @@ interface FormularioProdutoProps {
   produto: Produto;
   onSalvar: (produto: Produto) => void;
   onCancelar: () => void;
+  podeEditar?: boolean;
+  podePrecos?: boolean;
 }
 
 const abas = [
@@ -35,12 +37,14 @@ const abas = [
 ] as const;
 
 const classeInput =
-  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-primary";
+  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-primary disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed";
 
 export default function FormularioProduto({
   produto,
   onSalvar,
   onCancelar,
+  podeEditar = true,
+  podePrecos = true,
 }: FormularioProdutoProps) {
   const [dados, setDados] = useState<Produto>(produto);
   const [precos, setPrecos] = useState({
@@ -53,7 +57,7 @@ export default function FormularioProduto({
         : String(produto.precoCrediario),
   });
 
-  const [aba, setAba] = useState<(typeof abas)[number]["id"]>("geral");
+  const [aba, setAba] = useState<(typeof abas)[number]["id"]>(podeEditar ? "geral" : "precos");
 
   const [nomeEspecificacao, setNomeEspecificacao] = useState("");
   const [valorEspecificacao, setValorEspecificacao] = useState("");
@@ -126,14 +130,14 @@ export default function FormularioProduto({
   const disponivel = dados.disponivelVenda !== false && dados.estoque > 0;
 
   function salvar() {
-    if (!dados.nome.trim() || !dados.codigo.trim()) {
+    if (podeEditar && (!dados.nome.trim() || !dados.codigo.trim())) {
       setAba("geral");
       toast.warning("Informe o nome e o código do produto.");
       return;
     }
 
     if (
-      produtos.some(
+      podeEditar && produtos.some(
         (item) =>
           item.id !== dados.id &&
           item.codigo.trim().toLowerCase() === dados.codigo.trim().toLowerCase()
@@ -145,7 +149,7 @@ export default function FormularioProduto({
     }
 
     if (
-      !categorias.some(
+      podeEditar && !categorias.some(
         (categoria) => categoria.slug === dados.categoria && categoria.ativo
       )
     ) {
@@ -159,30 +163,35 @@ export default function FormularioProduto({
     const precoCrediario = converterPreco(precos.precoCrediario);
     const estoque = Number(dados.estoque);
 
-    const valores = [precoAtual, precoAntigo, precoCrediario];
-
-    if (
+    const opcionais = [
+      [precos.precoAntigo, precoAntigo],
+      [precos.precoCrediario, precoCrediario],
+    ] as const;
+    if (podePrecos && (
       !Number.isFinite(precoAtual) ||
       precoAtual < 0 ||
-      valores.some(
-        (valor) =>
-          !Number.isNaN(valor) && (!Number.isFinite(valor) || valor < 0)
-      ) ||
-      !Number.isInteger(estoque) ||
-      estoque < 0
-    ) {
+      opcionais.some(([texto, valor]) =>
+        texto.trim() !== "" && (!Number.isFinite(valor) || valor < 0)
+      )
+    )) {
       setAba("precos");
-      toast.warning("Informe preços e estoque válidos.");
+      toast.warning("Informe preços válidos.");
       return;
     }
 
-    if (Number.isFinite(precoAntigo) && precoAntigo <= precoAtual) {
+    if (podeEditar && (!Number.isInteger(estoque) || estoque < 0)) {
+      setAba("precos");
+      toast.warning("Informe um estoque válido.");
+      return;
+    }
+
+    if (podePrecos && Number.isFinite(precoAntigo) && precoAntigo <= precoAtual) {
       setAba("precos");
       toast.warning("O preço antigo deve ser maior que o preço atual.");
       return;
     }
 
-    if (!dados.imagem) {
+    if (podeEditar && !dados.imagem) {
       setAba("imagens");
       toast.warning("Selecione a imagem principal.");
       return;
@@ -349,7 +358,7 @@ export default function FormularioProduto({
         <div className="order-2 min-w-0 space-y-6 lg:col-start-1 lg:row-start-1 lg:order-1">
           {/* ABAS */}
           <div className="flex gap-2 overflow-x-auto border-b border-gray-200">
-            {abas.map((item) => {
+            {abas.filter((item) => podeEditar || item.id === "precos").map((item) => {
               const Icone = item.icone;
 
               return (
@@ -498,6 +507,7 @@ export default function FormularioProduto({
                   <input
                     type="text"
                     inputMode="decimal"
+                    disabled={!podePrecos}
                     value={precos[chave]}
                     onChange={(e) =>
                       setPrecos((anterior) => ({
@@ -519,6 +529,7 @@ export default function FormularioProduto({
                   type="number"
                   min={0}
                   step={1}
+                  disabled={!podeEditar}
                   value={dados.estoque}
                   onChange={(e) => atualizar("estoque", Number(e.target.value))}
                   className={classeInput}
@@ -531,6 +542,7 @@ export default function FormularioProduto({
                 </span>
 
                 <input
+                  disabled={!podePrecos}
                   value={dados.formaPagamento ?? ""}
                   placeholder="Ex.: no PIX"
                   onChange={(e) => atualizar("formaPagamento", e.target.value)}
@@ -551,6 +563,7 @@ export default function FormularioProduto({
 
                 <input
                   type="checkbox"
+                  disabled={!podePrecos}
                   checked={dados.promocaoSite ?? false}
                   onChange={(e) => atualizar("promocaoSite", e.target.checked)}
                   className="h-4 w-4 accent-primary"

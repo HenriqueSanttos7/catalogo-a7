@@ -106,3 +106,11 @@ export const usePermissoesStore = create<PermissoesState>()(
     }
   )
 );
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (event) => {
+    if (event.key === "catalogo-a7-permissoes") {
+      void usePermissoesStore.persist.rehydrate();
+    }
+  });
+}

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import UploadImagem from "../../components/admin/UploadImagem";
 import { useEmpresaStore } from "../../stores/empresaStore";
 import { empresa as empresaPadrao } from "../../mocks/empresa";
+import type { Empresa } from "../../types/Empresa";
 
 type Secao =
   | "geral"
@@ -13,6 +14,42 @@ type Secao =
   | "funcionalidades"
   | "pagamentos"
   | "entrega";
+
+// Apenas os campos da seção aberta podem ser salvos ou restaurados.
+function aplicarSecao(base: Empresa, origem: Empresa, secao: Secao): Empresa {
+  switch (secao) {
+    case "empresa":
+      return {
+        ...base,
+        nome: origem.nome,
+        descricao: origem.descricao,
+        segmento: origem.segmento,
+        modalidade: origem.modalidade,
+        logo: origem.logo,
+        telefone: origem.telefone,
+        whatsapp: origem.whatsapp,
+        email: origem.email,
+        endereco: origem.endereco,
+        horarioFuncionamento: origem.horarioFuncionamento,
+        redesSociais: origem.redesSociais,
+      };
+    case "aparencia":
+      return { ...base, identidadeVisual: origem.identidadeVisual };
+    case "funcionalidades":
+      return { ...base, funcionalidades: origem.funcionalidades };
+    case "pagamentos":
+      return { ...base, formasPagamento: origem.formasPagamento };
+    case "entrega":
+      return {
+        ...base,
+        permiteEntrega: origem.permiteEntrega,
+        permiteRetirada: origem.permiteRetirada,
+        frete: origem.frete,
+      };
+    default:
+      return base;
+  }
+}
 
 interface ConfiguracoesProps {
   secao?: Secao;
@@ -87,48 +124,50 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
 
   const [novoPagamento, setNovoPagamento] = useState("");
 
-  const alterado = JSON.stringify(dados) !== JSON.stringify(configuracoes);
+  const alterado = JSON.stringify(aplicarSecao(configuracoes, dados, secao)) !== JSON.stringify(configuracoes);
 
   function salvar() {
-    if (!dados.nome.trim()) {
+    const novas = aplicarSecao(useEmpresaStore.getState().configuracoes, dados, secao);
+    if (!novas.nome.trim()) {
       toast.warning("Informe o nome da empresa.");
       return;
     }
 
     if (
-      dados.funcionalidades.pedidosWhatsApp &&
-      !/^\d{12,15}$/.test(dados.whatsapp)
+      novas.funcionalidades.pedidosWhatsApp &&
+      !/^\d{12,15}$/.test(novas.whatsapp)
     ) {
       toast.warning("Configure um WhatsApp válido.");
       return;
     }
 
     if (
-      dados.funcionalidades.pedidosWhatsApp &&
-      !dados.permiteEntrega &&
-      !dados.permiteRetirada
+      novas.funcionalidades.pedidosWhatsApp &&
+      !novas.permiteEntrega &&
+      !novas.permiteRetirada
     ) {
       toast.warning("Habilite entrega ou retirada.");
       return;
     }
 
     if (
-      dados.funcionalidades.pedidosWhatsApp &&
-      dados.formasPagamento.length === 0
+      novas.funcionalidades.pedidosWhatsApp &&
+      novas.formasPagamento.length === 0
     ) {
       toast.warning("Configure uma forma de pagamento.");
       return;
     }
 
     if (
-      dados.funcionalidades.pedidosWhatsApp &&
-      !dados.funcionalidades.carrinho
+      novas.funcionalidades.pedidosWhatsApp &&
+      !novas.funcionalidades.carrinho
     ) {
       toast.warning("Habilite o carrinho para utilizar pedidos pelo WhatsApp.");
       return;
     }
 
-    salvarConfiguracoes(dados);
+    salvarConfiguracoes(novas);
+    setDados(novas);
 
     toast.success("Configurações salvas com sucesso!");
   }
@@ -682,8 +721,8 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
           <button
             type="button"
             onClick={() => {
-              if (window.confirm("Restaurar todas as configurações padrão?")) {
-                setDados(empresaPadrao);
+              if (window.confirm("Restaurar as configurações padrão desta seção?")) {
+                setDados((anterior) => aplicarSecao(anterior, empresaPadrao, secao));
               }
             }}
             className="flex items-center gap-2 text-sm text-gray-500 hover:text-red-500"

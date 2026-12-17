@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 
-import { useAuthStore, type PerfilUsuario } from "../../stores/authStore";
+import { useAuthStore, type TipoConta } from "../../stores/authStore";
+import { useAcessoAdmin } from "../../hooks/useAcessoAdmin";
 
 interface RotaProtegidaProps {
   children: ReactNode;
-  perfil: PerfilUsuario;
+  perfil: TipoConta;
   acessoInverso?: boolean;
   redirecionarPara?: string;
 }
@@ -18,17 +19,20 @@ export default function RotaProtegida({
 }: RotaProtegidaProps) {
   const usuario = useAuthStore((state) => state.usuario);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { autorizado } = useAcessoAdmin();
   const location = useLocation();
 
+  const acessoValido = perfil === "admin"
+    ? autorizado
+    : isAuthenticated && usuario?.perfil === "cliente";
+
   if (acessoInverso) {
-    if (isAuthenticated) {
-      const destino = redirecionarPara ?? (usuario?.perfil === "admin" ? "/admin" : "/");
-      return <Navigate to={destino} replace />;
-    }
-    return <>{children}</>;
+    return acessoValido
+      ? <Navigate to={redirecionarPara ?? (perfil === "admin" ? "/admin" : "/")} replace />
+      : <>{children}</>;
   }
 
-  if (!isAuthenticated || usuario?.perfil !== perfil) {
+  if (!acessoValido) {
     const destino = redirecionarPara ?? (perfil === "admin" ? "/admin/login" : "/login");
     return <Navigate to={destino} replace state={{ from: location.pathname }} />;
   }

@@ -5,6 +5,8 @@ import { Outlet, useNavigate } from "react-router-dom";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import { useEmpresaStore } from "../stores/empresaStore";
 import { useAuthStore } from "../stores/authStore";
+import { useAcessoAdmin } from "../hooks/useAcessoAdmin";
+import { perfisUsuario } from "../types/Usuario";
 
 export default function AdminLayout() {
   const [menuAberto, setMenuAberto] = useState(false);
@@ -13,6 +15,7 @@ export default function AdminLayout() {
   const logout = useAuthStore((state) => state.logout);
   const usuario = useAuthStore((state) => state.usuario);
   const navigate = useNavigate();
+  const { perfil } = useAcessoAdmin();
 
   function sair() {
     logout();
@@ -69,7 +72,8 @@ export default function AdminLayout() {
 
           <div className="flex items-center gap-3">
             <span className="hidden text-sm text-gray-500 sm:block">
-              {empresa.nome}
+              {usuario?.nome ?? empresa.nome}
+              {perfil && <span className="ml-2 text-xs text-primary">{perfisUsuario[perfil]}</span>}
             </span>
 
             <button

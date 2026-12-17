@@ -86,7 +86,13 @@ export default function LoginAdmin() {
           Entrar no painel
         </h1>
         <p className="mt-2 text-sm text-gray-500">
-          Use suas credenciais de administrador.
+          Entre com seu usuário administrativo.
+        </p>
+
+        <p className="mt-4 rounded-xl bg-gray-50 p-3 text-xs text-gray-600">
+          {import.meta.env.DEV
+            ? "Modo de desenvolvimento: use o e-mail de um usuário ativo e a senha de teste admin123. Não utilize senhas reais."
+            : "O login administrativo será habilitado com a integração ao backend."}
         </p>
 
         <form
@@ -161,7 +167,7 @@ export default function LoginAdmin() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !import.meta.env.DEV}
             className="btn-slide h-12 w-full rounded-xl text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70"
           >
             {loading ? "Entrando..." : "Entrar no painel"}
