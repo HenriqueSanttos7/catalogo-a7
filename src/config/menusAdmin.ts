@@ -9,6 +9,7 @@ import {
   Images,
   LayoutGrid,
   UsersRound,
+  UserRound,
   ShieldCheck,
 } from "lucide-react";
 
@@ -75,6 +76,12 @@ export const menusAdmin = [
     rota: "/admin/entrega",
     permissao: "entrega",
     icone: Truck,
+  },
+  {
+    nome: "Clientes",
+    rota: "/admin/clientes",
+    permissao: "clientes",
+    icone: UserRound,
   },
   {
     nome: "Usuários",

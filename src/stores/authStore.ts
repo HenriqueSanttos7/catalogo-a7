@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { useUsuariosStore } from "./useUsuariosStore";
+import { usePermissoesStore } from "./usePermissoesStore";
 import { ADMIN_DEMO_EMAIL } from "../types/Usuario";
 
 export type TipoConta = "cliente" | "admin";
@@ -10,7 +11,22 @@ export interface Usuario {
   email: string;
   telefone?: string;
   perfil: TipoConta;
+  ativo?: boolean;
+  criadoEm?: string;
 }
+
+// Cadastro exibido no painel, sem dados de autenticação.
+export interface Cliente {
+  id: Usuario["id"];
+  nome: string;
+  email: string;
+  telefone: string;
+  ativo: boolean;
+  criadoEm?: string;
+}
+
+type DadosCliente = Pick<Cliente, "nome" | "email" | "telefone">;
+type Resultado = { sucesso: boolean; mensagem: string };
 
 interface UsuarioCadastrado {
   usuario: Usuario;
@@ -20,6 +36,9 @@ interface UsuarioCadastrado {
 interface AuthState {
   usuario: Usuario | null;
   isAuthenticated: boolean;
+  clientes: Cliente[];
+  atualizarCliente: (id: Cliente["id"], dados: DadosCliente) => Resultado;
+  definirSituacaoCliente: (id: Cliente["id"], ativo: boolean) => Resultado;
   loginCliente: (email: string, senha: string, lembrar: boolean) => { sucesso: boolean; mensagem: string };
   cadastrarCliente: (dados: { nome: string; email: string; telefone: string; senha: string }) => { sucesso: boolean; mensagem: string };
   loginAdmin: (email: string, senha: string, lembrar: boolean) => { sucesso: boolean; mensagem: string };
@@ -40,6 +59,8 @@ function lerUsuarios(): UsuarioCadastrado[] {
     return Array.isArray(usuarios)
       ? usuarios.filter((item): item is UsuarioCadastrado =>
           item?.usuario?.perfil === "cliente" &&
+          (typeof item.usuario.id === "number" || typeof item.usuario.id === "string") &&
+          typeof item.usuario.nome === "string" &&
           typeof item.usuario.email === "string" &&
           typeof item.senha === "string"
         )
@@ -47,6 +68,27 @@ function lerUsuarios(): UsuarioCadastrado[] {
   } catch {
     return [];
   }
+}
+
+function projetarClientes(registros: UsuarioCadastrado[]): Cliente[] {
+  return registros.map(({ usuario }) => ({
+    id: usuario.id,
+    nome: usuario.nome,
+    email: usuario.email,
+    telefone: usuario.telefone ?? "",
+    ativo: usuario.ativo !== false,
+    criadoEm: usuario.criadoEm,
+  }));
+}
+
+function podeGerenciarClientes(sessao: Usuario | null, autenticado: boolean) {
+  if (!import.meta.env.DEV || !autenticado || sessao?.perfil !== "admin") return false;
+  const cadastrado = useUsuariosStore.getState().usuarios.find(
+    (u) => u.id === sessao.id && u.ativo
+  );
+  return cadastrado
+    ? usePermissoesStore.getState().temPermissao(cadastrado.perfil, "clientes")
+    : false;
 }
 
 function salvarUsuarios(usuarios: UsuarioCadastrado[]) {
@@ -82,7 +124,14 @@ function limparSessao() {
 function validarSessaoInicial(): Usuario | null {
   const sessao = lerSessao();
   if (!sessao) return null;
-  if (sessao.perfil === "cliente") return sessao;
+  if (sessao.perfil === "cliente") {
+    const cadastrado = lerUsuarios().find(
+      (item) => item.usuario.id === sessao.id && item.usuario.ativo !== false
+    );
+    if (cadastrado) return cadastrado.usuario;
+    limparSessao();
+    return null;
+  }
 
   if (import.meta.env.DEV && sessao.perfil === "admin") {
     const cadastrado = useUsuariosStore.getState().usuarios.find(
@@ -98,9 +147,74 @@ function validarSessaoInicial(): Usuario | null {
 
 const sessaoInicial = validarSessaoInicial();
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   usuario: sessaoInicial,
   isAuthenticated: Boolean(sessaoInicial),
+  clientes: projetarClientes(lerUsuarios()),
+
+  atualizarCliente: (id, dados) => {
+    const { usuario, isAuthenticated } = get();
+    if (!podeGerenciarClientes(usuario, isAuthenticated)) {
+      return { sucesso: false, mensagem: "Você não possui permissão para gerenciar clientes." };
+    }
+
+    const registros = lerUsuarios();
+    const cliente = registros.find((item) => item.usuario.id === id);
+    if (!cliente) return { sucesso: false, mensagem: "Cliente não encontrado." };
+
+    const nome = dados.nome.trim();
+    const email = dados.email.trim().toLowerCase();
+    const telefone = dados.telefone.trim();
+    if (!nome || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !/^\d{10,11}$/.test(telefone.replace(/\D/g, ""))) {
+      return { sucesso: false, mensagem: "Informe nome, e-mail e telefone válidos." };
+    }
+
+    if (email === ADMIN_DEMO_EMAIL || registros.some(
+      (item) => item.usuario.id !== id && item.usuario.email.toLowerCase() === email
+    )) {
+      return { sucesso: false, mensagem: "Este e-mail já está cadastrado." };
+    }
+
+    const atualizados = registros.map((item) => item.usuario.id === id
+      ? { ...item, usuario: { ...item.usuario, nome, email, telefone } }
+      : item
+    );
+    try {
+      salvarUsuarios(atualizados);
+      set({ clientes: projetarClientes(atualizados) });
+      return { sucesso: true, mensagem: "Cliente atualizado com sucesso!" };
+    } catch {
+      return { sucesso: false, mensagem: "Não foi possível salvar os dados." };
+    }
+  },
+
+  definirSituacaoCliente: (id, ativo) => {
+    const { usuario, isAuthenticated } = get();
+    if (!podeGerenciarClientes(usuario, isAuthenticated)) {
+      return { sucesso: false, mensagem: "Você não possui permissão para gerenciar clientes." };
+    }
+
+    const registros = lerUsuarios();
+    if (!registros.some((item) => item.usuario.id === id)) {
+      return { sucesso: false, mensagem: "Cliente não encontrado." };
+    }
+
+    const atualizados = registros.map((item) => item.usuario.id === id
+      ? { ...item, usuario: { ...item.usuario, ativo } }
+      : item
+    );
+    try {
+      salvarUsuarios(atualizados);
+      set({ clientes: projetarClientes(atualizados) });
+      return {
+        sucesso: true,
+        mensagem: ativo ? "Cliente ativado." : "Cliente desativado.",
+      };
+    } catch {
+      return { sucesso: false, mensagem: "Não foi possível atualizar a situação." };
+    }
+  },
 
   loginCliente: (email, senha, lembrar) => {
     const usuarioEncontrado = lerUsuarios().find(
@@ -109,6 +223,10 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     if (!usuarioEncontrado) {
       return { sucesso: false, mensagem: "E-mail ou senha inválidos." };
+    }
+
+    if (usuarioEncontrado.usuario.ativo === false) {
+      return { sucesso: false, mensagem: "Esta conta está inativa." };
     }
 
     salvarSessao(usuarioEncontrado.usuario, lembrar);
@@ -128,16 +246,30 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
 
     const novoUsuario: Usuario = {
-      id: Date.now(),
+      id: crypto.randomUUID?.() ??
+        Array.from(crypto.getRandomValues(new Uint8Array(16)),
+          (byte) => byte.toString(16).padStart(2, "0")
+        ).join(""),
       nome: nome.trim(),
       email: emailNormalizado,
       telefone,
       perfil: "cliente",
+      ativo: true,
+      criadoEm: new Date().toISOString(),
     };
 
-    salvarUsuarios([...usuarios, { usuario: novoUsuario, senha }]);
-    salvarSessao(novoUsuario, true);
-    set({ usuario: novoUsuario, isAuthenticated: true });
+    const atualizados = [...usuarios, { usuario: novoUsuario, senha }];
+    try {
+      salvarUsuarios(atualizados);
+      salvarSessao(novoUsuario, true);
+    } catch {
+      return { sucesso: false, mensagem: "Não foi possível concluir o cadastro local." };
+    }
+    set({
+      usuario: novoUsuario,
+      isAuthenticated: true,
+      clientes: projetarClientes(atualizados),
+    });
     return { sucesso: true, mensagem: "Cadastro realizado com sucesso!" };
   },
 
@@ -190,3 +322,35 @@ useUsuariosStore.subscribe((state) => {
     useAuthStore.setState({ usuario });
   }
 });
+
+// Sincroniza as contas entre abas do mesmo navegador e mesma origem.
+// Não altera a sessão de outra conta que possa estar no localStorage.
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", (evento) => {
+    if (evento.key !== USUARIOS_KEY && evento.key !== null) return;
+    const registros = lerUsuarios();
+    useAuthStore.setState({ clientes: projetarClientes(registros) });
+
+    const sessao = useAuthStore.getState().usuario;
+    if (sessao?.perfil !== "cliente") return;
+    const cadastrado = registros.find(
+      (item) => item.usuario.id === sessao.id && item.usuario.ativo !== false
+    );
+    for (const storage of [sessionStorage, localStorage]) {
+      try {
+        const dados = storage.getItem(SESSAO_KEY);
+        if (!dados) continue;
+        const conta = JSON.parse(dados) as Usuario;
+        if (conta.perfil !== "cliente" || conta.id !== sessao.id) continue;
+        if (!cadastrado) storage.removeItem(SESSAO_KEY);
+        else storage.setItem(SESSAO_KEY, JSON.stringify(cadastrado.usuario));
+      } catch {
+        // Uma sessão inválida não impede a atualização do cadastro.
+      }
+    }
+    useAuthStore.setState({
+      usuario: cadastrado?.usuario ?? null,
+      isAuthenticated: Boolean(cadastrado),
+    });
+  });
+}

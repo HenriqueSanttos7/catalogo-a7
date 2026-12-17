@@ -22,6 +22,7 @@ const LoginAdmin = lazy(() => import("./pages/admin/LoginAdmin"));
 const Usuarios = lazy(() => import("./pages/admin/Usuarios"));
 const Permissoes = lazy(() => import("./pages/admin/Permissoes"));
 const NaoEncontrado = lazy(() => import("./pages/NaoEncontrado"));
+const Clientes = lazy(() => import("./pages/admin/Clientes"));
 
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
 import RotaProtegida from "./components/layout/RotaProtegida";
@@ -229,6 +230,14 @@ export default function App() {
               element={
                 <RotaPermissao permissao="permissoes">
                   <Permissoes />
+                </RotaPermissao>
+              }
+            />
+            <Route
+              path="clientes"
+              element={
+                <RotaPermissao permissao="clientes">
+                  <Clientes />
                 </RotaPermissao>
               }
             />

@@ -11,6 +11,7 @@ export const permissoesDisponiveis = [
   { id: "funcionalidades", nome: "Configurar funcionalidades" },
   { id: "pagamentos", nome: "Configurar pagamentos" },
   { id: "entrega", nome: "Configurar entrega e frete" },
+  { id: "clientes", nome: "Gerenciar clientes" },
   { id: "usuarios", nome: "Gerenciar usuários" },
   { id: "permissoes", nome: "Gerenciar permissões" },
 ] as const;
