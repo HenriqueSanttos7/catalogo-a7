@@ -18,9 +18,22 @@ interface UsuarioCadastrado {
 interface AuthState {
   usuario: Usuario | null;
   isAuthenticated: boolean;
-  loginCliente: (email: string, senha: string, lembrar: boolean) => { sucesso: boolean; mensagem: string };
-  cadastrarCliente: (dados: { nome: string; email: string; telefone: string; senha: string }) => { sucesso: boolean; mensagem: string };
-  loginAdmin: (email: string, senha: string, lembrar: boolean) => { sucesso: boolean; mensagem: string };
+  loginCliente: (
+    email: string,
+    senha: string,
+    lembrar: boolean
+  ) => { sucesso: boolean; mensagem: string };
+  cadastrarCliente: (dados: {
+    nome: string;
+    email: string;
+    telefone: string;
+    senha: string;
+  }) => { sucesso: boolean; mensagem: string };
+  loginAdmin: (
+    email: string,
+    senha: string,
+    lembrar: boolean
+  ) => { sucesso: boolean; mensagem: string };
   logout: () => void;
 }
 
@@ -40,8 +53,12 @@ const adminPadrao: UsuarioCadastrado = {
 function lerUsuarios(): UsuarioCadastrado[] {
   try {
     const dados = localStorage.getItem(USUARIOS_KEY);
+
     if (!dados) return [];
-    return JSON.parse(dados) as UsuarioCadastrado[];
+
+    const usuarios = JSON.parse(dados);
+
+    return Array.isArray(usuarios) ? usuarios : [];
   } catch {
     return [];
   }
@@ -53,7 +70,8 @@ function salvarUsuarios(usuarios: UsuarioCadastrado[]) {
 
 function lerSessao(): Usuario | null {
   try {
-    const dados = localStorage.getItem(SESSAO_KEY) ?? sessionStorage.getItem(SESSAO_KEY);
+    const dados =
+      localStorage.getItem(SESSAO_KEY) ?? sessionStorage.getItem(SESSAO_KEY);
     return dados ? (JSON.parse(dados) as Usuario) : null;
   } catch {
     return null;
@@ -85,7 +103,10 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   loginCliente: (email, senha, lembrar) => {
     const usuarioEncontrado = lerUsuarios().find(
-      (item) => item.usuario.perfil === "cliente" && item.usuario.email.toLowerCase() === email.trim().toLowerCase() && item.senha === senha,
+      (item) =>
+        item.usuario.perfil === "cliente" &&
+        item.usuario.email.toLowerCase() === email.trim().toLowerCase() &&
+        item.senha === senha
     );
 
     if (!usuarioEncontrado) {
@@ -103,7 +124,9 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     if (
       emailNormalizado === adminPadrao.usuario.email ||
-      usuarios.some((item) => item.usuario.email.toLowerCase() === emailNormalizado)
+      usuarios.some(
+        (item) => item.usuario.email.toLowerCase() === emailNormalizado
+      )
     ) {
       return { sucesso: false, mensagem: "Este e-mail já está cadastrado." };
     }
@@ -123,8 +146,14 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   loginAdmin: (email, senha, lembrar) => {
-    if (email.trim().toLowerCase() !== adminPadrao.usuario.email || senha !== adminPadrao.senha) {
-      return { sucesso: false, mensagem: "Credenciais administrativas inválidas." };
+    if (
+      email.trim().toLowerCase() !== adminPadrao.usuario.email ||
+      senha !== adminPadrao.senha
+    ) {
+      return {
+        sucesso: false,
+        mensagem: "Credenciais administrativas inválidas.",
+      };
     }
 
     salvarSessao(adminPadrao.usuario, lembrar);

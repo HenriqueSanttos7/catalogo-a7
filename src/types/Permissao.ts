@@ -1,0 +1,15 @@
+export const permissoesDisponiveis = [
+  { id: "visao_geral", nome: "Visualizar visão geral" },
+  { id: "produtos_visualizar", nome: "Visualizar produtos" },
+  { id: "produtos_editar", nome: "Cadastrar e editar produtos" },
+  { id: "produtos_precos", nome: "Alterar preços e promoções" },
+  { id: "categorias", nome: "Gerenciar categorias" },
+  { id: "banners", nome: "Gerenciar banners" },
+  { id: "vitrines", nome: "Gerenciar vitrines" },
+  { id: "identidade_visual", nome: "Alterar identidade visual" },
+  { id: "empresa", nome: "Alterar dados da empresa" },
+  { id: "usuarios", nome: "Gerenciar usuários" },
+  { id: "permissoes", nome: "Gerenciar permissões" },
+] as const;
+
+export type Permissao = (typeof permissoesDisponiveis)[number]["id"];

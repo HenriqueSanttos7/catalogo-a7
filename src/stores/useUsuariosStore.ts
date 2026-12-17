@@ -46,7 +46,7 @@ export const useUsuariosStore = create<UsuariosState>()(
         })),
     }),
     {
-      name: "catalogo-a7-usuarios",
+      name: "catalogo-a7-usuarios-admin",
     }
   )
 );
