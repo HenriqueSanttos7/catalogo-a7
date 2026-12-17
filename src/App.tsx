@@ -19,6 +19,7 @@ const VitrinesAdmin = lazy(() => import("./pages/admin/VitrinesAdmin"));
 const Login = lazy(() => import("./pages/Login"));
 const Cadastro = lazy(() => import("./pages/Cadastro"));
 const LoginAdmin = lazy(() => import("./pages/admin/LoginAdmin"));
+const Usuarios = lazy(() => import("./pages/admin/Usuarios"));
 
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
 import RotaProtegida from "./components/layout/RotaProtegida";
@@ -178,6 +179,10 @@ export default function App() {
                   secao="entrega"
                 />
               }
+            />
+            <Route
+              path="usuarios"
+              element={<Usuarios />}
             />
           </Route>
 
