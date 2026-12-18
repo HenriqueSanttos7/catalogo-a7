@@ -6,6 +6,9 @@ export interface Banner {
   imagemMobile: string;
   textoBotao: string;
   link: string;
+  // Opcionais para manter a compatibilidade com banners já cadastrados.
+  somenteImagem?: boolean;
+  bannerClicavel?: boolean;
   ativo: boolean;
   ordem: number;
 }
