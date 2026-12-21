@@ -3,6 +3,7 @@ import { Menu, X, CircleUserRound, LogOut } from "lucide-react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import AdminSidebar from "../components/admin/AdminSidebar";
+import BotaoTema from "../components/ui/BotaoTema";
 import { useEmpresaStore } from "../stores/empresaStore";
 import { useAuthStore } from "../stores/authStore";
 import { useAcessoAdmin } from "../hooks/useAcessoAdmin";
@@ -71,6 +72,7 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-3">
+            <BotaoTema />
             <span className="hidden text-sm text-gray-500 sm:block">
               {usuario?.nome ?? empresa.nome}
               {perfil && <span className="ml-2 text-xs text-primary">{perfisUsuario[perfil]}</span>}

@@ -1,0 +1,356 @@
+/* Catálogo A7 — modo escuro experimental.
+   Todos os ajustes ficam isolados pelo atributo data-tema.
+   Não alteramos as cores salvas em Minha empresa / Aparência. */
+html[data-tema="dark"] {
+  color-scheme: dark;
+  --a7-dark-page: #0c111b;
+  --a7-dark-surface: #151e2b;
+  --a7-dark-raised: #1b2736;
+  --a7-dark-input: #111925;
+  --a7-dark-border: #2c3a4c;
+  --a7-dark-text: #e7eef8;
+  --a7-dark-muted: #a6b5c8;
+  --a7-dark-accent: color-mix(
+    in srgb,
+    var(--color-primary, #002872) 36%,
+    #edf4ff
+  );
+  --a7-dark-button: color-mix(
+    in srgb,
+    var(--color-primary, #002872) 30%,
+    #172d4c
+  );
+  --a7-dark-button-hover: color-mix(
+    in srgb,
+    var(--a7-dark-button) 88%,
+    #617da7
+  );
+
+  /* aplicarTema escreve background/foreground inline; a preferência
+     temporária tem precedência, mas o modo claro recupera os valores originais. */
+  --color-background: var(--a7-dark-page) !important;
+  --color-foreground: var(--a7-dark-text) !important;
+
+  /* Tokens neutros Tailwind: superfícies, bordas, rótulos, placeholders. */
+  --color-gray-50: #111925;
+  --color-gray-100: #202b3a;
+  --color-gray-200: #2c3a4c;
+  --color-gray-300: #526477;
+  --color-gray-400: #91a2b9;
+  --color-gray-500: #a6b5c8;
+  --color-gray-600: #bac8da;
+  --color-gray-700: #d4deea;
+  --color-gray-800: #e0e8f2;
+  --color-gray-900: #f0f4f9;
+}
+
+html[data-tema="dark"] body {
+  background-color: var(--a7-dark-page);
+  color: var(--a7-dark-text);
+}
+
+/* Superfícies. Não alteramos --color-white, porque texto branco e
+   indicadores de banners precisam manter o contraste sobre as imagens. */
+html[data-tema="dark"]
+  :is(
+    .bg-white,
+    [class~="bg-white/75"],
+    [class~="bg-white/80"],
+    [class~="bg-white/85"],
+    [class~="bg-white/90"]
+  ) {
+  background-color: var(--a7-dark-surface);
+}
+html[data-tema="dark"]
+  :is(
+    [class~="bg-white/75"],
+    [class~="bg-white/80"],
+    [class~="bg-white/85"],
+    [class~="bg-white/90"]
+  ) {
+  background-color: color-mix(in srgb, var(--a7-dark-surface) 90%, transparent);
+}
+html[data-tema="dark"]
+  :is(.bg-gray-900, [class~="bg-[#edf2f7]"], [class~="bg-[#e9eef6]"]) {
+  background-color: var(--a7-dark-page);
+}
+html[data-tema="dark"] [class~="bg-[#f8fafc]"] {
+  background-color: var(--a7-dark-input);
+}
+html[data-tema="dark"]
+  :is(
+    [class~="border-white/70"],
+    [class~="border-white/80"],
+    [class~="border-black/5"]
+  ) {
+  border-color: var(--a7-dark-border);
+}
+html[data-tema="dark"] :is([class~="text-[#26343d]"], .text-foreground) {
+  color: var(--a7-dark-text);
+}
+html[data-tema="dark"] [class~="focus-within:bg-white"]:focus-within {
+  background-color: var(--a7-dark-raised);
+}
+
+/* Identidade: tom de destaque legível derivado da cor cadastrada. */
+html[data-tema="dark"]
+  :is(.text-primary, .text-primary-hover, .text-bluenavy, .text-secondary) {
+  color: var(--a7-dark-accent);
+}
+html[data-tema="dark"]
+  :is(
+    [class~="hover:text-primary"],
+    [class~="hover:text-primary-hover"],
+    [class~="hover:text-bluenavy"]
+  ):hover,
+html[data-tema="dark"] .group:hover [class~="group-hover:text-primary"],
+html[data-tema="dark"] .nav-link:is(:hover, :focus-visible) {
+  color: var(--a7-dark-accent);
+}
+html[data-tema="dark"]
+  :is(
+    .border-primary,
+    [class~="hover:border-primary"]:hover,
+    [class~="focus:border-primary"]:focus,
+    [class~="focus-within:border-primary"]:focus-within
+  ) {
+  border-color: var(--a7-dark-accent);
+}
+html[data-tema="dark"]
+  :is(
+    [class~="bg-primary/5"],
+    [class~="bg-primary/10"],
+    [class~="bg-primary/15"]
+  ) {
+  background-color: color-mix(
+    in srgb,
+    var(--a7-dark-accent) 13%,
+    var(--a7-dark-surface)
+  );
+}
+html[data-tema="dark"]
+  :is(
+    [class~="hover:bg-primary/5"],
+    [class~="hover:bg-primary/10"],
+    [class~="hover:bg-primary/15"]
+  ):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--a7-dark-accent) 19%,
+    var(--a7-dark-surface)
+  );
+}
+html[data-tema="dark"] .bg-primary {
+  background-color: var(--a7-dark-button);
+}
+html[data-tema="dark"]
+  :is([class~="hover:bg-primary"], [class~="hover:bg-primary-hover"]):hover {
+  background-color: var(--a7-dark-button-hover);
+}
+html[data-tema="dark"]
+  :is([class~="from-primary"], [class~="to-primary-hover"]) {
+  --tw-gradient-from: var(--a7-dark-button);
+  --tw-gradient-to: var(--a7-dark-button-hover);
+}
+html[data-tema="dark"] .bg-degrade {
+  background-image: linear-gradient(
+    90deg,
+    var(--a7-dark-button),
+    color-mix(in srgb, var(--color-secondary) 32%, var(--a7-dark-button))
+  );
+}
+
+/* Estados semânticos: os fundos claros são traduzidos sem perder o significado. */
+html[data-tema="dark"]
+  :is(.bg-green-50, .bg-green-100, [class~="hover:bg-green-50"]:hover) {
+  background-color: #142e28;
+}
+html[data-tema="dark"] :is(.text-green-600, .text-green-700) {
+  color: #78dfaf;
+}
+html[data-tema="dark"]
+  :is(.bg-red-50, .bg-red-100, [class~="hover:bg-red-50"]:hover) {
+  background-color: #35212b;
+}
+html[data-tema="dark"]
+  :is(
+    .text-red-500,
+    .text-red-600,
+    .text-red-700,
+    [class~="hover:text-red-500"]:hover,
+    [class~="hover:text-red-600"]:hover
+  ) {
+  color: #fca5af;
+}
+html[data-tema="dark"]
+  :is(.border-red-200, [class~="hover:border-red-200"]:hover) {
+  border-color: #74434d;
+}
+html[data-tema="dark"] .bg-amber-50 {
+  background-color: #342a1c;
+}
+html[data-tema="dark"] :is(.text-amber-700, .text-amber-800) {
+  color: #f5d28a;
+}
+html[data-tema="dark"] .border-amber-200 {
+  border-color: #655137;
+}
+html[data-tema="dark"] :is(.bg-blue-50, [class~="hover:bg-blue-50"]:hover) {
+  background-color: #1c304c;
+}
+html[data-tema="dark"] :is(.text-blue-600, .text-blue-800) {
+  color: #a4c9ff;
+}
+html[data-tema="dark"] .border-blue-100 {
+  border-color: #365774;
+}
+
+/* Botões e barra inferior: contraste sem perder animações existentes. */
+html[data-tema="dark"] .btn-slide {
+  background-color: var(--a7-dark-button);
+  border-color: color-mix(
+    in srgb,
+    var(--a7-dark-accent) 30%,
+    var(--a7-dark-button)
+  );
+  color: #fff;
+}
+html[data-tema="dark"] .btn-slide::before {
+  background-color: var(--a7-dark-accent);
+}
+@media (hover: hover) {
+  html[data-tema="dark"] .btn-slide:not(:disabled):hover {
+    color: #121b27;
+  }
+}
+html[data-tema="dark"] .btn-slide:not(:disabled):focus-visible {
+  color: #121b27;
+}
+html[data-tema="dark"] .nav-link::after {
+  background-color: var(--a7-dark-accent);
+}
+html[data-tema="dark"] .mobile-nav {
+  box-shadow: 0 12px 40px rgb(0 0 0 / 48%);
+}
+html[data-tema="dark"] .mobile-nav-item {
+  color: var(--a7-dark-muted);
+}
+html[data-tema="dark"]
+  :is(.mobile-nav-item[aria-current="page"], .mobile-nav-active) {
+  color: var(--a7-dark-accent);
+}
+html[data-tema="dark"]
+  :is(.mobile-nav-item[aria-current="page"], .mobile-nav-active)::after {
+  background-color: var(--a7-dark-accent);
+}
+html[data-tema="dark"] .card-hover:hover {
+  box-shadow: 0 12px 30px rgb(0 0 0 / 32%);
+}
+html[data-tema="dark"] .a7-botao-tema:focus-visible {
+  outline-color: var(--a7-dark-accent);
+}
+
+/* As fotos mantêm suas cores originais e uma base clara para PNGs e logos.
+   A parte informativa e as bordas externas dos cards continuam escuras. */
+html[data-tema="dark"] .card-hover > a.bg-white,
+html[data-tema="dark"] .bg-white:has(> img.object-contain),
+html[data-tema="dark"] img.bg-white,
+html[data-tema="dark"] img[class~="bg-gray-50"][class~="object-contain"] {
+  background-color: #f5f7fa;
+}
+html[data-tema="dark"] :is(header, footer) a[href="/"] > img {
+  background-color: #f5f7fa;
+  border-radius: 10px;
+  padding: 3px;
+}
+
+/* Preserva controles brancos no carrossel por cima das imagens. */
+html[data-tema="dark"] .bg-white.h-2,
+html[data-tema="dark"] .bg-white.h-4,
+html[data-tema="dark"] .bg-white.h-3,
+html[data-tema="dark"] .bg-white:where(span[class~="rounded-full"]),
+html[data-tema="dark"]
+  .bg-white:where(
+    a[class~="mt-6"][class~="inline-flex"][class~="text-primary"]
+  ) {
+  background-color: #fff;
+}
+html[data-tema="dark"]
+  .bg-white:where(
+    a[class~="mt-6"][class~="inline-flex"][class~="text-primary"]
+  ) {
+  color: #17243a;
+}
+
+/* Skeleton e avisos: o shimmer não deve piscar em branco. */
+html[data-tema="dark"] .skeleton {
+  background-color: #202b3a;
+}
+html[data-tema="dark"] .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 8%),
+    transparent
+  );
+}
+html[data-tema="dark"]
+  [data-sonner-toast]:not([data-type="success"]):not([data-type="error"]):not(
+    [data-type="warning"]
+  ):not([data-type="info"]) {
+  background: var(--a7-dark-raised);
+  color: var(--a7-dark-text);
+  border-color: var(--a7-dark-border);
+}
+html[data-tema="dark"] :is(input, textarea, select) {
+  caret-color: var(--a7-dark-accent);
+}
+html[data-tema="dark"] ::selection {
+  background: var(--a7-dark-accent);
+  color: #111925;
+}
+
+/* A prévia da identidade visual continua representando as cores cadastradas,
+   independentemente da preferência temporária de quem está no painel. */
+html[data-tema="dark"] [style].space-y-4.rounded-xl.p-5 > .bg-white {
+  background-color: #fff;
+  color: #26343d;
+}
+html[data-tema="dark"] aside.space-y-2.bg-gray-50 > .bg-white {
+  background-color: #fff;
+  color: #26343d;
+  --color-gray-400: #6b7280;
+  --color-gray-500: #64748b;
+}
+html[data-tema="dark"] aside.space-y-2.bg-gray-50 > .bg-white .text-green-600 {
+  color: #15803d;
+}
+
+html[data-tema="dark"] [data-sonner-toast][data-type="success"] {
+  background: #142e28;
+  color: #78dfaf;
+  border-color: #2f6555;
+}
+html[data-tema="dark"] [data-sonner-toast][data-type="error"] {
+  background: #35212b;
+  color: #fca5af;
+  border-color: #74434d;
+}
+html[data-tema="dark"] [data-sonner-toast][data-type="warning"] {
+  background: #342a1c;
+  color: #f5d28a;
+  border-color: #655137;
+}
+html[data-tema="dark"] [data-sonner-toast][data-type="info"] {
+  background: #1c304c;
+  color: #a4c9ff;
+  border-color: #365774;
+}
+html[data-tema="dark"] [data-sonner-toast] [data-description] {
+  color: inherit;
+}
+html[data-tema="dark"] [data-sonner-toast] [data-close-button] {
+  background: var(--a7-dark-raised);
+  color: var(--a7-dark-text);
+  border-color: var(--a7-dark-border);
+}

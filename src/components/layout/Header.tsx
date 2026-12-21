@@ -18,6 +18,7 @@ import { useAuthStore } from "../../stores/authStore";
 
 import MiniCarrinho from "../cart/MiniCarrinho";
 import FavoritosHeader from "./FavoritosHeader";
+import BotaoTema from "../ui/BotaoTema";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -138,7 +139,8 @@ export default function Header() {
             </nav>
 
             {/* ÍCONES DE AÇÃO */}
-            <div className="hidden md:flex items-center justify-self-end gap-5">
+            <div className="hidden md:flex items-center justify-self-end gap-3 lg:gap-4">
+              <div className="hidden lg:block"><BotaoTema /></div>
               {/* PESQUISA */}
               <button
                 type="button"
@@ -328,6 +330,9 @@ export default function Header() {
                 {item.nome}
               </Link>
             ))}
+            <div className="mt-3 border-t border-gray-100 px-4 pt-3">
+              <BotaoTema comTexto className="w-full !justify-start !rounded-xl" />
+            </div>
           </nav>
         )}
 
