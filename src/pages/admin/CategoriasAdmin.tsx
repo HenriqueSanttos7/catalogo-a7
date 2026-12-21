@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, Save, X, Image, Shapes, LayoutGrid } from "lucide-react";
+import { useOrdenacao } from "../../hooks/useOrdenacao";
+import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, Save, X, Image, Shapes, LayoutGrid, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 
 import UploadImagem from "../../components/admin/UploadImagem";
@@ -29,8 +30,10 @@ export default function CategoriasAdmin() {
   const removerCategoria = useCategoriasStore((state) => state.removerCategoria);
   const alternarStatus = useCategoriasStore((state) => state.alternarStatus);
   const moverCategoria = useCategoriasStore((state) => state.moverCategoria);
+  const reordenarCategoria = useCategoriasStore((state) => state.reordenarCategoria);
 
   const [editando, setEditando] = useState<Categoria | null>(null);
+  const ordenacao = useOrdenacao(reordenarCategoria, !!editando);
 
   const lista = [...categorias].sort((a, b) => a.ordem - b.ordem);
 
@@ -277,8 +280,9 @@ export default function CategoriasAdmin() {
 
       {/* LISTA DE CATEGORIAS */}
       <div className="space-y-3">
+        {lista.length > 1 && <p className="text-xs text-gray-500">Segure a alça e arraste para a nova posição. Você também pode usar as setas.</p>}
         {lista.map((categoria, index) => (
-          <article key={categoria.id} className="rounded-2xl border border-gray-200 bg-white p-4">
+          <article key={categoria.id} {...ordenacao.item(categoria.id)} className={`rounded-2xl border border-gray-200 bg-white p-4 transition-shadow${ordenacao.destaque(categoria.id)}`}>
             <div className="flex items-center gap-4">
               <ImagemCategoria categoria={categoria} className="w-18" />
 
@@ -297,7 +301,12 @@ export default function CategoriasAdmin() {
 
             {/* CONTROLES */}
             <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
-              <span className="text-xs text-gray-500">Posição {index + 1}</span>
+              <div className="flex items-center gap-1">
+                <button type="button" tabIndex={-1} disabled={!!editando} aria-label="Arrastar para ordenar" title="Segure e arraste para ordenar" {...ordenacao.alca(categoria.id)} className="touch-none cursor-grab select-none rounded-lg p-2 text-gray-500 hover:bg-gray-100 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-30">
+                  <GripVertical size={20} />
+                </button>
+                <span className="text-xs text-gray-500">Posição {index + 1}</span>
+              </div>
 
               <div className="flex items-center gap-1">
                 <button type="button" aria-label="Mover para cima" disabled={index === 0 || !!editando} onClick={() => moverCategoria(categoria.id, -1)} className="rounded-lg p-2 hover:bg-gray-100 disabled:opacity-30">

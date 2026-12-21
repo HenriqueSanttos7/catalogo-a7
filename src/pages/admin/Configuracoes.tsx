@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import UploadImagem from "../../components/admin/UploadImagem";
 import { useEmpresaStore } from "../../stores/empresaStore";
 import { empresa as empresaPadrao } from "../../mocks/empresa";
-import type { Empresa } from "../../types/Empresa";
+import type { Empresa, ConfiguracaoCards } from "../../types/Empresa";
+import { obterConfiguracaoCards } from "../../utils/configuracaoCards";
 
 type Secao =
   | "geral"
@@ -34,7 +35,7 @@ function aplicarSecao(base: Empresa, origem: Empresa, secao: Secao): Empresa {
         redesSociais: origem.redesSociais,
       };
     case "aparencia":
-      return { ...base, identidadeVisual: origem.identidadeVisual };
+      return { ...base, identidadeVisual: origem.identidadeVisual, cardsProduto: origem.cardsProduto };
     case "funcionalidades":
       return { ...base, funcionalidades: origem.funcionalidades };
     case "pagamentos":
@@ -75,6 +76,17 @@ const cores = [
   { chave: "foreground", nome: "Cor dos textos" },
 ] as const;
 
+const camposCard: { chave: keyof ConfiguracaoCards; nome: string; descricao: string; dependePreco?: boolean }[] = [
+  { chave: "marca", nome: "Marca", descricao: "Identificação do fabricante ou marca." },
+  { chave: "codigo", nome: "Código do produto", descricao: "Código de referência do item." },
+  { chave: "estoque", nome: "Disponibilidade em estoque", descricao: "Exibe disponível ou indisponível, sem informar quantidade." },
+  { chave: "preco", nome: "Preço principal", descricao: "Mostra o preço nos cards do catálogo." },
+  { chave: "precoAntigo", nome: "Preço anterior", descricao: "Mostra o valor riscado quando existir desconto.", dependePreco: true },
+  { chave: "formaPagamento", nome: "Forma de pagamento", descricao: "Ex.: no PIX, à vista.", dependePreco: true },
+  { chave: "crediario", nome: "Preço no crediário", descricao: "Exibe o valor adicional quando cadastrado.", dependePreco: true },
+  { chave: "promocaoSite", nome: "Faixa de oferta exclusiva", descricao: "Exibe a faixa dos produtos promocionais." },
+];
+
 const funcionalidades = [
   {
     chave: "exibirPrecos",
@@ -89,12 +101,12 @@ const funcionalidades = [
   {
     chave: "favoritos",
     nome: "Favoritos",
-    descricao: "Permitir salvar produtos preferidos.",
+    descricao: "Permitir salvar produtos preferidos após entrar na conta.",
   },
   {
     chave: "pedidosWhatsApp",
     nome: "Pedidos pelo WhatsApp",
-    descricao: "Habilitar o envio de solicitações.",
+    descricao: "Habilitar o envio de solicitações por clientes autenticados.",
   },
   {
     chave: "novidades",
@@ -123,6 +135,8 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
   const [dados, setDados] = useState(configuracoes);
 
   const [novoPagamento, setNovoPagamento] = useState("");
+  const card = obterConfiguracaoCards(dados.cardsProduto);
+  const mostraPrecoCard = dados.funcionalidades.exibirPrecos && card.preco;
 
   const alterado = JSON.stringify(aplicarSecao(configuracoes, dados, secao)) !== JSON.stringify(configuracoes);
 
@@ -163,6 +177,11 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
       !novas.funcionalidades.carrinho
     ) {
       toast.warning("Habilite o carrinho para utilizar pedidos pelo WhatsApp.");
+      return;
+    }
+
+    if (secao === "funcionalidades" && !novas.funcionalidades.login && (novas.funcionalidades.favoritos || novas.funcionalidades.pedidosWhatsApp)) {
+      toast.warning("Habilite o login para utilizar favoritos e pedidos pelo WhatsApp.");
       return;
     }
 
@@ -469,6 +488,54 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                 </div>
               </label>
             ))}
+          </div>
+
+          {/* CONFIGURAÇÕES DOS CARDS — somente listagens */}
+          <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6 xl:col-span-2 xl:row-start-2">
+            <div>
+              <h2 className="font-semibold">Cards de produtos</h2>
+              <p className="mt-1 text-sm text-gray-500">Escolha as informações exibidas nas vitrines, categorias e demais listagens. A página de detalhes mantém suas informações atuais.</p>
+            </div>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+              <div className="divide-y divide-gray-100">
+                {camposCard.map((campo) => {
+                  const bloqueado = Boolean(campo.dependePreco && !mostraPrecoCard);
+                  return (
+                    <div key={campo.chave} className="flex items-center justify-between gap-4 py-3">
+                      <div className={bloqueado ? "opacity-50" : ""}>
+                        <p className="text-sm font-medium">{campo.nome}</p>
+                        <p className="mt-1 text-xs text-gray-500">{campo.descricao}</p>
+                      </div>
+                      <button type="button" role="switch" aria-label={campo.nome} aria-checked={bloqueado ? false : card[campo.chave]} disabled={bloqueado}
+                        onClick={() => setDados((anterior) => ({ ...anterior, cardsProduto: { ...obterConfiguracaoCards(anterior.cardsProduto), [campo.chave]: !obterConfiguracaoCards(anterior.cardsProduto)[campo.chave] } }))}
+                        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-40 ${!bloqueado && card[campo.chave] ? "bg-primary" : "bg-gray-300"}`}>
+                        <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${!bloqueado && card[campo.chave] ? "translate-x-5" : "translate-x-0"}`} />
+                      </button>
+                    </div>
+                  );
+                })}
+                {!dados.funcionalidades.exibirPrecos && <p className="pt-3 text-xs text-amber-700">Os preços estão desativados globalmente em Funcionalidades. Ative-os lá para exibir valores.</p>}
+              </div>
+              <aside className="space-y-2 rounded-xl bg-gray-50 p-4">
+                <p className="text-xs font-medium text-gray-500">Prévia das informações</p>
+                <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+                  {card.promocaoSite && <p style={{ backgroundColor: dados.identidadeVisual.primary }} className="px-2 py-2 text-center text-xs font-bold text-white">OFERTA EXCLUSIVA SITE</p>}
+                  <div className="space-y-2 p-4">
+                    {(card.marca || card.codigo) && <p className="text-xs uppercase text-gray-400">{[card.marca ? "Marca exemplo" : "", card.codigo ? "Cód. 000123" : ""].filter(Boolean).join(" · ")}</p>}
+                    <h3 className="font-medium">Produto demonstrativo</h3>
+                    {card.estoque && <p className="text-xs text-green-600">Disponível em estoque</p>}
+                    {mostraPrecoCard && (
+                      <>
+                        {card.precoAntigo && <p className="text-xs text-gray-400">De: <span className="line-through">R$ 159,90</span></p>}
+                        <p style={{ color: dados.identidadeVisual.primary }} className="text-xl font-bold">R$ 149,90 {card.formaPagamento && <span className="text-xs font-medium text-gray-500">no PIX</span>}</p>
+                        {card.crediario && <p className="text-xs text-gray-500">R$ 169,90 no crediário</p>}
+                      </>
+                    )}
+                    {dados.funcionalidades.carrinho && <div style={{ backgroundColor: dados.identidadeVisual.primary }} className="rounded-lg p-3 text-center text-sm font-medium text-white">Adicionar</div>}
+                  </div>
+                </div>
+              </aside>
+            </div>
           </div>
 
           {/* PRÉVIA EM TEMPO REAL */}

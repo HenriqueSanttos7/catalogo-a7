@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { reordenarPorId } from "../utils/reordenarLista";
 
 import { vitrines } from "../mocks/vitrines";
 import type { Vitrine } from "../types/Vitrine";
@@ -9,6 +10,7 @@ interface VitrinesStore {
   salvarVitrine: (vitrine: Vitrine) => void;
   removerVitrine: (id: number) => void;
   alternarStatus: (id: number) => void;
+  reordenarVitrine: (origem: number, destino: number) => void;
   moverVitrine: (id: number, direcao: -1 | 1) => void;
 }
 
@@ -35,6 +37,9 @@ export const useVitrinesStore = create<VitrinesStore>()(
             vitrine.id === id ? { ...vitrine, ativo: !vitrine.ativo } : vitrine,
           ),
         })),
+
+      reordenarVitrine: (origem, destino) =>
+        set((state) => ({ vitrines: reordenarPorId(state.vitrines, origem, destino) })),
 
       moverVitrine: (id, direcao) =>
         set((state) => {

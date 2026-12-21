@@ -4,6 +4,8 @@ import BotaoFavorito from "../ui/BotaoFavorito";
 import { useCarrinhoStore } from "../../stores/carrinhoStore";
 import { Link } from "react-router-dom";
 import { useFuncionalidades } from "../../hooks/useFuncionalidades";
+import { useEmpresaStore } from "../../stores/empresaStore";
+import { obterConfiguracaoCards } from "../../utils/configuracaoCards";
 
 interface ProdutoCardProps {
   produto: Produto;
@@ -11,8 +13,12 @@ interface ProdutoCardProps {
 
 export default function ProdutoCard({ produto }: ProdutoCardProps) {
   const funcionalidades = useFuncionalidades();
+  const configuracao = useEmpresaStore((state) => state.configuracoes.cardsProduto);
+  const card = obterConfiguracaoCards(configuracao);
+  const marcaCodigo = [card.marca ? produto.marca : "", card.codigo && produto.codigo ? `Cód. ${produto.codigo}` : ""].filter(Boolean).join(" · ");
+  const exibirPrecos = funcionalidades.exibirPrecos && card.preco;
   const disponivel = produto.disponivelVenda !== false && produto.estoque > 0;
-  const exibirOfertaSite = produto.promocaoSite === true;
+  const exibirOfertaSite = card.promocaoSite && produto.promocaoSite === true;
 
   // FORMATAÇÃO MONETÁRIA
   function formatarPreco(valor: number) {
@@ -67,9 +73,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
       {/* INFORMAÇÕES DO PRODUTO */}
       <div className="flex flex-1 flex-col p-3 md:p-2">
         {/* MARCA E CÓDIGO */}
-        <p className="text-[10px] uppercase tracking-wide text-gray-400 md:text-xs">
-          {produto.marca} · Cód. {produto.codigo}
-        </p>
+        {marcaCodigo && <p className="text-[10px] uppercase tracking-wide text-gray-400 md:text-xs">{marcaCodigo}</p>}
 
         {/* NOME DO PRODUTO */}
         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-medium md:text-base">
@@ -82,18 +86,18 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
         </h3>
 
         {/* DISPONIBILIDADE */}
-        <p
-          className={`mt-2 text-xs ${produto.estoque > 0 ? "text-green-600" : "text-red-500"}`}
-        >
-          {produto.estoque > 0 ? "Disponível em estoque" : "Indisponível"}
-        </p>
+        {card.estoque && (
+          <p className={`mt-2 text-xs ${disponivel ? "text-green-600" : "text-red-500"}`}>
+            {disponivel ? "Disponível em estoque" : "Indisponível"}
+          </p>
+        )}
 
         {/* ÁREA DE PREÇOS */}
-        {funcionalidades.exibirPrecos && (
+        {exibirPrecos && (
           <>
             <div className="mt-auto pt-2">
               {/* PREÇO ANTIGO */}
-              <div className="min-h-5">
+              {card.precoAntigo && <div className="min-h-5">
                 {temDesconto && produto.precoAntigo !== undefined && (
                   <p className="text-xs text-gray-400">
                     De:{" "}
@@ -102,7 +106,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
                     </span>
                   </p>
                 )}
-              </div>
+              </div>}
 
               {/* PREÇO PRINCIPAL */}
               <div className="flex flex-wrap items-baseline gap-x-2">
@@ -110,7 +114,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
                   {formatarPreco(produto.preco)}
                 </p>
 
-                {produto.formaPagamento && (
+                {card.formaPagamento && produto.formaPagamento && (
                   <span className="text-sm font-medium text-secondary">
                     {produto.formaPagamento}
                   </span>
@@ -118,7 +122,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
               </div>
 
               {/* PREÇO NO CREDIÁRIO */}
-              <div className="mt-1 min-h-5">
+              {card.crediario && <div className="mt-1 min-h-5">
                 {produto.precoCrediario !== undefined && (
                   <p className="text-xs text-gray-500">
                     <span className="font-medium text-foreground">
@@ -127,19 +131,19 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
                     no crediário
                   </p>
                 )}
-              </div>
+              </div>}
             </div>
           </>
         )}
 
         {/* BOTÃO ADICIONAR */}
         {funcionalidades.carrinho && (
-          <>
+          <div className={exibirPrecos ? "pt-4" : "mt-auto pt-4"}>
             <button
               type="button"
               onClick={adicionarAoCarrinho}
               disabled={!disponivel}
-              className="btn-slide mt-4 flex w-full items-center justify-center gap-2 rounded-lg px-2 py-3 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+              className="btn-slide flex w-full items-center justify-center gap-2 rounded-lg px-2 py-3 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
             >
               <ShoppingCart
                 size={17}
@@ -147,7 +151,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
               />
               Adicionar
             </button>
-          </>
+          </div>
         )}
       </div>
     </article>

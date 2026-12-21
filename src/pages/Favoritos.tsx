@@ -1,12 +1,20 @@
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Heart, ChevronRight, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import ModalConfirmacao from "../components/ui/ModalConfirmacao";
 import { useFavoritosStore } from "../stores/favoritosStore";
 import { useProdutos } from "../hooks/useProdutos";
 import ProdutoCard from "../components/catalog/ProdutoCard";
+import { useAuthStore } from "../stores/authStore";
+import { idClienteAutenticado } from "../utils/clienteAutenticado";
 
 export default function Favoritos() {
+  const id = useAuthStore((state) => idClienteAutenticado(state.usuario, state.isAuthenticated));
+  if (id === null) return <Navigate to="/login" replace state={{ from: "/favoritos" }} />;
+  return <ListaFavoritos key={JSON.stringify(id)} />;
+}
+
+function ListaFavoritos() {
   const favoritos = useFavoritosStore((state) => state.favoritos);
   const produtos = useProdutos();
   const [confirmarLimpeza, setConfirmarLimpeza] = useState(false);
@@ -21,7 +29,7 @@ export default function Favoritos() {
       <div className="mb-6 flex items-center gap-2 text-xs text-gray-500">
         <Link
           to="/"
-          className="hover:text-bluenavy"
+          className="hover:text-primary"
         >
           Início
         </Link>
@@ -36,7 +44,7 @@ export default function Favoritos() {
         <Heart
           size={30}
           strokeWidth={1.5}
-          className="text-bluenavy"
+          className="text-primary"
         />
 
         <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">

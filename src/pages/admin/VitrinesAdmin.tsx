@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, X } from "lucide-react";
+import { useOrdenacao } from "../../hooks/useOrdenacao";
+import { moverPara } from "../../utils/reordenarLista";
+import { ArrowDown, ArrowUp, LayoutGrid, Pencil, Plus, Save, Trash2, X, GripVertical } from "lucide-react";
 import { toast } from "sonner";
 
 import { useVitrinesStore } from "../../stores/vitrinesStore";
@@ -23,11 +25,21 @@ export default function VitrinesAdmin() {
   const removerVitrine = useVitrinesStore((state) => state.removerVitrine);
   const alternarStatus = useVitrinesStore((state) => state.alternarStatus);
   const moverVitrine = useVitrinesStore((state) => state.moverVitrine);
+  const reordenarVitrine = useVitrinesStore((state) => state.reordenarVitrine);
 
   const produtos = useProdutosStore((state) => state.produtos);
   const categorias = useCategoriasStore((state) => state.categorias);
 
   const [editando, setEditando] = useState<Vitrine | null>(null);
+  const ordenacao = useOrdenacao(reordenarVitrine, !!editando);
+  const ordenacaoProdutos = useOrdenacao((origem, destino) => {
+    setEditando((anterior) => {
+      if (!anterior) return anterior;
+      const ids = anterior.produtosIds ?? [];
+      return { ...anterior, produtosIds: moverPara(ids, ids.indexOf(origem), ids.indexOf(destino)) };
+    });
+  }, !editando);
+
   const lista = [...vitrines].sort((a, b) => a.ordem - b.ordem);
   const vitrineExistente = vitrines.some((item) => item.id === editando?.id);
 
@@ -256,6 +268,27 @@ export default function VitrinesAdmin() {
             </div>
           </div>
 
+          {!!editando.produtosIds?.length && (
+            <div className="space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-3">
+              <p className="text-sm font-semibold">Ordem dos produtos selecionados</p>
+              <p className="text-xs text-gray-500">Arraste para definir a ordem de exibição. Na vitrine automática, os selecionados aparecem primeiro.</p>
+              {editando.produtosIds.map((id, indice, ids) => {
+                const produto = produtos.find((item) => item.id === id);
+                return (
+                  <div key={id} {...ordenacaoProdutos.item(id)} className={`flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-2${ordenacaoProdutos.destaque(id)}`}>
+                    <button type="button" tabIndex={-1} aria-label="Arrastar produto" {...ordenacaoProdutos.alca(id)} className="touch-none cursor-grab select-none p-2 text-gray-500">
+                      <GripVertical size={18} />
+                    </button>
+                    <span className="min-w-0 flex-1 truncate text-sm">{produto?.nome ?? `Produto ${id} (não encontrado)`}</span>
+                    <button type="button" aria-label="Subir produto" disabled={indice === 0} onClick={() => setEditando((anterior) => anterior ? { ...anterior, produtosIds: moverPara(anterior.produtosIds ?? [], indice, indice - 1) } : anterior)} className="rounded-lg p-2 hover:bg-gray-100 disabled:opacity-30"><ArrowUp size={16} /></button>
+                    <button type="button" aria-label="Descer produto" disabled={indice === ids.length - 1} onClick={() => setEditando((anterior) => anterior ? { ...anterior, produtosIds: moverPara(anterior.produtosIds ?? [], indice, indice + 1) } : anterior)} className="rounded-lg p-2 hover:bg-gray-100 disabled:opacity-30"><ArrowDown size={16} /></button>
+                    <button type="button" aria-label="Remover da seleção" onClick={() => alternarProduto(id)} className="rounded-lg p-2 text-red-500 hover:bg-red-50"><X size={16} /></button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {editando.tipo === "personalizada" && (
             <div className="space-y-3">
               <p className="text-xs text-gray-500">Nesta vitrine, a seleção manual define exatamente quais produtos serão exibidos.</p>
@@ -278,8 +311,9 @@ export default function VitrinesAdmin() {
       )}
 
       <div className="space-y-3">
+        {lista.length > 1 && <p className="text-xs text-gray-500">Segure a alça e arraste para a nova posição. Você também pode usar as setas.</p>}
         {lista.map((vitrine, index) => (
-          <article key={vitrine.id} className="rounded-2xl border border-gray-200 bg-white p-4">
+          <article key={vitrine.id} {...ordenacao.item(vitrine.id)} className={`rounded-2xl border border-gray-200 bg-white p-4 transition-shadow${ordenacao.destaque(vitrine.id)}`}>
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <LayoutGrid size={24} strokeWidth={1.6} />
@@ -294,7 +328,12 @@ export default function VitrinesAdmin() {
             </div>
 
             <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3">
-              <span className="text-xs text-gray-500">Posição {index + 1}</span>
+              <div className="flex items-center gap-1">
+                <button type="button" tabIndex={-1} disabled={!!editando} aria-label="Arrastar para ordenar" title="Segure e arraste para ordenar" {...ordenacao.alca(vitrine.id)} className="touch-none cursor-grab select-none rounded-lg p-2 text-gray-500 hover:bg-gray-100 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-30">
+                  <GripVertical size={20} />
+                </button>
+                <span className="text-xs text-gray-500">Posição {index + 1}</span>
+              </div>
               <div className="flex items-center gap-1">
                 <button type="button" aria-label="Mover para cima" disabled={index === 0 || !!editando} onClick={() => moverVitrine(vitrine.id, -1)} className="rounded-lg p-2 hover:bg-gray-100 disabled:opacity-30">
                   <ArrowUp size={18} />

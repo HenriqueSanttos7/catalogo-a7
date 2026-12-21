@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { useOrdenacao } from "../../hooks/useOrdenacao";
 
-import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, Save, X, Image, ChevronDown, Link2 } from "lucide-react";
+import { Plus, Pencil, Trash2, ArrowUp, ArrowDown, Save, X, Image, ChevronDown, Link2, GripVertical } from "lucide-react";
 
 import { toast } from "sonner";
 
@@ -20,8 +21,10 @@ export default function Banners() {
   const alternarStatus = useBannersStore((state) => state.alternarStatus);
 
   const moverBanner = useBannersStore((state) => state.moverBanner);
+  const reordenarBanner = useBannersStore((state) => state.reordenarBanner);
 
   const [editando, setEditando] = useState<Banner | null>(null);
+  const ordenacao = useOrdenacao(reordenarBanner, !!editando);
 
   const lista = [...banners].sort((a, b) => a.ordem - b.ordem);
 
@@ -330,8 +333,9 @@ export default function Banners() {
 
       {/* LISTA DE BANNERS */}
       <div className="space-y-4">
+        {lista.length > 1 && <p className="text-xs text-gray-500">Segure a alça e arraste para a nova posição. Você também pode usar as setas.</p>}
         {lista.map((banner, index) => (
-          <article key={banner.id} className="rounded-2xl border border-gray-200 bg-white p-4">
+          <article key={banner.id} {...ordenacao.item(banner.id)} className={`rounded-2xl border border-gray-200 bg-white p-4 transition-shadow${ordenacao.destaque(banner.id)}`}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
               <img src={banner.imagemDesktop} alt={banner.titulo || "Banner promocional"} className="aspect-12/5 w-full rounded-xl object-cover sm:w-56" />
 
@@ -352,7 +356,12 @@ export default function Banners() {
 
             {/* CONTROLES */}
             <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-4">
-              <span className="text-xs text-gray-500">Posição {index + 1}</span>
+              <div className="flex items-center gap-1">
+                <button type="button" tabIndex={-1} disabled={!!editando} aria-label="Arrastar para ordenar" title="Segure e arraste para ordenar" {...ordenacao.alca(banner.id)} className="touch-none cursor-grab select-none rounded-lg p-2 text-gray-500 hover:bg-gray-100 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-30">
+                  <GripVertical size={20} />
+                </button>
+                <span className="text-xs text-gray-500">Posição {index + 1}</span>
+              </div>
 
               <div className="flex items-center gap-1">
                 <button type="button" aria-label="Mover para cima" disabled={index === 0 || !!editando} onClick={() => moverBanner(banner.id, -1)} className="rounded-lg p-2 hover:bg-gray-100 disabled:opacity-30">

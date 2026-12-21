@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { reordenarPorId } from "../utils/reordenarLista";
 
 import { banners } from "../mocks/banners";
 import type { Banner } from "../types/Banner";
@@ -9,6 +10,7 @@ interface BannersStore {
   salvarBanner: (banner: Banner) => void;
   removerBanner: (id: number) => void;
   alternarStatus: (id: number) => void;
+  reordenarBanner: (origem: number, destino: number) => void;
   moverBanner: (id: number, direcao: -1 | 1) => void;
 }
 
@@ -40,6 +42,9 @@ export const useBannersStore = create<BannersStore>()(
         })),
 
       // ALTERAR ORDEM
+      reordenarBanner: (origem, destino) =>
+        set((state) => ({ banners: reordenarPorId(state.banners, origem, destino) })),
+
       moverBanner: (id, direcao) =>
         set((state) => {
           const lista = [...state.banners].sort((a, b) => a.ordem - b.ordem);

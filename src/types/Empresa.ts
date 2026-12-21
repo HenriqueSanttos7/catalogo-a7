@@ -1,3 +1,14 @@
+export interface ConfiguracaoCards {
+  marca: boolean;
+  codigo: boolean;
+  estoque: boolean;
+  preco: boolean;
+  precoAntigo: boolean;
+  formaPagamento: boolean;
+  crediario: boolean;
+  promocaoSite: boolean;
+}
+
 export interface Empresa {
   id: number;
   nome: string;
@@ -45,6 +56,9 @@ export interface Empresa {
     destaques: boolean;
     login: boolean;
   };
+
+  // Opcional para configuração já persistida antes desta funcionalidade.
+  cardsProduto?: Partial<ConfiguracaoCards>;
 
   modalidade: "catalogo" | "orcamento" | "cardapio";
 }
