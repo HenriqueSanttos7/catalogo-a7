@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Menu, X, CircleUserRound } from "lucide-react";
+import { Menu, X, CircleUserRound, LogOut } from "lucide-react";
 import { Outlet, useNavigate } from "react-router-dom";
 
 import AdminSidebar from "../components/admin/AdminSidebar";
@@ -76,17 +76,15 @@ export default function AdminLayout() {
               {perfil && <span className="ml-2 text-xs text-primary">{perfisUsuario[perfil]}</span>}
             </span>
 
+            <CircleUserRound size={27} strokeWidth={1.5} className="hidden shrink-0 text-primary sm:block" aria-hidden="true" />
             <button
               type="button"
               onClick={sair}
               aria-label="Sair do painel administrativo"
-              title={usuario?.nome}
-              className="rounded-full text-primary transition-opacity hover:opacity-70"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
             >
-              <CircleUserRound
-                size={27}
-                strokeWidth={1.5}
-              />
+              <LogOut size={18} />
+              Sair
             </button>
           </div>
         </header>

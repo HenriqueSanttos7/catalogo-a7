@@ -1,22 +1,49 @@
 import { useRef, useState } from "react";
-import { X, Truck, Store } from "lucide-react";
+import { X, Truck, Store, UserRound } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { FaWhatsapp } from "react-icons/fa";
 
 import { useCarrinhoStore } from "../../stores/carrinhoStore";
 import { useEmpresaStore } from "../../stores/empresaStore";
+import { useAuthStore, type Usuario } from "../../stores/authStore";
+import { formatarEnderecoCliente } from "../../utils/formatarEnderecoCliente";
+
+function clienteAutenticado(usuario: Usuario | null, isAuthenticated: boolean) {
+  return isAuthenticated &&
+    usuario?.perfil === "cliente" &&
+    usuario.ativo !== false &&
+    !usuario.primeiroAcesso
+    ? usuario
+    : null;
+}
+
+function enderecoSalvo(cliente: Usuario | null, selecionado: string) {
+  if (selecionado === "outro") return undefined;
+  const enderecos = cliente?.enderecos ?? [];
+  return enderecos.find((item) => item.id === selecionado)
+    ?? enderecos.find((item) => item.principal)
+    ?? enderecos[0];
+}
+
+function obterClienteAtual() {
+  const { usuario, isAuthenticated } = useAuthStore.getState();
+  return clienteAutenticado(usuario, isAuthenticated);
+}
 
 export default function EnviarPedido() {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const clientePedidoId = useRef<Usuario["id"] | null>(null);
+  const navigate = useNavigate();
+  const cliente = useAuthStore((state) => clienteAutenticado(state.usuario, state.isAuthenticated));
   const empresa = useEmpresaStore((state) => state.configuracoes);
   const itens = useCarrinhoStore((state) => state.itens);
   const funcionalidades = empresa.funcionalidades;
 
-  const [nome, setNome] = useState("");
   const [recebimentoSelecionado, setRecebimento] = useState<"retirada" | "entrega">(empresa.permiteRetirada ? "retirada" : "entrega");
   const [endereco, setEndereco] = useState("");
+  const [enderecoSelecionado, setEnderecoSelecionado] = useState("");
   const [pagamentoSelecionado, setPagamento] = useState(empresa.formasPagamento[0] ?? "");
   const [observacao, setObservacao] = useState("");
-  const [telefone, setTelefone] = useState("");
 
   const [erro, setErro] = useState("");
 
@@ -25,6 +52,9 @@ export default function EnviarPedido() {
     : recebimentoSelecionado === "entrega" && empresa.permiteEntrega
       ? "entrega"
       : empresa.permiteRetirada ? "retirada" : "entrega";
+
+  const enderecos = cliente?.enderecos ?? [];
+  const enderecoEscolhido = enderecoSalvo(cliente, enderecoSelecionado);
 
   const pagamento = empresa.formasPagamento.includes(pagamentoSelecionado)
     ? pagamentoSelecionado
@@ -37,11 +67,46 @@ export default function EnviarPedido() {
     });
   }
 
+  function irParaLogin() {
+    dialogRef.current?.close();
+    navigate("/login", { state: { from: "/carrinho" } });
+  }
+
+  function abrirPedido() {
+    setErro("");
+    const atual = obterClienteAtual();
+    if (!atual) {
+      irParaLogin();
+      return;
+    }
+
+    if (clientePedidoId.current !== atual.id) {
+      setEndereco("");
+      setObservacao("");
+    }
+    clientePedidoId.current = atual.id;
+    setEnderecoSelecionado("");
+    if (!dialogRef.current?.open) dialogRef.current?.showModal();
+  }
+
   // GERAR MENSAGEM DO PEDIDO
   function enviarPedido() {
     setErro("");
 
     if (!funcionalidades.carrinho || !funcionalidades.pedidosWhatsApp || itens.length === 0) return;
+
+    // Confere novamente a sessão no momento de enviar, inclusive se
+    // o cliente saiu da conta enquanto o formulário estava aberto.
+    const clienteAtual = obterClienteAtual();
+    if (!clienteAtual) {
+      irParaLogin();
+      return;
+    }
+
+    if (clientePedidoId.current !== clienteAtual.id) {
+      setErro("A conta mudou. Feche e abra novamente os dados do pedido.");
+      return;
+    }
 
     if (!empresa.permiteEntrega && !empresa.permiteRetirada) {
       setErro("Nenhuma modalidade de recebimento disponível.");
@@ -53,17 +118,19 @@ export default function EnviarPedido() {
       return;
     }
 
-    if (!nome.trim()) {
-      setErro("Informe seu nome.");
+    const nome = clienteAtual.nome.trim();
+    const telefone = clienteAtual.telefone?.trim() || "Não cadastrado";
+    const codigoA7 = clienteAtual.codigoA7?.trim();
+
+    if (!nome) {
+      setErro("Seu cadastro está sem nome. Entre em contato com a empresa para atualizá-lo.");
       return;
     }
 
-    if (telefone.replace(/\D/g, "").length !== 11) {
-      setErro("Informe um celular válido com DDD.");
-      return;
-    }
+    const salvo = enderecoSalvo(clienteAtual, enderecoSelecionado);
+    const enderecoFinal = salvo ? formatarEnderecoCliente(salvo) : endereco.trim();
 
-    if (recebimento === "entrega" && !endereco.trim()) {
+    if (recebimento === "entrega" && !enderecoFinal) {
       setErro("Informe o endereço de entrega.");
       return;
     }
@@ -117,13 +184,14 @@ export default function EnviarPedido() {
       ] : []),
       "",
       "*DADOS DO CLIENTE:*",
-      `> *Nome:* ${nome.trim()}`,
+      `> *Nome:* ${nome}`,
       `> *Telefone:* ${telefone}`,
+      ...(codigoA7 ? [`> *Código do cliente:* ${codigoA7}`] : []),
       `> *Forma de Pgto:* ${pagamento}`,
       "",
       "*ENTREGA OU RETIRADA*",
       `> *Recebimento:* ${recebimento === "entrega" ? "Entrega" : "Retirada na loja"}`,
-      ...(recebimento === "entrega" ? [`> *Endereço:* ${endereco.trim()}`] : []),
+      ...(recebimento === "entrega" ? [`> *Endereço:* ${enderecoFinal}`] : []),
       "",
       `*Observações:* ${observacao.trim() || "Nenhuma"}`,
       "",
@@ -143,13 +211,15 @@ export default function EnviarPedido() {
   return (
     <>
       {/* BOTÃO PRINCIPAL */}
-      <button type="button" disabled={itens.length === 0} onClick={() => {
-        setErro("");
-        dialogRef.current?.showModal();
-      }} className="btn-slide mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-4 text-sm font-medium disabled:opacity-50">
+      <button type="button" disabled={itens.length === 0} onClick={abrirPedido} className="btn-slide mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-4 text-sm font-medium disabled:opacity-50">
         <FaWhatsapp size={21} />
-        Enviar pedido pelo WhatsApp
+        {cliente ? "Enviar pedido pelo WhatsApp" : "Entrar para enviar pedido"}
       </button>
+      {!cliente && (
+        <p className="mt-2 text-center text-xs text-gray-500">
+          Entre na sua conta para enviar o pedido. Seu carrinho será mantido.
+        </p>
+      )}
 
       {/* POPUP DO PEDIDO */}
       <dialog ref={dialogRef} aria-labelledby="titulo-pedido" className="pedido-dialog fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-32px)] max-w-md overflow-y-auto rounded-2xl border-0 bg-white p-6 shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-sm">
@@ -163,7 +233,7 @@ export default function EnviarPedido() {
           </button>
         </div>
 
-        <p className="mt-2 text-sm text-gray-500">Informe seus dados para enviar o pedido.</p>
+        <p className="mt-2 text-sm text-gray-500">Confira os dados da sua conta e informe como deseja receber e pagar o pedido.</p>
 
         <form
           className="mt-6 space-y-5"
@@ -172,33 +242,33 @@ export default function EnviarPedido() {
             enviarPedido();
           }}
         >
-          {/* NOME */}
-          <label className="block space-y-2">
-            <span className="text-sm font-medium">Seu nome</span>
-
-            <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome completo" className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-primary" />
-          </label>
-
-          {/* TELEFONE */}
-          <label className="block space-y-2">
-            <span className="text-sm font-medium">Telefone</span>
-
-            <input
-              type="tel"
-              required
-              maxLength={15}
-              value={telefone}
-              onChange={(e) => {
-                const numero = e.target.value.replace(/\D/g, "").slice(0, 11);
-
-                const formatado = numero.replace(/^(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d{4})$/, "$1-$2");
-
-                setTelefone(formatado);
-              }}
-              placeholder="(00) 00000-0000"
-              className="w-full rounded-lg border border-gray-200 px-4 py-3 text-sm outline-none focus:border-primary"
-            />
-          </label>
+          {/* DADOS DO CLIENTE — carregados da conta, sem edição */}
+          {cliente ? (
+            <section className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+              <div className="flex items-start gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <UserRound size={20} strokeWidth={1.8} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-medium text-gray-500">Dados da sua conta</p>
+                  <p className="mt-1 break-words font-semibold">{cliente.nome}</p>
+                  <p className="mt-1 text-sm text-gray-600">
+                    {cliente.telefone?.trim() || "Telefone não cadastrado"}
+                  </p>
+                  {cliente.codigoA7 && (
+                    <p className="mt-1 text-xs text-gray-500">Código A7: {cliente.codigoA7}</p>
+                  )}
+                </div>
+              </div>
+            </section>
+          ) : (
+            <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+              Sua sessão foi encerrada. Entre novamente para enviar o pedido.
+              <button type="button" onClick={irParaLogin} className="mt-2 block font-semibold underline">
+                Entrar na minha conta
+              </button>
+            </div>
+          )}
 
           {/* RECEBIMENTO */}
           <div>
@@ -223,11 +293,32 @@ export default function EnviarPedido() {
 
           {/* ENDEREÇO DE ENTREGA */}
           {recebimento === "entrega" && (
-            <label className="block space-y-2">
-              <span className="text-sm font-medium">Endereço de entrega</span>
-
-              <textarea required rows={3} value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Rua, número, bairro e complemento" className="w-full resize-none rounded-lg border border-gray-200 p-3 text-sm outline-none focus:border-primary" />
-            </label>
+            <div className="space-y-3">
+              {enderecos.length > 0 && (
+                <label className="block space-y-2">
+                  <span className="text-sm font-medium">Endereço de entrega</span>
+                  <select value={enderecoEscolhido?.id ?? "outro"} onChange={(e) => setEnderecoSelecionado(e.target.value)} className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-primary">
+                    {enderecos.map((item) => (
+                      <option key={item.id} value={item.id}>{item.apelido}{item.principal ? " (Principal)" : ""}</option>
+                    ))}
+                    <option value="outro">Usar outro endereço neste pedido</option>
+                  </select>
+                </label>
+              )}
+              {enderecoEscolhido ? (
+                <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 text-sm leading-relaxed text-gray-600">
+                  {formatarEnderecoCliente(enderecoEscolhido)}
+                </div>
+              ) : (
+                <label className="block space-y-2">
+                  <span className="text-sm font-medium">{enderecos.length ? "Outro endereço" : "Endereço de entrega"}</span>
+                  <textarea required rows={3} value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Rua, número, bairro, cidade e CEP" className="w-full resize-none rounded-lg border border-gray-200 p-3 text-sm outline-none focus:border-primary" />
+                </label>
+              )}
+              <button type="button" onClick={() => { dialogRef.current?.close(); navigate("/minha-conta", { state: { de: "carrinho" } }); }} className="text-xs font-semibold text-primary hover:underline">
+                Gerenciar meus endereços
+              </button>
+            </div>
           )}
 
           {/* PAGAMENTO */}
@@ -260,7 +351,7 @@ export default function EnviarPedido() {
           )}
 
           {/* ENVIAR */}
-          <button type="submit" className="flex w-full items-center justify-center gap-3 rounded-xl bg-green-600 px-4 py-4 text-sm font-medium text-white transition-colors hover:bg-green-700">
+          <button type="submit" disabled={!cliente || itens.length === 0} className="flex w-full items-center justify-center gap-3 rounded-xl bg-green-600 px-4 py-4 text-sm font-medium text-white transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
             <FaWhatsapp size={21} />
             Enviar pelo WhatsApp
           </button>

@@ -252,6 +252,11 @@ export default function Header() {
                         </div>
                       </div>
 
+                      {usuario.perfil === "cliente" && (
+                        <Link to="/minha-conta" onClick={() => setPerfilAberto(false)} className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-primary hover:bg-primary/10">
+                          <UserRound size={18} /> Minha conta
+                        </Link>
+                      )}
                       <button
                         type="button"
                         onClick={sairDaConta}
@@ -494,6 +499,11 @@ export default function Header() {
               </div>
             </div>
 
+            {usuario.perfil === "cliente" && (
+              <Link to="/minha-conta" onClick={() => setPerfilAberto(false)} className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-primary hover:bg-primary/10">
+                <UserRound size={18} /> Minha conta
+              </Link>
+            )}
             <button
               type="button"
               onClick={sairDaConta}

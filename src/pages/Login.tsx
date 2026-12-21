@@ -1,46 +1,74 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 import { useEmpresaStore } from "../stores/empresaStore";
-import { useAuthStore } from "../stores/authStore";
+import { useAuthStore, type TipoLoginCliente } from "../stores/authStore";
 
 export default function Login() {
   const navigate = useNavigate();
   const empresa = useEmpresaStore((state) => state.configuracoes);
   const loginCliente = useAuthStore((state) => state.loginCliente);
   const location = useLocation();
-  const [email, setEmail] = useState("");
+  const [identificador, setIdentificador] = useState("");
+  const [tipoLogin, setTipoLogin] = useState<TipoLoginCliente>("email");
+  const [novaSenha, setNovaSenha] = useState("");
+  const [confirmarSenha, setConfirmarSenha] = useState("");
+  const pendente = useAuthStore((state) => state.primeiroAcessoPendente);
+  const concluirPrimeiroAcesso = useAuthStore((state) => state.concluirPrimeiroAcesso);
+  const cancelarPrimeiroAcesso = useAuthStore((state) => state.cancelarPrimeiroAcesso);
   const [senha, setSenha] = useState("");
   const [mostrarSenha, setMostrarSenha] = useState(false);
   const [lembrar, setLembrar] = useState(false);
-  const [loading, setLoading] = useState(false);
+
+
+  function finalizarLogin() {
+    const origem = (location.state as { from?: string } | null)?.from;
+    const destino = origem?.startsWith("/") && !origem.startsWith("//") &&
+      !origem.startsWith("/admin") && origem !== "/login" && origem !== "/cadastro" ? origem : "/";
+    navigate(destino, { replace: true });
+  }
 
   function entrar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    if (!email.trim() || !senha.trim()) {
-      toast.error("Preencha seu e-mail e senha.");
+    if (!identificador.trim() || !senha) {
+      toast.error("Preencha sua identificação e senha.");
       return;
     }
 
-    setLoading(true);
+    const resultado = loginCliente(identificador, senha, lembrar, tipoLogin);
+    if (!resultado.sucesso) {
+      toast.error(resultado.mensagem);
+      return;
+    }
+    if (resultado.trocarSenha) {
+      setSenha("");
+      setMostrarSenha(false);
+      toast.info(resultado.mensagem);
+      return;
+    }
+    toast.success(resultado.mensagem);
+    finalizarLogin();
+  }
 
-    window.setTimeout(() => {
-      const resultado = loginCliente(email, senha, lembrar);
-      setLoading(false);
+  function salvarNovaSenha(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const resultado = concluirPrimeiroAcesso(novaSenha, confirmarSenha);
+    if (!resultado.sucesso) {
+      toast.error(resultado.mensagem);
+      return;
+    }
+    toast.success(resultado.mensagem);
+    finalizarLogin();
+  }
 
-      if (!resultado.sucesso) {
-        toast.error(resultado.mensagem);
-        return;
-      }
-
-      toast.success(resultado.mensagem);
-      const origem = (location.state as { from?: string } | null)?.from;
-      navigate(origem && origem !== "/login" ? origem : "/", { replace: true });
-    }, 350);
+  function cancelarTroca() {
+    cancelarPrimeiroAcesso();
+    setNovaSenha("");
+    setConfirmarSenha("");
+    setMostrarSenha(false);
   }
 
   return (
@@ -91,7 +119,7 @@ export default function Login() {
             <div className="w-full max-w-md mx-auto">
               <button
                 type="button"
-                onClick={() => navigate(-1)}
+                onClick={() => pendente ? cancelarTroca() : navigate(-1)}
                 className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition-colors hover:text-primary"
               >
                 <ArrowLeft size={17} />
@@ -110,114 +138,143 @@ export default function Login() {
                   <span className="font-bold text-primary">{empresa.nome}</span>
                 </div>
                 <h2 className="text-3xl font-bold tracking-tight text-[#26343d]">
-                  Acesse sua conta
+                  {pendente ? "Crie sua nova senha" : "Acesse sua conta"}
                 </h2>
                 <p className="mt-2 text-sm text-gray-500">
-                  Informe seus dados para continuar.
+                  {pendente ? `Olá, ${pendente.nome}. Para concluir o primeiro acesso, escolha uma senha pessoal.` : "Informe seus dados para continuar."}
                 </p>
               </div>
 
-              <form
-                onSubmit={entrar}
-                className="space-y-5"
-              >
-                <div>
-                  <label
-                    htmlFor="email"
-                    className="mb-2 block text-sm font-semibold text-[#26343d]"
-                  >
-                    E-mail
-                  </label>
-                  <div className="flex h-12 items-center gap-3 rounded-xl border border-gray-200 bg-[#f8fafc] px-4 transition focus-within:border-primary focus-within:bg-white focus-within:ring-4 focus-within:ring-primary/10">
-                    <Mail
-                      size={19}
-                      className="shrink-0 text-gray-400"
-                    />
-                    <input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      placeholder="seu@email.com"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
-                    />
+              {pendente ? (
+                <form onSubmit={salvarNovaSenha} className="space-y-5">
+                  <div className="rounded-xl bg-primary/5 p-4 text-sm text-primary">
+                    A troca da senha inicial é obrigatória antes de entrar no catálogo.
                   </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="senha"
-                    className="mb-2 block text-sm font-semibold text-[#26343d]"
-                  >
-                    Senha
-                  </label>
-                  <div className="flex h-12 items-center gap-3 rounded-xl border border-gray-200 bg-[#f8fafc] px-4 transition focus-within:border-primary focus-within:bg-white focus-within:ring-4 focus-within:ring-primary/10">
-                    <LockKeyhole
-                      size={19}
-                      className="shrink-0 text-gray-400"
-                    />
-                    <input
-                      id="senha"
-                      type={mostrarSenha ? "text" : "password"}
-                      autoComplete="current-password"
-                      placeholder="Digite sua senha"
-                      value={senha}
-                      onChange={(event) => setSenha(event.target.value)}
-                      className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setMostrarSenha((valor) => !valor)}
-                      aria-label={
-                        mostrarSenha ? "Ocultar senha" : "Mostrar senha"
-                      }
-                      className="text-gray-400 transition-colors hover:text-primary"
-                    >
-                      {mostrarSenha ? <EyeOff size={19} /> : <Eye size={19} />}
-                    </button>
+                  <div className="space-y-2 text-sm font-semibold text-[#26343d]">
+                    <label htmlFor="nova-senha">Nova senha</label>
+                    <div className="flex h-12 items-center gap-3 rounded-xl border border-gray-200 bg-[#f8fafc] px-4 focus-within:border-primary">
+                      <LockKeyhole size={19} className="shrink-0 text-gray-400" />
+                      <input id="nova-senha" required type={mostrarSenha ? "text" : "password"} autoComplete="new-password" minLength={8} placeholder="Mínimo de 8 caracteres" value={novaSenha} onChange={(event) => setNovaSenha(event.target.value)} className="min-w-0 flex-1 bg-transparent outline-none" />
+                      <button type="button" onClick={() => setMostrarSenha(!mostrarSenha)} aria-label={mostrarSenha ? "Ocultar senhas" : "Mostrar senhas"} className="text-gray-400 hover:text-primary">
+                        {mostrarSenha ? <EyeOff size={19} /> : <Eye size={19} />}
+                      </button>
+                    </div>
                   </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-4 text-sm">
-                  <label className="flex cursor-pointer items-center gap-2 text-gray-600">
-                    <input
-                      type="checkbox"
-                      checked={lembrar}
-                      onChange={(event) => setLembrar(event.target.checked)}
-                      className="h-4 w-4 accent-primary"
-                    />
-                    Lembrar-me
+                  <label className="block space-y-2 text-sm font-semibold text-[#26343d]">
+                    Confirmar nova senha
+                    <input required type={mostrarSenha ? "text" : "password"} autoComplete="new-password" minLength={8} value={confirmarSenha} onChange={(event) => setConfirmarSenha(event.target.value)} placeholder="Repita a nova senha" className="h-12 w-full rounded-xl border border-gray-200 bg-[#f8fafc] px-4 outline-none focus:border-primary" />
                   </label>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      toast.info("Entre em contato para redefinir sua senha.")
-                    }
-                    className="font-semibold text-primary hover:underline"
-                  >
-                    Esqueceu a senha?
+                  <button type="submit" className="btn-slide h-12 w-full rounded-xl text-sm font-semibold">
+                    Alterar senha e entrar
                   </button>
-                </div>
+                  <button type="button" onClick={cancelarTroca} className="w-full text-sm font-medium text-gray-500 hover:text-primary">Cancelar e voltar ao login</button>
+                </form>
+              ) : (
+                <>
+                  <form
+                    onSubmit={entrar}
+                    className="space-y-5"
+                  >
+                    <div>
+                      <label htmlFor="tipo-login" className="mb-2 block text-sm font-semibold text-[#26343d]">Entrar com</label>
+                      <select id="tipo-login" value={tipoLogin} onChange={(event) => { setTipoLogin(event.target.value as TipoLoginCliente); setIdentificador(""); }} className="mb-4 h-11 w-full rounded-xl border border-gray-200 bg-[#f8fafc] px-4 text-sm outline-none focus:border-primary">
+                        <option value="email">E-mail</option>
+                        <option value="cpf">CPF</option>
+                        <option value="codigoA7">Código do cliente (A7 ERP)</option>
+                      </select>
+                      <label htmlFor="identificador" className="mb-2 block text-sm font-semibold text-[#26343d]">
+                        {tipoLogin === "email" ? "E-mail" : tipoLogin === "cpf" ? "CPF" : "Código do cliente"}
+                      </label>
+                      <div className="flex h-12 items-center gap-3 rounded-xl border border-gray-200 bg-[#f8fafc] px-4 transition focus-within:border-primary focus-within:bg-white focus-within:ring-4 focus-within:ring-primary/10">
+                        <UserRound size={19} className="shrink-0 text-gray-400" />
+                        <input
+                          required
+                          id="identificador"
+                          type={tipoLogin === "email" ? "email" : "text"}
+                          inputMode={tipoLogin === "cpf" ? "numeric" : tipoLogin === "email" ? "email" : "text"}
+                          autoComplete="username"
+                          placeholder={tipoLogin === "email" ? "seu@email.com" : tipoLogin === "cpf" ? "000.000.000-00" : "Ex.: 000123"}
+                          value={identificador}
+                          onChange={(event) => setIdentificador(event.target.value)}
+                          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
+                        />
+                      </div>
+                    </div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="btn-slide h-12 w-full rounded-xl text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {loading ? "Entrando..." : "Entrar"}
-                </button>
-              </form>
+                    <div>
+                      <label
+                        htmlFor="senha"
+                        className="mb-2 block text-sm font-semibold text-[#26343d]"
+                      >
+                        Senha
+                      </label>
+                      <div className="flex h-12 items-center gap-3 rounded-xl border border-gray-200 bg-[#f8fafc] px-4 transition focus-within:border-primary focus-within:bg-white focus-within:ring-4 focus-within:ring-primary/10">
+                        <LockKeyhole
+                          size={19}
+                          className="shrink-0 text-gray-400"
+                        />
+                        <input
+                          id="senha"
+                          type={mostrarSenha ? "text" : "password"}
+                          autoComplete="current-password"
+                          placeholder="Digite sua senha"
+                          value={senha}
+                          onChange={(event) => setSenha(event.target.value)}
+                          className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-400"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setMostrarSenha((valor) => !valor)}
+                          aria-label={
+                            mostrarSenha ? "Ocultar senha" : "Mostrar senha"
+                          }
+                          className="text-gray-400 transition-colors hover:text-primary"
+                        >
+                          {mostrarSenha ? <EyeOff size={19} /> : <Eye size={19} />}
+                        </button>
+                      </div>
+                    </div>
 
-              <p className="mt-7 text-center text-sm text-gray-500">
-                Ainda não tem uma conta?{" "}
-                <Link
-                  to="/cadastro"
-                  className="font-semibold text-primary hover:underline"
-                >
-                  Criar conta
-                </Link>
-              </p>
+                    <div className="flex items-center justify-between gap-4 text-sm">
+                      <label className="flex cursor-pointer items-center gap-2 text-gray-600">
+                        <input
+                          type="checkbox"
+                          checked={lembrar}
+                          onChange={(event) => setLembrar(event.target.checked)}
+                          className="h-4 w-4 accent-primary"
+                        />
+                        Lembrar-me
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          toast.info("Entre em contato para redefinir sua senha.")
+                        }
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        Esqueceu a senha?
+                      </button>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="btn-slide h-12 w-full rounded-xl text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-70"
+                    >
+                      Entrar
+                    </button>
+                  </form>
+
+                  <p className="mt-7 text-center text-sm text-gray-500">
+                    Ainda não tem uma conta?{" "}
+                    <Link
+                      to="/cadastro"
+                      className="font-semibold text-primary hover:underline"
+                    >
+                      Criar conta
+                    </Link>
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </section>
