@@ -140,7 +140,9 @@ export default function Header() {
 
             {/* ÍCONES DE AÇÃO */}
             <div className="hidden md:flex items-center justify-self-end gap-3 lg:gap-4">
-              <div className="hidden lg:block"><BotaoTema /></div>
+              <div className="hidden lg:block">
+                <BotaoTema />
+              </div>
               {/* PESQUISA */}
               <button
                 type="button"
@@ -255,7 +257,11 @@ export default function Header() {
                       </div>
 
                       {usuario.perfil === "cliente" && (
-                        <Link to="/minha-conta" onClick={() => setPerfilAberto(false)} className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-primary hover:bg-primary/10">
+                        <Link
+                          to="/minha-conta"
+                          onClick={() => setPerfilAberto(false)}
+                          className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-primary hover:bg-primary/10"
+                        >
                           <UserRound size={18} /> Minha conta
                         </Link>
                       )}
@@ -331,7 +337,10 @@ export default function Header() {
               </Link>
             ))}
             <div className="mt-3 border-t border-gray-100 px-4 pt-3">
-              <BotaoTema comTexto className="w-full !justify-start !rounded-xl" />
+              <BotaoTema
+                comTexto
+                className="w-full justify-start rounded-xl"
+              />
             </div>
           </nav>
         )}
@@ -348,7 +357,7 @@ export default function Header() {
       {/* BARRA FLUTUANTE MOBILE */}
       <nav
         aria-label="Navegação mobile"
-        className="mobile-nav fixed inset-x-4 bottom-4 z-50 flex items-center justify-around rounded-2xl border border-white/70 bg-white/75 px-2 py-3 shadow-xl backdrop-blur-xl md:hidden"
+        className="mobile-nav fixed inset-x-4 bottom-4 z-50 flex items-center justify-around rounded-full border border-white/70 bg-white/75 px-2 py-3 shadow-xl backdrop-blur-xl md:hidden"
       >
         {/* INÍCIO */}
         <NavLink
@@ -505,7 +514,11 @@ export default function Header() {
             </div>
 
             {usuario.perfil === "cliente" && (
-              <Link to="/minha-conta" onClick={() => setPerfilAberto(false)} className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-primary hover:bg-primary/10">
+              <Link
+                to="/minha-conta"
+                onClick={() => setPerfilAberto(false)}
+                className="mt-2 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-primary hover:bg-primary/10"
+              >
                 <UserRound size={18} /> Minha conta
               </Link>
             )}

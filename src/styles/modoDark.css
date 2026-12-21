@@ -26,16 +26,32 @@ html[data-tema="dark"] {
   --color-primary: var(--a7-dark-button) !important;
   --color-primary-hover: var(--a7-dark-button-hover) !important;
   --color-secondary: var(--a7-dark-secondary) !important;
-  --degrade: linear-gradient(90deg, var(--a7-dark-button), var(--a7-dark-gradient-end)) !important;
+  --degrade: linear-gradient(
+    90deg,
+    var(--a7-dark-button),
+    var(--a7-dark-gradient-end)
+  ) !important;
 
   --color-gray-50: var(--a7-dark-input);
   --color-gray-100: var(--a7-dark-raised);
   --color-gray-200: var(--a7-dark-border);
-  --color-gray-300: color-mix(in srgb, var(--a7-dark-muted) 40%, var(--a7-dark-border));
+  --color-gray-300: color-mix(
+    in srgb,
+    var(--a7-dark-muted) 40%,
+    var(--a7-dark-border)
+  );
   --color-gray-400: var(--a7-dark-muted);
   --color-gray-500: var(--a7-dark-muted);
-  --color-gray-600: color-mix(in srgb, var(--a7-dark-muted) 60%, var(--a7-dark-text));
-  --color-gray-700: color-mix(in srgb, var(--a7-dark-muted) 30%, var(--a7-dark-text));
+  --color-gray-600: color-mix(
+    in srgb,
+    var(--a7-dark-muted) 60%,
+    var(--a7-dark-text)
+  );
+  --color-gray-700: color-mix(
+    in srgb,
+    var(--a7-dark-muted) 30%,
+    var(--a7-dark-text)
+  );
   --color-gray-800: var(--a7-dark-text);
   --color-gray-900: var(--a7-dark-text);
 }
@@ -47,19 +63,38 @@ html[data-tema="dark"] body {
 
 /* Superfícies. Não alteramos --color-white, porque texto branco e
    indicadores de banners precisam manter o contraste sobre as imagens. */
-html[data-tema="dark"] :is(.bg-white, [class~="bg-white/75"], [class~="bg-white/80"], [class~="bg-white/85"], [class~="bg-white/90"]) {
+html[data-tema="dark"]
+  :is(
+    .bg-white,
+    [class~="bg-white/75"],
+    [class~="bg-white/80"],
+    [class~="bg-white/85"],
+    [class~="bg-white/90"]
+  ) {
   background-color: var(--a7-dark-surface);
 }
-html[data-tema="dark"] :is([class~="bg-white/75"], [class~="bg-white/80"], [class~="bg-white/85"], [class~="bg-white/90"]) {
+html[data-tema="dark"]
+  :is(
+    [class~="bg-white/75"],
+    [class~="bg-white/80"],
+    [class~="bg-white/85"],
+    [class~="bg-white/90"]
+  ) {
   background-color: color-mix(in srgb, var(--a7-dark-surface) 90%, transparent);
 }
-html[data-tema="dark"] :is(.bg-gray-900, [class~="bg-[#edf2f7]"], [class~="bg-[#e9eef6]"]) {
+html[data-tema="dark"]
+  :is(.bg-gray-900, [class~="bg-[#edf2f7]"], [class~="bg-[#e9eef6]"]) {
   background-color: var(--a7-dark-page);
 }
 html[data-tema="dark"] [class~="bg-[#f8fafc]"] {
   background-color: var(--a7-dark-input);
 }
-html[data-tema="dark"] :is([class~="border-white/70"], [class~="border-white/80"], [class~="border-black/5"]) {
+html[data-tema="dark"]
+  :is(
+    [class~="border-white/70"],
+    [class~="border-white/80"],
+    [class~="border-black/5"]
+  ) {
   border-color: var(--a7-dark-border);
 }
 html[data-tema="dark"] :is([class~="text-[#26343d]"], .text-foreground) {
@@ -70,30 +105,62 @@ html[data-tema="dark"] [class~="focus-within:bg-white"]:focus-within {
 }
 
 /* Identidade: tom de destaque legível derivado da cor cadastrada. */
-html[data-tema="dark"] :is(.text-primary, .text-primary-hover, .text-bluenavy, .text-secondary) {
+html[data-tema="dark"]
+  :is(.text-primary, .text-primary-hover, .text-bluenavy, .text-secondary) {
   color: var(--a7-dark-accent);
 }
-html[data-tema="dark"] :is([class~="hover:text-primary"], [class~="hover:text-primary-hover"], [class~="hover:text-bluenavy"]):hover,
+html[data-tema="dark"]
+  :is(
+    [class~="hover:text-primary"],
+    [class~="hover:text-primary-hover"],
+    [class~="hover:text-bluenavy"]
+  ):hover,
 html[data-tema="dark"] .group:hover [class~="group-hover:text-primary"],
 html[data-tema="dark"] .nav-link:is(:hover, :focus-visible) {
   color: var(--a7-dark-accent);
 }
-html[data-tema="dark"] :is(.border-primary, [class~="hover:border-primary"]:hover, [class~="focus:border-primary"]:focus, [class~="focus-within:border-primary"]:focus-within) {
+html[data-tema="dark"]
+  :is(
+    .border-primary,
+    [class~="hover:border-primary"]:hover,
+    [class~="focus:border-primary"]:focus,
+    [class~="focus-within:border-primary"]:focus-within
+  ) {
   border-color: var(--a7-dark-accent);
 }
-html[data-tema="dark"] :is([class~="bg-primary/5"], [class~="bg-primary/10"], [class~="bg-primary/15"]) {
-  background-color: color-mix(in srgb, var(--a7-dark-accent) 13%, var(--a7-dark-surface));
+html[data-tema="dark"]
+  :is(
+    [class~="bg-primary/5"],
+    [class~="bg-primary/10"],
+    [class~="bg-primary/15"]
+  ) {
+  background-color: color-mix(
+    in srgb,
+    var(--a7-dark-accent) 13%,
+    var(--a7-dark-surface)
+  );
 }
-html[data-tema="dark"] :is([class~="hover:bg-primary/5"], [class~="hover:bg-primary/10"], [class~="hover:bg-primary/15"]):hover {
-  background-color: color-mix(in srgb, var(--a7-dark-accent) 19%, var(--a7-dark-surface));
+html[data-tema="dark"]
+  :is(
+    [class~="hover:bg-primary/5"],
+    [class~="hover:bg-primary/10"],
+    [class~="hover:bg-primary/15"]
+  ):hover {
+  background-color: color-mix(
+    in srgb,
+    var(--a7-dark-accent) 19%,
+    var(--a7-dark-surface)
+  );
 }
 html[data-tema="dark"] .bg-primary {
   background-color: var(--a7-dark-button);
 }
-html[data-tema="dark"] :is([class~="hover:bg-primary"], [class~="hover:bg-primary-hover"]):hover {
+html[data-tema="dark"]
+  :is([class~="hover:bg-primary"], [class~="hover:bg-primary-hover"]):hover {
   background-color: var(--a7-dark-button-hover);
 }
-html[data-tema="dark"] :is([class~="from-primary"], [class~="to-primary-hover"]) {
+html[data-tema="dark"]
+  :is([class~="from-primary"], [class~="to-primary-hover"]) {
   --tw-gradient-from: var(--a7-dark-button);
   --tw-gradient-to: var(--a7-dark-button-hover);
 }
@@ -102,42 +169,94 @@ html[data-tema="dark"] .bg-degrade {
 }
 
 /* Estados semânticos: os fundos claros são traduzidos sem perder o significado. */
-html[data-tema="dark"] :is(.bg-green-50, .bg-green-100, [class~="hover:bg-green-50"]:hover) {
+html[data-tema="dark"]
+  :is(.bg-green-50, .bg-green-100, [class~="hover:bg-green-50"]:hover) {
   background-color: #142e28;
 }
-html[data-tema="dark"] :is(.text-green-600, .text-green-700) { color: #78dfaf; }
-html[data-tema="dark"] :is(.bg-red-50, .bg-red-100, [class~="hover:bg-red-50"]:hover) {
+html[data-tema="dark"] :is(.text-green-600, .text-green-700) {
+  color: #78dfaf;
+}
+html[data-tema="dark"]
+  :is(.bg-red-50, .bg-red-100, [class~="hover:bg-red-50"]:hover) {
   background-color: #35212b;
 }
-html[data-tema="dark"] :is(.text-red-500, .text-red-600, .text-red-700, [class~="hover:text-red-500"]:hover, [class~="hover:text-red-600"]:hover) {
+html[data-tema="dark"]
+  :is(
+    .text-red-500,
+    .text-red-600,
+    .text-red-700,
+    [class~="hover:text-red-500"]:hover,
+    [class~="hover:text-red-600"]:hover
+  ) {
   color: #fca5af;
 }
-html[data-tema="dark"] :is(.border-red-200, [class~="hover:border-red-200"]:hover) { border-color: #74434d; }
-html[data-tema="dark"] .bg-amber-50 { background-color: #342a1c; }
-html[data-tema="dark"] :is(.text-amber-700, .text-amber-800) { color: #f5d28a; }
-html[data-tema="dark"] .border-amber-200 { border-color: #655137; }
-html[data-tema="dark"] :is(.bg-blue-50, [class~="hover:bg-blue-50"]:hover) { background-color: #1c304c; }
-html[data-tema="dark"] :is(.text-blue-600, .text-blue-800) { color: #a4c9ff; }
-html[data-tema="dark"] .border-blue-100 { border-color: #365774; }
+html[data-tema="dark"]
+  :is(.border-red-200, [class~="hover:border-red-200"]:hover) {
+  border-color: #74434d;
+}
+html[data-tema="dark"] .bg-amber-50 {
+  background-color: #342a1c;
+}
+html[data-tema="dark"] :is(.text-amber-700, .text-amber-800) {
+  color: #f5d28a;
+}
+html[data-tema="dark"] .border-amber-200 {
+  border-color: #655137;
+}
+html[data-tema="dark"] :is(.bg-blue-50, [class~="hover:bg-blue-50"]:hover) {
+  background-color: #1c304c;
+}
+html[data-tema="dark"] :is(.text-blue-600, .text-blue-800) {
+  color: #a4c9ff;
+}
+html[data-tema="dark"] .border-blue-100 {
+  border-color: #365774;
+}
 
 /* Botões e barra inferior: contraste sem perder animações existentes. */
 html[data-tema="dark"] .btn-slide {
   background-color: var(--a7-dark-button);
-  border-color: color-mix(in srgb, var(--a7-dark-accent) 30%, var(--a7-dark-button));
+  border-color: color-mix(
+    in srgb,
+    var(--a7-dark-accent) 30%,
+    var(--a7-dark-button)
+  );
   color: var(--a7-dark-button-text);
 }
-html[data-tema="dark"] .btn-slide::before { background-color: var(--a7-dark-accent); }
-@media (hover: hover) {
-  html[data-tema="dark"] .btn-slide:not(:disabled):hover { color: var(--a7-dark-accent-text); }
+html[data-tema="dark"] .btn-slide::before {
+  background-color: var(--a7-dark-accent);
 }
-html[data-tema="dark"] .btn-slide:not(:disabled):focus-visible { color: var(--a7-dark-accent-text); }
-html[data-tema="dark"] .nav-link::after { background-color: var(--a7-dark-accent); }
-html[data-tema="dark"] .mobile-nav { box-shadow: 0 12px 40px rgb(0 0 0 / 48%); }
-html[data-tema="dark"] .mobile-nav-item { color: var(--a7-dark-muted); }
-html[data-tema="dark"] :is(.mobile-nav-item[aria-current="page"], .mobile-nav-active) { color: var(--a7-dark-accent); }
-html[data-tema="dark"] :is(.mobile-nav-item[aria-current="page"], .mobile-nav-active)::after { background-color: var(--a7-dark-accent); }
-html[data-tema="dark"] .card-hover:hover { box-shadow: 0 12px 30px rgb(0 0 0 / 32%); }
-html[data-tema="dark"] .a7-botao-tema:focus-visible { outline-color: var(--a7-dark-accent); }
+@media (hover: hover) {
+  html[data-tema="dark"] .btn-slide:not(:disabled):hover {
+    color: var(--a7-dark-accent-text);
+  }
+}
+html[data-tema="dark"] .btn-slide:not(:disabled):focus-visible {
+  color: var(--a7-dark-accent-text);
+}
+html[data-tema="dark"] .nav-link::after {
+  background-color: var(--a7-dark-accent);
+}
+html[data-tema="dark"] .mobile-nav {
+  box-shadow: 0 12px 40px rgb(0 0 0 / 48%);
+}
+html[data-tema="dark"] .mobile-nav-item {
+  color: var(--a7-dark-muted);
+}
+html[data-tema="dark"]
+  :is(.mobile-nav-item[aria-current="page"], .mobile-nav-active) {
+  color: var(--a7-dark-accent);
+}
+html[data-tema="dark"]
+  :is(.mobile-nav-item[aria-current="page"], .mobile-nav-active)::after {
+  background-color: var(--a7-dark-accent);
+}
+html[data-tema="dark"] .card-hover:hover {
+  box-shadow: 0 12px 30px rgb(0 0 0 / 32%);
+}
+html[data-tema="dark"] .a7-botao-tema:focus-visible {
+  outline-color: var(--a7-dark-accent);
+}
 
 /* As fotos mantêm suas cores originais e uma base clara para PNGs e logos.
    A parte informativa e as bordas externas dos cards continuam escuras. */
@@ -158,10 +277,16 @@ html[data-tema="dark"] .bg-white.h-2,
 html[data-tema="dark"] .bg-white.h-4,
 html[data-tema="dark"] .bg-white.h-3,
 html[data-tema="dark"] .bg-white:where(span[class~="rounded-full"]),
-html[data-tema="dark"] .bg-white:where(a[class~="mt-6"][class~="inline-flex"][class~="text-primary"]) {
+html[data-tema="dark"]
+  .bg-white:where(
+    a[class~="mt-6"][class~="inline-flex"][class~="text-primary"]
+  ) {
   background-color: #fff;
 }
-html[data-tema="dark"] .bg-white:where(a[class~="mt-6"][class~="inline-flex"][class~="text-primary"]) {
+html[data-tema="dark"]
+  .bg-white:where(
+    a[class~="mt-6"][class~="inline-flex"][class~="text-primary"]
+  ) {
   color: #17243a;
 }
 
@@ -170,15 +295,28 @@ html[data-tema="dark"] .skeleton {
   background-color: var(--a7-dark-raised);
 }
 html[data-tema="dark"] .skeleton::after {
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 8%), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 8%),
+    transparent
+  );
 }
-html[data-tema="dark"] [data-sonner-toast]:not([data-type="success"]):not([data-type="error"]):not([data-type="warning"]):not([data-type="info"]) {
+html[data-tema="dark"]
+  [data-sonner-toast]:not([data-type="success"]):not([data-type="error"]):not(
+    [data-type="warning"]
+  ):not([data-type="info"]) {
   background: var(--a7-dark-raised);
   color: var(--a7-dark-text);
   border-color: var(--a7-dark-border);
 }
-html[data-tema="dark"] :is(input, textarea, select) { caret-color: var(--a7-dark-accent); }
-html[data-tema="dark"] ::selection { background: var(--a7-dark-accent); color: var(--a7-dark-accent-text); }
+html[data-tema="dark"] :is(input, textarea, select) {
+  caret-color: var(--a7-dark-accent);
+}
+html[data-tema="dark"] ::selection {
+  background: var(--a7-dark-accent);
+  color: var(--a7-dark-accent-text);
+}
 
 /* A prévia da identidade visual continua representando as cores cadastradas,
    independentemente da preferência temporária de quem está no painel. */
@@ -197,18 +335,28 @@ html[data-tema="dark"] aside.space-y-2.bg-gray-50 > .bg-white .text-green-600 {
 }
 
 html[data-tema="dark"] [data-sonner-toast][data-type="success"] {
-  background: #142e28; color: #78dfaf; border-color: #2f6555;
+  background: #142e28;
+  color: #78dfaf;
+  border-color: #2f6555;
 }
 html[data-tema="dark"] [data-sonner-toast][data-type="error"] {
-  background: #35212b; color: #fca5af; border-color: #74434d;
+  background: #35212b;
+  color: #fca5af;
+  border-color: #74434d;
 }
 html[data-tema="dark"] [data-sonner-toast][data-type="warning"] {
-  background: #342a1c; color: #f5d28a; border-color: #655137;
+  background: #342a1c;
+  color: #f5d28a;
+  border-color: #655137;
 }
 html[data-tema="dark"] [data-sonner-toast][data-type="info"] {
-  background: #1c304c; color: #a4c9ff; border-color: #365774;
+  background: #1c304c;
+  color: #a4c9ff;
+  border-color: #365774;
 }
-html[data-tema="dark"] [data-sonner-toast] [data-description] { color: inherit; }
+html[data-tema="dark"] [data-sonner-toast] [data-description] {
+  color: inherit;
+}
 html[data-tema="dark"] [data-sonner-toast] [data-close-button] {
   background: var(--a7-dark-raised);
   color: var(--a7-dark-text);
@@ -217,25 +365,40 @@ html[data-tema="dark"] [data-sonner-toast] [data-close-button] {
 
 /* Contraste automático nos componentes que usam a cor primária.
    Não altera textos brancos de banners ou fotos. */
-html[data-tema="dark"] :is(.bg-primary, .bg-degrade, .bg-primary-hover).text-white,
+html[data-tema="dark"]
+  :is(.bg-primary, .bg-degrade, .bg-primary-hover).text-white,
 html[data-tema="dark"] :is(.bg-primary, .bg-degrade) .text-white {
   color: var(--a7-dark-button-text);
 }
 html[data-tema="dark"] .bg-primary-hover.text-white {
   color: var(--a7-dark-hover-text);
 }
-html[data-tema="dark"] :is([class~="hover:bg-primary"]):hover:is(.text-white, [class~="hover:text-white"]) {
+html[data-tema="dark"]
+  :is([class~="hover:bg-primary"]):hover:is(
+    .text-white,
+    [class~="hover:text-white"]
+  ) {
   color: var(--a7-dark-hover-text);
 }
 html[data-tema="dark"] [class~="hover:bg-primary-hover"]:hover.text-white {
   color: var(--a7-dark-hover-text);
 }
-html[data-tema="dark"] .bg-primary-hover { background-color: var(--a7-dark-button-hover); }
+html[data-tema="dark"] .bg-primary-hover {
+  background-color: var(--a7-dark-button-hover);
+}
 /* O hero e textos de fundo em degradê usam um mesmo contraste. */
 html[data-tema="dark"] [class~="from-primary"][class~="to-primary-hover"] {
   --tw-gradient-to: var(--a7-dark-gradient-end);
 }
-html[data-tema="dark"] [class~="from-primary"][class~="to-primary-hover"] :is(.text-white, [class~="text-white/90"], [class~="text-white/70"], [class~="text-white/65"], [class~="text-white/45"]) {
+html[data-tema="dark"]
+  [class~="from-primary"][class~="to-primary-hover"]
+  :is(
+    .text-white,
+    [class~="text-white/90"],
+    [class~="text-white/70"],
+    [class~="text-white/65"],
+    [class~="text-white/45"]
+  ) {
   color: var(--a7-dark-button-text);
 }
 
@@ -243,7 +406,9 @@ html[data-tema="dark"] [class~="from-primary"][class~="to-primary-hover"] :is(.t
 .a7-previa-dark-botao {
   background-color: var(--a7-preview-button);
   color: var(--a7-preview-button-text);
-  transition: background-color 200ms, color 200ms;
+  transition:
+    background-color 200ms,
+    color 200ms;
 }
 .a7-previa-dark-botao:hover {
   background-color: var(--a7-preview-hover);
