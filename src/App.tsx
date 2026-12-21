@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, useParams } from "react-router-dom";
 import { Toaster } from "sonner";
+import SkeletonScreen from "./components/ui/SkeletonScreen";
 
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
 const Home = lazy(() => import("./pages/Home"));
@@ -28,18 +29,6 @@ import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
 import RotaProtegida from "./components/layout/RotaProtegida";
 import RotaPermissao from "./components/layout/RotaPermissao";
 import ScrollToTop from "./components/layout/ScrollToTop";
-
-function CarregandoPagina() {
-  return (
-    <div
-      role="status"
-      className="flex min-h-[40vh] items-center justify-center gap-2 text-sm text-gray-500"
-    >
-      <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
-      Carregando...
-    </div>
-  );
-}
 
 function RotaProduto() {
   const { id } = useParams();
@@ -70,7 +59,7 @@ export default function App() {
         }}
       />
 
-      <Suspense fallback={<CarregandoPagina />}>
+      <Suspense fallback={<SkeletonScreen />}>
         <Routes>
           <Route
             path="/login"
