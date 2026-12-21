@@ -1,3 +1,17 @@
+export interface ConfiguracaoModoDark {
+  herdarCores: boolean;
+  primary: string;
+  primaryHover: string;
+  secondary: string;
+  destaque: string;
+  background: string;
+  surface: string;
+  raised: string;
+  border: string;
+  foreground: string;
+  muted: string;
+}
+
 export interface ConfiguracaoCards {
   marca: boolean;
   codigo: boolean;
@@ -24,6 +38,9 @@ export interface Empresa {
     foreground: string;
     fonte: string;
   };
+
+  // Opcional: mantém compatibilidade com empresas cadastradas antes do modo dark.
+  modoDark?: Partial<ConfiguracaoModoDark>;
 
   telefone: string;
   whatsapp: string;

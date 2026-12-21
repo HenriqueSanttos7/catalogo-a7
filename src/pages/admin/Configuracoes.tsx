@@ -3,6 +3,7 @@ import { Save, RotateCcw, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import UploadImagem from "../../components/admin/UploadImagem";
+import ConfiguracaoModoDarkPainel from "../../components/admin/ConfiguracaoModoDark";
 import { useEmpresaStore } from "../../stores/empresaStore";
 import { empresa as empresaPadrao } from "../../mocks/empresa";
 import type { Empresa, ConfiguracaoCards } from "../../types/Empresa";
@@ -35,7 +36,7 @@ function aplicarSecao(base: Empresa, origem: Empresa, secao: Secao): Empresa {
         redesSociais: origem.redesSociais,
       };
     case "aparencia":
-      return { ...base, identidadeVisual: origem.identidadeVisual, cardsProduto: origem.cardsProduto };
+      return { ...base, identidadeVisual: origem.identidadeVisual, cardsProduto: origem.cardsProduto, modoDark: origem.modoDark };
     case "funcionalidades":
       return { ...base, funcionalidades: origem.funcionalidades };
     case "pagamentos":
@@ -457,7 +458,7 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
       {secao === "aparencia" && (
         <div className="grid gap-6 xl:grid-cols-2">
           <div className="space-y-5 rounded-2xl border border-gray-200 bg-white p-6">
-            <h2 className="font-semibold">Identidade visual</h2>
+            <h2 className="font-semibold">Identidade visual — tema claro</h2>
 
             {cores.map((cor) => (
               <label
@@ -540,7 +541,7 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
 
           {/* PRÉVIA EM TEMPO REAL */}
           <div className="rounded-2xl border border-gray-200 bg-white p-6">
-            <h2 className="mb-4 font-semibold">Pré-visualização</h2>
+            <h2 className="mb-4 font-semibold">Pré-visualização do tema claro</h2>
 
             <div
               style={{
@@ -582,6 +583,8 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
               </div>
             </div>
           </div>
+
+          <ConfiguracaoModoDarkPainel dados={dados} onChange={(modoDark) => setDados((anterior) => ({ ...anterior, modoDark }))} />
         </div>
       )}
 
