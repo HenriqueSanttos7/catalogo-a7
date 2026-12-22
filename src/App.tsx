@@ -25,6 +25,7 @@ const Permissoes = lazy(() => import("./pages/admin/Permissoes"));
 const NaoEncontrado = lazy(() => import("./pages/NaoEncontrado"));
 const Clientes = lazy(() => import("./pages/admin/Clientes"));
 const MinhaConta = lazy(() => import("./pages/MinhaConta"));
+const PaginaInstitucional = lazy(() => import("./pages/PaginaInstitucional"));
 
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
 import RotaProtegida from "./components/layout/RotaProtegida";
@@ -308,6 +309,21 @@ export default function App() {
                         <MinhaConta />
                       </RotaProtegida>
                     }
+                  />
+
+                  <Route
+                    path="/sobre"
+                    element={<PaginaInstitucional tipo="sobre" />}
+                  />
+
+                  <Route
+                    path="/privacidade"
+                    element={<PaginaInstitucional tipo="privacidade" />}
+                  />
+
+                  <Route
+                    path="/termos"
+                    element={<PaginaInstitucional tipo="termos" />}
                   />
 
                   <Route

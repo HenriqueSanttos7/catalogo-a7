@@ -1,3 +1,9 @@
+export interface PaginasInstitucionais {
+  sobre: string;
+  privacidade: string;
+  termos: string;
+}
+
 export interface ConfiguracaoModoDark {
   herdarCores: boolean;
   primary: string;
@@ -39,8 +45,7 @@ export interface Empresa {
     fonte: string;
   };
 
-  // Opcional: mantém compatibilidade com empresas cadastradas antes do modo dark.
-  modoDark?: Partial<ConfiguracaoModoDark>;
+  paginasInstitucionais?: Partial<PaginasInstitucionais>;
 
   telefone: string;
   whatsapp: string;
@@ -73,9 +78,6 @@ export interface Empresa {
     destaques: boolean;
     login: boolean;
   };
-
-  // Opcional para configuração já persistida antes desta funcionalidade.
-  cardsProduto?: Partial<ConfiguracaoCards>;
 
   modalidade: "catalogo" | "orcamento" | "cardapio";
 }

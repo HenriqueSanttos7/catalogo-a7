@@ -3,6 +3,7 @@ import { Save, RotateCcw, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import UploadImagem from "../../components/admin/UploadImagem";
+import EditorPaginasInstitucionais from "../../components/admin/EditorPaginasInstitucionais";
 import ConfiguracaoModoDarkPainel from "../../components/admin/ConfiguracaoModoDark";
 import { useEmpresaStore } from "../../stores/empresaStore";
 import { empresa as empresaPadrao } from "../../mocks/empresa";
@@ -34,6 +35,7 @@ function aplicarSecao(base: Empresa, origem: Empresa, secao: Secao): Empresa {
         endereco: origem.endereco,
         horarioFuncionamento: origem.horarioFuncionamento,
         redesSociais: origem.redesSociais,
+        paginasInstitucionais: origem.paginasInstitucionais,
       };
     case "aparencia":
       return { ...base, identidadeVisual: origem.identidadeVisual, cardsProduto: origem.cardsProduto, modoDark: origem.modoDark };
@@ -451,6 +453,13 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
               </div>
             )}
           </div>
+
+          <EditorPaginasInstitucionais dados={dados} onChange={(tipo, texto) => setDados((anterior) => {
+            const paginas = { ...anterior.paginasInstitucionais };
+            if (texto === undefined) delete paginas[tipo];
+            else paginas[tipo] = texto;
+            return { ...anterior, paginasInstitucionais: paginas };
+          })} />
         </div>
       )}
 

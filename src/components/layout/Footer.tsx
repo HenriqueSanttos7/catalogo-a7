@@ -220,27 +220,6 @@ export default function Footer() {
                 </div>
               )}
 
-              {whatsappLink && (
-                <div className="flex items-center gap-3">
-                  <a
-                    href={whatsappLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Conversar pelo WhatsApp"
-                    className="shrink-0 transition-colors hover:text-primary"
-                  >
-                    <FaWhatsapp size={18} />
-                  </a>
-                  <a
-                    href={whatsappLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="transition-colors hover:text-primary"
-                  >
-                    WhatsApp
-                  </a>
-                </div>
-              )}
             </div>
           </div>
 
