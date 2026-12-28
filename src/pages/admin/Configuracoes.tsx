@@ -38,7 +38,12 @@ function aplicarSecao(base: Empresa, origem: Empresa, secao: Secao): Empresa {
         paginasInstitucionais: origem.paginasInstitucionais,
       };
     case "aparencia":
-      return { ...base, identidadeVisual: origem.identidadeVisual, cardsProduto: origem.cardsProduto, modoDark: origem.modoDark };
+      return {
+        ...base,
+        identidadeVisual: origem.identidadeVisual,
+        cardsProduto: origem.cardsProduto,
+        modoDark: origem.modoDark,
+      };
     case "funcionalidades":
       return { ...base, funcionalidades: origem.funcionalidades };
     case "pagamentos":
@@ -79,15 +84,55 @@ const cores = [
   { chave: "foreground", nome: "Cor dos textos" },
 ] as const;
 
-const camposCard: { chave: keyof ConfiguracaoCards; nome: string; descricao: string; dependePreco?: boolean }[] = [
-  { chave: "marca", nome: "Marca", descricao: "Identificação do fabricante ou marca." },
-  { chave: "codigo", nome: "Código do produto", descricao: "Código de referência do item." },
-  { chave: "estoque", nome: "Disponibilidade em estoque", descricao: "Exibe disponível ou indisponível, sem informar quantidade." },
-  { chave: "preco", nome: "Preço principal", descricao: "Mostra o preço nos cards do catálogo." },
-  { chave: "precoAntigo", nome: "Preço anterior", descricao: "Mostra o valor riscado quando existir desconto.", dependePreco: true },
-  { chave: "formaPagamento", nome: "Forma de pagamento", descricao: "Ex.: no PIX, à vista.", dependePreco: true },
-  { chave: "crediario", nome: "Preço no crediário", descricao: "Exibe o valor adicional quando cadastrado.", dependePreco: true },
-  { chave: "promocaoSite", nome: "Faixa de oferta exclusiva", descricao: "Exibe a faixa dos produtos promocionais." },
+const camposCard: {
+  chave: keyof ConfiguracaoCards;
+  nome: string;
+  descricao: string;
+  dependePreco?: boolean;
+}[] = [
+  {
+    chave: "marca",
+    nome: "Marca",
+    descricao: "Identificação do fabricante ou marca.",
+  },
+  {
+    chave: "codigo",
+    nome: "Código do produto",
+    descricao: "Código de referência do item.",
+  },
+  {
+    chave: "estoque",
+    nome: "Disponibilidade em estoque",
+    descricao: "Exibe disponível ou indisponível, sem informar quantidade.",
+  },
+  {
+    chave: "preco",
+    nome: "Preço principal",
+    descricao: "Mostra o preço nos cards do catálogo.",
+  },
+  {
+    chave: "precoAntigo",
+    nome: "Preço anterior",
+    descricao: "Mostra o valor riscado quando existir desconto.",
+    dependePreco: true,
+  },
+  {
+    chave: "formaPagamento",
+    nome: "Forma de pagamento",
+    descricao: "Ex.: no PIX, à vista.",
+    dependePreco: true,
+  },
+  {
+    chave: "crediario",
+    nome: "Preço no crediário",
+    descricao: "Exibe o valor adicional quando cadastrado.",
+    dependePreco: true,
+  },
+  {
+    chave: "promocaoSite",
+    nome: "Faixa de oferta exclusiva",
+    descricao: "Exibe a faixa dos produtos promocionais.",
+  },
 ];
 
 const funcionalidades = [
@@ -141,10 +186,16 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
   const card = obterConfiguracaoCards(dados.cardsProduto);
   const mostraPrecoCard = dados.funcionalidades.exibirPrecos && card.preco;
 
-  const alterado = JSON.stringify(aplicarSecao(configuracoes, dados, secao)) !== JSON.stringify(configuracoes);
+  const alterado =
+    JSON.stringify(aplicarSecao(configuracoes, dados, secao)) !==
+    JSON.stringify(configuracoes);
 
   function salvar() {
-    const novas = aplicarSecao(useEmpresaStore.getState().configuracoes, dados, secao);
+    const novas = aplicarSecao(
+      useEmpresaStore.getState().configuracoes,
+      dados,
+      secao
+    );
     if (!novas.nome.trim()) {
       toast.warning("Informe o nome da empresa.");
       return;
@@ -183,8 +234,14 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
       return;
     }
 
-    if (secao === "funcionalidades" && !novas.funcionalidades.login && (novas.funcionalidades.favoritos || novas.funcionalidades.pedidosWhatsApp)) {
-      toast.warning("Habilite o login para utilizar favoritos e pedidos pelo WhatsApp.");
+    if (
+      secao === "funcionalidades" &&
+      !novas.funcionalidades.login &&
+      (novas.funcionalidades.favoritos || novas.funcionalidades.pedidosWhatsApp)
+    ) {
+      toast.warning(
+        "Habilite o login para utilizar favoritos e pedidos pelo WhatsApp."
+      );
       return;
     }
 
@@ -412,7 +469,11 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
                             },
                           })
                         }
-                        placeholder={rede === "instagram" ? "instagram.com/suaempresa ou suaempresa" : "facebook.com/suaempresa ou suaempresa"}
+                        placeholder={
+                          rede === "instagram"
+                            ? "instagram.com/suaempresa ou suaempresa"
+                            : "facebook.com/suaempresa ou suaempresa"
+                        }
                         className={classeInput}
                       />
                     </label>
@@ -422,7 +483,7 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
             </div>
           </div>
 
-          <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6 lg:sticky lg:top-24">
+          <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6 self-start">
             <div>
               <h2 className="font-semibold">Logomarca da empresa</h2>
               <p className="mt-1 text-xs text-gray-500">
@@ -454,12 +515,17 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
             )}
           </div>
 
-          <EditorPaginasInstitucionais dados={dados} onChange={(tipo, texto) => setDados((anterior) => {
-            const paginas = { ...anterior.paginasInstitucionais };
-            if (texto === undefined) delete paginas[tipo];
-            else paginas[tipo] = texto;
-            return { ...anterior, paginasInstitucionais: paginas };
-          })} />
+          <EditorPaginasInstitucionais
+            dados={dados}
+            onChange={(tipo, texto) =>
+              setDados((anterior) => {
+                const paginas = { ...anterior.paginasInstitucionais };
+                if (texto === undefined) delete paginas[tipo];
+                else paginas[tipo] = texto;
+                return { ...anterior, paginasInstitucionais: paginas };
+              })
+            }
+          />
         </div>
       )}
 
@@ -504,44 +570,129 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
           <div className="space-y-4 rounded-2xl border border-gray-200 bg-white p-6 xl:col-span-2 xl:row-start-2">
             <div>
               <h2 className="font-semibold">Cards de produtos</h2>
-              <p className="mt-1 text-sm text-gray-500">Escolha as informações exibidas nas vitrines, categorias e demais listagens. A página de detalhes mantém suas informações atuais.</p>
+              <p className="mt-1 text-sm text-gray-500">
+                Escolha as informações exibidas nas vitrines, categorias e
+                demais listagens. A página de detalhes mantém suas informações
+                atuais.
+              </p>
             </div>
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
               <div className="divide-y divide-gray-100">
                 {camposCard.map((campo) => {
-                  const bloqueado = Boolean(campo.dependePreco && !mostraPrecoCard);
+                  const bloqueado = Boolean(
+                    campo.dependePreco && !mostraPrecoCard
+                  );
                   return (
-                    <div key={campo.chave} className="flex items-center justify-between gap-4 py-3">
+                    <div
+                      key={campo.chave}
+                      className="flex items-center justify-between gap-4 py-3"
+                    >
                       <div className={bloqueado ? "opacity-50" : ""}>
                         <p className="text-sm font-medium">{campo.nome}</p>
-                        <p className="mt-1 text-xs text-gray-500">{campo.descricao}</p>
+                        <p className="mt-1 text-xs text-gray-500">
+                          {campo.descricao}
+                        </p>
                       </div>
-                      <button type="button" role="switch" aria-label={campo.nome} aria-checked={bloqueado ? false : card[campo.chave]} disabled={bloqueado}
-                        onClick={() => setDados((anterior) => ({ ...anterior, cardsProduto: { ...obterConfiguracaoCards(anterior.cardsProduto), [campo.chave]: !obterConfiguracaoCards(anterior.cardsProduto)[campo.chave] } }))}
-                        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-40 ${!bloqueado && card[campo.chave] ? "bg-primary" : "bg-gray-300"}`}>
-                        <span className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${!bloqueado && card[campo.chave] ? "translate-x-5" : "translate-x-0"}`} />
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-label={campo.nome}
+                        aria-checked={bloqueado ? false : card[campo.chave]}
+                        disabled={bloqueado}
+                        onClick={() =>
+                          setDados((anterior) => ({
+                            ...anterior,
+                            cardsProduto: {
+                              ...obterConfiguracaoCards(anterior.cardsProduto),
+                              [campo.chave]: !obterConfiguracaoCards(
+                                anterior.cardsProduto
+                              )[campo.chave],
+                            },
+                          }))
+                        }
+                        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-40 ${!bloqueado && card[campo.chave] ? "bg-primary" : "bg-gray-300"}`}
+                      >
+                        <span
+                          className={`absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${!bloqueado && card[campo.chave] ? "translate-x-5" : "translate-x-0"}`}
+                        />
                       </button>
                     </div>
                   );
                 })}
-                {!dados.funcionalidades.exibirPrecos && <p className="pt-3 text-xs text-amber-700">Os preços estão desativados globalmente em Funcionalidades. Ative-os lá para exibir valores.</p>}
+                {!dados.funcionalidades.exibirPrecos && (
+                  <p className="pt-3 text-xs text-amber-700">
+                    Os preços estão desativados globalmente em Funcionalidades.
+                    Ative-os lá para exibir valores.
+                  </p>
+                )}
               </div>
               <aside className="space-y-2 rounded-xl bg-gray-50 p-4">
-                <p className="text-xs font-medium text-gray-500">Prévia das informações</p>
+                <p className="text-xs font-medium text-gray-500">
+                  Prévia das informações
+                </p>
                 <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                  {card.promocaoSite && <p style={{ backgroundColor: dados.identidadeVisual.primary }} className="px-2 py-2 text-center text-xs font-bold text-white">OFERTA EXCLUSIVA SITE</p>}
+                  {card.promocaoSite && (
+                    <p
+                      style={{
+                        backgroundColor: dados.identidadeVisual.primary,
+                      }}
+                      className="px-2 py-2 text-center text-xs font-bold text-white"
+                    >
+                      OFERTA EXCLUSIVA SITE
+                    </p>
+                  )}
                   <div className="space-y-2 p-4">
-                    {(card.marca || card.codigo) && <p className="text-xs uppercase text-gray-400">{[card.marca ? "Marca exemplo" : "", card.codigo ? "Cód. 000123" : ""].filter(Boolean).join(" · ")}</p>}
+                    {(card.marca || card.codigo) && (
+                      <p className="text-xs uppercase text-gray-400">
+                        {[
+                          card.marca ? "Marca exemplo" : "",
+                          card.codigo ? "Cód. 000123" : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    )}
                     <h3 className="font-medium">Produto demonstrativo</h3>
-                    {card.estoque && <p className="text-xs text-green-600">Disponível em estoque</p>}
+                    {card.estoque && (
+                      <p className="text-xs text-green-600">
+                        Disponível em estoque
+                      </p>
+                    )}
                     {mostraPrecoCard && (
                       <>
-                        {card.precoAntigo && <p className="text-xs text-gray-400">De: <span className="line-through">R$ 159,90</span></p>}
-                        <p style={{ color: dados.identidadeVisual.primary }} className="text-xl font-bold">R$ 149,90 {card.formaPagamento && <span className="text-xs font-medium text-gray-500">no PIX</span>}</p>
-                        {card.crediario && <p className="text-xs text-gray-500">R$ 169,90 no crediário</p>}
+                        {card.precoAntigo && (
+                          <p className="text-xs text-gray-400">
+                            De: <span className="line-through">R$ 159,90</span>
+                          </p>
+                        )}
+                        <p
+                          style={{ color: dados.identidadeVisual.primary }}
+                          className="text-xl font-bold"
+                        >
+                          R$ 149,90{" "}
+                          {card.formaPagamento && (
+                            <span className="text-xs font-medium text-gray-500">
+                              no PIX
+                            </span>
+                          )}
+                        </p>
+                        {card.crediario && (
+                          <p className="text-xs text-gray-500">
+                            R$ 169,90 no crediário
+                          </p>
+                        )}
                       </>
                     )}
-                    {dados.funcionalidades.carrinho && <div style={{ backgroundColor: dados.identidadeVisual.primary }} className="rounded-lg p-3 text-center text-sm font-medium text-white">Adicionar</div>}
+                    {dados.funcionalidades.carrinho && (
+                      <div
+                        style={{
+                          backgroundColor: dados.identidadeVisual.primary,
+                        }}
+                        className="rounded-lg p-3 text-center text-sm font-medium text-white"
+                      >
+                        Adicionar
+                      </div>
+                    )}
                   </div>
                 </div>
               </aside>
@@ -550,7 +701,9 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
 
           {/* PRÉVIA EM TEMPO REAL */}
           <div className="rounded-2xl border border-gray-200 bg-white p-6">
-            <h2 className="mb-4 font-semibold">Pré-visualização do tema claro</h2>
+            <h2 className="mb-4 font-semibold">
+              Pré-visualização do tema claro
+            </h2>
 
             <div
               style={{
@@ -593,7 +746,12 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
             </div>
           </div>
 
-          <ConfiguracaoModoDarkPainel dados={dados} onChange={(modoDark) => setDados((anterior) => ({ ...anterior, modoDark }))} />
+          <ConfiguracaoModoDarkPainel
+            dados={dados}
+            onChange={(modoDark) =>
+              setDados((anterior) => ({ ...anterior, modoDark }))
+            }
+          />
         </div>
       )}
 
@@ -800,8 +958,12 @@ export default function Configuracoes({ secao = "geral" }: ConfiguracoesProps) {
           <button
             type="button"
             onClick={() => {
-              if (window.confirm("Restaurar as configurações padrão desta seção?")) {
-                setDados((anterior) => aplicarSecao(anterior, empresaPadrao, secao));
+              if (
+                window.confirm("Restaurar as configurações padrão desta seção?")
+              ) {
+                setDados((anterior) =>
+                  aplicarSecao(anterior, empresaPadrao, secao)
+                );
               }
             }}
             className="flex items-center gap-2 text-sm text-gray-500 hover:text-red-500"

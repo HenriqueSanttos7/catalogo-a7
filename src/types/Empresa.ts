@@ -36,6 +36,9 @@ export interface Empresa {
   segmento: string;
   logo: string;
 
+  cardsProduto?: Partial<ConfiguracaoCards>;
+  modoDark?: Partial<ConfiguracaoModoDark>;
+
   identidadeVisual: {
     primary: string;
     primaryHover: string;
