@@ -1,244 +1,318 @@
-import { useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { Search, SlidersHorizontal, ChevronRight, PackageSearch } from "lucide-react";
+import { ChevronRight, PackageSearch, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { useProdutos } from "../hooks/useProdutos";
-import { buscarProdutos } from "../utils/buscarProdutos";
+import { useFuncionalidades } from "../hooks/useFuncionalidades";
 import { useCategoriasStore } from "../stores/categoriasStore";
+import { useEmpresaStore } from "../stores/empresaStore";
+import { obterConfiguracaoCards } from "../utils/configuracaoCards";
+import { buscarProdutos, normalizarBusca } from "../utils/buscarProdutos";
+import {
+  contarPor, filtrarProdutos, lerFaixa, lerFiltros, ordenarProdutos, selecionarModo,
+  type ModoProdutos, type OrdenacaoProdutos,
+} from "../utils/filtrosProdutos";
 import ProdutoCard from "../components/catalog/ProdutoCard";
 
 interface ProdutosProps {
-  modo?: "todos" | "novidades" | "destaques";
+  modo?: ModoProdutos;
 }
 
+const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const campo = "min-w-0 w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary";
+const opcao = "flex min-h-8 cursor-pointer items-center gap-2.5 text-sm";
+const controle = "h-4 w-4 shrink-0 accent-primary";
+const secao = "border-t border-gray-100 pt-5";
+const chavesFiltros = ["categoria", "marca", "min", "max", "estoque", "ofertas", "exclusivas", "ordem"];
+
 export default function Produtos(props: ProdutosProps) {
-  const { state } = useLocation();
-  const pesquisaGlobal = typeof state?.pesquisaGlobal === "number" ? state.pesquisaGlobal : "normal";
-  // Nova pesquisa global começa sem os filtros da listagem anterior.
-  return <ListaProdutos key={pesquisaGlobal} {...props} />;
+  const location = useLocation();
+  const pesquisaGlobal = typeof location.state?.pesquisaGlobal === "number" ? location.state.pesquisaGlobal : "normal";
+  return <ListaProdutos key={`${location.pathname}:${pesquisaGlobal}`} {...props} />;
 }
 
 function ListaProdutos({ modo = "todos" }: ProdutosProps) {
   const location = useLocation();
   const { slug } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
-
+  const [params, setSearchParams] = useSearchParams();
   const produtos = useProdutos();
-
+  const funcionalidades = useFuncionalidades();
+  const configuracao = useEmpresaStore((state) => state.configuracoes.cardsProduto);
+  const card = obterConfiguracaoCards(configuracao);
   const categoriasSalvas = useCategoriasStore((state) => state.categorias);
-  const categorias = categoriasSalvas.filter((categoria) => categoria.ativo).sort((a, b) => a.ordem - b.ordem);
-
-  // ESTADOS DOS FILTROS
-
-  const busca = searchParams.get("busca") || "";
-  function setBusca(valor: string) {
-    setSearchParams(
-      (prev) => {
-        const parametros = new URLSearchParams(prev);
-
-        if (valor) {
-          parametros.set("busca", valor);
-        } else {
-          parametros.delete("busca");
-        }
-
-        return parametros;
-      },
-      { replace: true, state: location.state },
-    );
-  }
-
-  const [categoria, setCategoria] = useState(slug || "");
-  const [marcas, setMarcas] = useState<string[]>([]);
-  const [somenteEstoque, setSomenteEstoque] = useState(false);
-  const [ordenacao, setOrdenacao] = useState("relevancia");
+  const categorias = categoriasSalvas.filter((c) => c.ativo).sort((a, b) => a.ordem - b.ordem);
+  const categoriaAtual = categorias.find((c) => c.slug === slug);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const [buscaMarca, setBuscaMarca] = useState("");
+  const filtrosId = useId();
+  const botaoFiltros = useRef<HTMLButtonElement>(null);
+  const erroFaixaId = useId();
 
-  // IDENTIFICAR CATEGORIA ATUAL
-  const categoriaAtual = categorias.find((item) => item.slug === slug);
+  const exibicao = {
+    precos: funcionalidades.exibirPrecos && card.preco,
+    precoAntigo: card.precoAntigo,
+    promocaoSite: card.promocaoSite,
+  };
+  const mostrarOfertas = exibicao.promocaoSite || (exibicao.precos && exibicao.precoAntigo);
+  const busca = params.get("busca") || "";
+  const filtros = lerFiltros(params, slug || "", exibicao);
+  const faixa = lerFaixa(filtros);
 
-  // LISTAR MARCAS SEM REPETIÇÃO
-  const marcasDisponiveis = [...new Set(produtos.map((produto) => produto.marca))].sort();
+  // A busca mantém o ranking inteligente e o modo da rota (novidades/destaques).
+  const base = useMemo(() => buscarProdutos(selecionarModo(produtos, modo), busca), [produtos, modo, busca]);
+  const ordemVisivel: OrdenacaoProdutos = !funcionalidades.novidades && filtros.ordenacao === "novidades" ? "relevancia" : filtros.ordenacao;
+  const resultado = ordenarProdutos(filtrarProdutos(base, filtros, exibicao), ordemVisivel, busca);
 
-  // SELECIONAR E REMOVER MARCAS
+  // Facetas: considera os outros filtros, sem eliminar alternativas da própria faceta.
+  const contagemCategorias = contarPor(filtrarProdutos(base, filtros, exibicao, "categoria"), "categoria");
+  const contagemMarcas = contarPor(filtrarProdutos(base, filtros, exibicao, "marcas"), "marcas");
+  const marcas = [...new Set([...contagemMarcas.keys(), ...filtros.marcas])]
+    .sort((a, b) => a.localeCompare(b, "pt-BR"))
+    .filter((marca) => normalizarBusca(marca).includes(normalizarBusca(buscaMarca)));
+
+  function atualizar(alterar: (novos: URLSearchParams) => void) {
+    setSearchParams((anteriores) => {
+      const novos = new URLSearchParams(anteriores);
+      alterar(novos);
+      return novos;
+    }, { replace: true, state: location.state });
+  }
+
+  function definir(chave: string, valor: string) {
+    atualizar((novos) => {
+      if (valor) novos.set(chave, valor);
+      else novos.delete(chave);
+    });
+  }
+
   function alternarMarca(marca: string) {
-    setMarcas((prev) => (prev.includes(marca) ? prev.filter((item) => item !== marca) : [...prev, marca]));
+    atualizar((novos) => {
+      const selecionadas = novos.getAll("marca");
+      novos.delete("marca");
+      const proximas = selecionadas.includes(marca)
+        ? selecionadas.filter((item) => item !== marca) : [...selecionadas, marca];
+      for (const item of new Set(proximas)) novos.append("marca", item);
+    });
   }
 
-  // LIMPAR FILTROS
+  function limparFaixa() {
+    atualizar((novos) => { novos.delete("min"); novos.delete("max"); });
+  }
+
   function limparFiltros() {
-    setBusca("");
-    setCategoria(slug || "");
-    setMarcas([]);
-    setSomenteEstoque(false);
-    setOrdenacao("relevancia");
+    atualizar((novos) => {
+      for (const chave of chavesFiltros) novos.delete(chave);
+      novos.delete("busca");
+    });
+    setBuscaMarca("");
   }
 
-  // A mesma busca do header, mantendo a classificação por relevância.
-  const produtosFiltrados = buscarProdutos(produtos, busca).filter((produto) => {
-    const correspondeCategoria = !categoria || produto.categoria === categoria;
-
-    const correspondeMarca = marcas.length === 0 || marcas.includes(produto.marca);
-
-    const correspondeEstoque = !somenteEstoque || produto.estoque > 0;
-
-    const correspondeModo = modo === "todos" || (modo === "destaques" && produto.destaque) || (modo === "novidades" && produto.novidade === true);
-
-    return correspondeCategoria && correspondeMarca && correspondeEstoque && correspondeModo;
+  const filtrosAtivos: { chave: string; texto: string; remover: () => void }[] = [];
+  if (!slug && filtros.categoria) filtrosAtivos.push({
+    chave: "categoria", texto: categorias.find((c) => c.slug === filtros.categoria)?.nome || filtros.categoria,
+    remover: () => definir("categoria", ""),
   });
-
-  // ORDENAR PRODUTOS
-  const produtosOrdenados = [...produtosFiltrados].sort((a, b) => {
-    switch (ordenacao) {
-      case "menor-preco":
-        return a.preco - b.preco;
-
-      case "maior-preco":
-        return b.preco - a.preco;
-
-      case "nome-az":
-        return a.nome.localeCompare(b.nome, "pt-BR");
-
-      case "nome-za":
-        return b.nome.localeCompare(a.nome, "pt-BR");
-
-      default:
-        return busca.trim() ? 0 : Number(b.destaque) - Number(a.destaque);
-    }
+  filtros.marcas.forEach((marca) => filtrosAtivos.push({ chave: `marca:${marca}`, texto: marca, remover: () => alternarMarca(marca) }));
+  if (filtros.minimo || filtros.maximo) filtrosAtivos.push({
+    chave: "preco",
+    texto: faixa.invalida ? "Faixa de preço inválida" :
+      faixa.minimo !== undefined && faixa.maximo !== undefined ? `${moeda.format(faixa.minimo)} – ${moeda.format(faixa.maximo)}` :
+      faixa.minimo !== undefined ? `A partir de ${moeda.format(faixa.minimo)}` :
+      faixa.maximo !== undefined ? `Até ${moeda.format(faixa.maximo)}` : "Preço",
+    remover: limparFaixa,
   });
+  if (filtros.estoque) filtrosAtivos.push({ chave: "estoque", texto: "Em estoque", remover: () => definir("estoque", "") });
+  if (filtros.ofertas) filtrosAtivos.push({ chave: "ofertas", texto: "Ofertas", remover: () => definir("ofertas", "") });
+  if (filtros.exclusivas) filtrosAtivos.push({ chave: "exclusivas", texto: "Exclusivas do site", remover: () => definir("exclusivas", "") });
+  if (busca) filtrosAtivos.push({ chave: "busca", texto: `Busca: ${busca}`, remover: () => definir("busca", "") });
+
+  const quantidade = resultado.length;
+  const totalTexto = `${quantidade} ${quantidade === 1 ? "produto encontrado" : "produtos encontrados"}`;
+  const titulo = modo === "novidades" ? "Novidades" : modo === "destaques" ? "Produtos em destaque" : categoriaAtual?.nome || "Todos os produtos";
 
   return (
     <section className="pb-8">
-      {/* CAMINHO DE NAVEGAÇÃO */}
-      <div className="mb-6 flex flex-wrap items-center gap-2 text-xs text-gray-500">
-        <Link to="/" className="hover:text-primary">
-          Início
-        </Link>
-
-        <ChevronRight size={14} />
-
-        <Link to="/produtos" className="hover:text-primary">
-          Produtos
-        </Link>
-
-        {categoriaAtual && (
-          <>
-            <ChevronRight size={14} />
-            <span>{categoriaAtual.nome}</span>
-          </>
-        )}
+      <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+        <Link to="/" className="hover:text-primary">Início</Link>
+        <ChevronRight size={14} aria-hidden="true" />
+        <Link to="/produtos" className="hover:text-primary">Produtos</Link>
+        {(categoriaAtual || modo !== "todos") && <>
+          <ChevronRight size={14} aria-hidden="true" />
+          <span aria-current="page">{titulo}</span>
+        </>}
       </div>
 
-      {/* TÍTULO DA PÁGINA */}
-      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{modo === "novidades" ? "Novidades" : modo === "destaques" ? "Produtos em destaque" : categoriaAtual?.nome || "Todos os produtos"}</h1>
-      <p className="mt-2 text-sm text-gray-500">Explore nosso catálogo e encontre o que você precisa.</p>
+      <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">{titulo}</h1>
 
-      {/* BARRA DE PESQUISA */}
-      <div className="mt-6 flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3">
-        <Search size={20} strokeWidth={1.5} className="text-gray-400" />
-
-        <input type="search" aria-label="Pesquisar produtos" placeholder="Buscar por nome, código ou marca..." value={busca} onChange={(e) => setBusca(e.target.value)} className="w-full bg-transparent text-sm outline-none" />
+      <div className="mt-5 flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 focus-within:border-primary">
+        <Search size={20} strokeWidth={1.5} className="shrink-0 text-gray-400" aria-hidden="true" />
+        <input
+          type="search"
+          aria-label="Pesquisar produtos"
+          placeholder="Buscar por nome, descrição, código ou marca..."
+          value={busca}
+          onChange={(e) => definir("busca", e.target.value)}
+          className="min-w-0 w-full bg-transparent text-sm outline-none"
+        />
       </div>
 
-      {/* CONTROLES SUPERIORES */}
-      <div className="my-6 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-gray-500">{produtosOrdenados.length} produtos encontrados</p>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {/* BOTÃO FILTROS MOBILE */}
-          <button type="button" aria-expanded={filtrosAbertos} onClick={() => setFiltrosAbertos((prev) => !prev)} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm lg:hidden">
-            <SlidersHorizontal size={18} />
+      <div className="my-5 flex flex-wrap items-center justify-between gap-3">
+        <p role="status" aria-live="polite" className="text-sm font-medium text-gray-500">{totalTexto}</p>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <button
+            type="button"
+            ref={botaoFiltros}
+            aria-controls={filtrosId}
+            aria-expanded={filtrosAbertos}
+            onClick={() => setFiltrosAbertos((aberto) => !aberto)}
+            className="flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm lg:hidden"
+          >
+            <SlidersHorizontal size={17} aria-hidden="true" />
             Filtros
+            {filtrosAtivos.length > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-white">{filtrosAtivos.length}</span>}
           </button>
-
-          {/* ORDENAÇÃO */}
-          <select value={ordenacao} onChange={(e) => setOrdenacao(e.target.value)} aria-label="Ordenar produtos" className="rounded-lg border border-gray-200 bg-white px-3 py-3 text-sm outline-none">
+          <select
+            value={ordemVisivel}
+            onChange={(e) => definir("ordem", e.target.value === "relevancia" ? "" : e.target.value)}
+            aria-label="Ordenar produtos"
+            className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-primary"
+          >
             <option value="relevancia">Relevância</option>
-            <option value="menor-preco">Menor preço</option>
-            <option value="maior-preco">Maior preço</option>
+            {exibicao.precos && <>
+              <option value="menor-preco">Menor preço</option>
+              <option value="maior-preco">Maior preço</option>
+            </>}
+            {funcionalidades.novidades && <option value="novidades">Novidades primeiro</option>}
             <option value="nome-az">Nome: A-Z</option>
             <option value="nome-za">Nome: Z-A</option>
           </select>
         </div>
       </div>
 
-      {/* CONTEÚDO PRINCIPAL */}
-      <div className="grid items-start gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
-        {/* FILTROS */}
-        <aside className={`rounded-xl border border-gray-200 bg-white p-5 ${filtrosAbertos ? "block" : "hidden"} lg:block`}>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold">Filtros</h2>
-
-            <button type="button" onClick={limparFiltros} className="text-xs text-primary-hover hover:underline">
-              Limpar
+      {filtrosAtivos.length > 0 && (
+        <div className="mb-5 flex flex-wrap items-center gap-2" aria-label="Filtros aplicados">
+          {filtrosAtivos.map((filtro) => (
+            <button
+              key={filtro.chave}
+              type="button"
+              onClick={filtro.remover}
+              aria-label={`Remover filtro: ${filtro.texto}`}
+              className="flex max-w-full items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs text-primary hover:bg-gray-50"
+            >
+              <span className="truncate">{filtro.texto}</span>
+              <X size={13} className="shrink-0" aria-hidden="true" />
             </button>
+          ))}
+          <button type="button" onClick={limparFiltros} className="px-2 py-1.5 text-xs font-medium text-primary hover:underline">
+            Limpar tudo
+          </button>
+        </div>
+      )}
+
+      <div className="grid items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <aside id={filtrosId} aria-label="Filtros de produtos" className={`${filtrosAbertos ? "block" : "hidden"} rounded-xl border border-gray-200 bg-white p-4 lg:block`}>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="flex items-center gap-2 font-semibold"><SlidersHorizontal size={17} aria-hidden="true" /> Filtros</h2>
+            <button type="button" onClick={limparFiltros} className="text-xs font-medium text-primary hover:underline">Limpar</button>
           </div>
 
-          {/* FILTRO DE CATEGORIAS */}
-          <div className="mt-5 border-t border-gray-100 pt-5">
-            <h3 className="mb-4 text-sm font-semibold">Categorias</h3>
+          <div className="mt-5 space-y-5">
+            <fieldset className={secao}>
+              <legend className="sr-only">Categorias</legend>
+              <p aria-hidden="true" className="mb-2 text-sm font-semibold">Categorias</p>
+              {slug ? (
+                <div className="space-y-2">
+                  <p className="rounded-lg bg-primary/5 px-3 py-2 text-sm font-medium text-primary">{categoriaAtual?.nome || slug}</p>
+                  <Link to="/produtos" className="block text-xs text-primary hover:underline">Ver todos os produtos</Link>
+                </div>
+              ) : (
+                <>
+                  <label className={opcao}>
+                    <input type="radio" name={`${filtrosId}-categoria`} checked={!filtros.categoria} onChange={() => definir("categoria", "")} className={controle} />
+                    <span className="flex-1">Todas</span>
+                    <span className="text-xs tabular-nums text-gray-500">{[...contagemCategorias.values()].reduce((a, b) => a + b, 0)}</span>
+                  </label>
+                  {categorias.map((item) => {
+                    const total = contagemCategorias.get(item.slug) || 0;
+                    return (
+                      <label key={item.id} className={opcao}>
+                        <input type="radio" name={`${filtrosId}-categoria`} checked={filtros.categoria === item.slug} onChange={() => definir("categoria", item.slug)} className={controle} />
+                        <span className="min-w-0 flex-1 break-words">{item.nome}</span>
+                        <span className="text-xs tabular-nums text-gray-500">{total}</span>
+                      </label>
+                    );
+                  })}
+                </>
+              )}
+            </fieldset>
 
-            <div className="space-y-3">
-              <label className="flex cursor-pointer items-center gap-2 text-sm">
-                <input type="radio" name="categoria" checked={categoria === ""} onChange={() => setCategoria("")} className="accent-primary" />
-                Todas
+            <fieldset className={secao}>
+              <legend className="sr-only">Marcas</legend>
+              <p aria-hidden="true" className="mb-2 text-sm font-semibold">Marcas</p>
+              <input type="search" aria-label="Filtrar lista de marcas" placeholder="Buscar marca..." className={campo} value={buscaMarca} onChange={(e) => setBuscaMarca(e.target.value)} />
+              <div className="mt-2 max-h-56 overflow-y-auto pr-1">
+                {marcas.length ? marcas.map((marca) => (
+                  <label key={marca} className={opcao}>
+                    <input type="checkbox" checked={filtros.marcas.includes(marca)} onChange={() => alternarMarca(marca)} className={controle} />
+                    <span className="min-w-0 flex-1 break-words">{marca}</span>
+                    <span className="text-xs tabular-nums text-gray-500">{contagemMarcas.get(marca) || 0}</span>
+                  </label>
+                )) : <p className="py-2 text-xs text-gray-500">Nenhuma marca encontrada.</p>}
+              </div>
+            </fieldset>
+
+            {exibicao.precos && (
+              <fieldset className={secao}>
+                <legend className="sr-only">Faixa de preço</legend>
+                <p aria-hidden="true" className="mb-3 text-sm font-semibold">Faixa de preço</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <label className="text-xs text-gray-500">
+                    De (R$)
+                    <input type="text" inputMode="decimal" placeholder="0,00" value={filtros.minimo} onChange={(e) => definir("min", e.target.value)} aria-invalid={faixa.invalida} aria-describedby={faixa.invalida ? erroFaixaId : undefined} className={`mt-1 ${campo}`} />
+                  </label>
+                  <label className="text-xs text-gray-500">
+                    Até (R$)
+                    <input type="text" inputMode="decimal" placeholder="Livre" value={filtros.maximo} onChange={(e) => definir("max", e.target.value)} aria-invalid={faixa.invalida} aria-describedby={faixa.invalida ? erroFaixaId : undefined} className={`mt-1 ${campo}`} />
+                  </label>
+                </div>
+                {faixa.invalida && <p id={erroFaixaId} className="mt-2 text-xs text-red-600">Informe valores válidos, com o mínimo menor ou igual ao máximo.</p>}
+              </fieldset>
+            )}
+
+            <fieldset className={secao}>
+              <legend className="sr-only">Disponibilidade e ofertas</legend>
+              <p aria-hidden="true" className="mb-2 text-sm font-semibold">Disponibilidade</p>
+              <label className={opcao}>
+                <input type="checkbox" checked={filtros.estoque} onChange={(e) => definir("estoque", e.target.checked ? "1" : "")} className={controle} />
+                Apenas em estoque
               </label>
-
-              {categorias.map((item) => (
-                <label key={item.id} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <input type="radio" name="categoria" checked={categoria === item.slug} onChange={() => setCategoria(item.slug)} className="accent-primary" />
-
-                  {item.nome}
-                </label>
-              ))}
-            </div>
+              {mostrarOfertas && <label className={opcao}>
+                <input type="checkbox" checked={filtros.ofertas} onChange={(e) => definir("ofertas", e.target.checked ? "1" : "")} className={controle} />
+                Apenas ofertas
+              </label>}
+              {exibicao.promocaoSite && <label className={opcao}>
+                <input type="checkbox" checked={filtros.exclusivas} onChange={(e) => definir("exclusivas", e.target.checked ? "1" : "")} className={controle} />
+                Exclusivas do site
+              </label>}
+            </fieldset>
           </div>
 
-          {/* FILTRO DE MARCAS */}
-          <div className="mt-5 border-t border-gray-100 pt-5">
-            <h3 className="mb-4 text-sm font-semibold">Marcas</h3>
-
-            <div className="space-y-3">
-              {marcasDisponiveis.map((marca) => (
-                <label key={marca} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <input type="checkbox" checked={marcas.includes(marca)} onChange={() => alternarMarca(marca)} className="accent-primary" />
-
-                  {marca}
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* DISPONIBILIDADE */}
-          <div className="mt-5 border-t border-gray-100 pt-5">
-            <h3 className="mb-4 text-sm font-semibold">Disponibilidade</h3>
-
-            <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <input type="checkbox" checked={somenteEstoque} onChange={(e) => setSomenteEstoque(e.target.checked)} className="accent-primary" />
-              Em estoque
-            </label>
-          </div>
+          <button type="button" onClick={() => { setFiltrosAbertos(false); botaoFiltros.current?.focus(); }} className="mt-5 w-full rounded-lg bg-primary px-4 py-3 text-sm font-medium text-white hover:bg-primary-hover lg:hidden">
+            Ver {quantidade} {quantidade === 1 ? "produto" : "produtos"}
+          </button>
         </aside>
 
-        {/* GRADE DE PRODUTOS */}
         <div className="min-w-0">
-          {produtosOrdenados.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4">
-              {produtosOrdenados.map((produto) => (
-                <ProdutoCard key={produto.id} produto={produto} />
-              ))}
+          {quantidade > 0 ? (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
+              {resultado.map((produto) => <ProdutoCard key={produto.id} produto={produto} />)}
             </div>
           ) : (
             <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-16 text-center">
-              <PackageSearch size={48} strokeWidth={1} className="text-gray-400" />
-
+              <PackageSearch size={46} strokeWidth={1.25} className="text-gray-400" aria-hidden="true" />
               <h2 className="mt-4 text-lg font-semibold">Nenhum produto encontrado</h2>
-
-              <p className="mt-2 text-sm text-gray-500">Tente pesquisar novamente ou alterar os filtros.</p>
-
-              <button type="button" onClick={limparFiltros} className="mt-5 rounded-lg bg-primary px-5 py-3 text-sm text-white hover:bg-primary-hover">
-                Limpar filtros
-              </button>
+              <p className="mt-2 text-sm text-gray-500">Altere os filtros ou tente outra pesquisa.</p>
+              <button type="button" onClick={limparFiltros} className="mt-5 rounded-lg bg-primary px-5 py-3 text-sm text-white hover:bg-primary-hover">Limpar filtros</button>
             </div>
           )}
         </div>
