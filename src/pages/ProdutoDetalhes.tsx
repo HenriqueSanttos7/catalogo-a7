@@ -5,6 +5,7 @@ import { useParams, Link } from "react-router-dom";
 import { ShoppingCart, Minus, Plus, Truck, ChevronRight, Package } from "lucide-react";
 import { useEmpresaStore } from "../stores/empresaStore";
 import { useProdutos } from "../hooks/useProdutos";
+import { useRegistrarVisualizacao } from "../hooks/useHistoricoVisualizados";
 import { useFuncionalidades } from "../hooks/useFuncionalidades";
 import ProdutosSemelhantes from "../components/catalog/ProdutosSemelhantes";
 import { useCarrinhoStore } from "../stores/carrinhoStore";
@@ -22,6 +23,7 @@ export default function ProdutoDetalhes() {
 
   const produtos = useProdutos();
   const produto = produtos.find((item) => String(item.id) === id);
+  useRegistrarVisualizacao(produto?.id);
   const disponivel = produto?.disponivelVenda !== false && (produto?.estoque ?? 0) > 0;
   const adicionarProduto = useCarrinhoStore((state) => state.adicionarProduto);
 
