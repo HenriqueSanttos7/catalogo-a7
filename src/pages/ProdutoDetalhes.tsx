@@ -1,4 +1,4 @@
-import ImagemProduto from "../components/ui/ImagemProduto";
+import GaleriaProduto from "../components/catalog/GaleriaProduto";
 import CompartilharProduto from "../components/catalog/CompartilharProduto";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -9,7 +9,6 @@ import { useRegistrarVisualizacao } from "../hooks/useHistoricoVisualizados";
 import { useFuncionalidades } from "../hooks/useFuncionalidades";
 import ProdutosSemelhantes from "../components/catalog/ProdutosSemelhantes";
 import { useCarrinhoStore } from "../stores/carrinhoStore";
-import BotaoFavorito from "../components/ui/BotaoFavorito";
 
 import ScrollReveal from "../components/ui/ScrollReveal";
 
@@ -18,7 +17,6 @@ export default function ProdutoDetalhes() {
   const empresa = useEmpresaStore((state) => state.configuracoes);
   const funcionalidades = useFuncionalidades();
 
-  const [imagemAtual, setImagemAtual] = useState(0);
   const [quantidade, setQuantidade] = useState(1);
 
   const produtos = useProdutos();
@@ -38,8 +36,6 @@ export default function ProdutoDetalhes() {
       </div>
     );
   }
-
-  const imagens = [...new Set([produto.imagem, ...(produto.imagens ?? [])].filter((imagem) => typeof imagem === "string" && imagem.trim() !== ""))];
 
   function formatarPreco(valor: number) {
     return valor.toLocaleString("pt-BR", {
@@ -65,23 +61,7 @@ export default function ProdutoDetalhes() {
 
       <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
         {/* GALERIA DE IMAGENS */}
-        <div className="min-w-0">
-          <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-white">
-            {/* FAVORITAR PRODUTO */}
-            <BotaoFavorito produto={produto} tamanho={24} className="absolute right-4 top-4 z-10" />
-
-            <ImagemProduto src={imagens[imagemAtual] ?? imagens[0]} alt={produto.nome} className="aspect-square w-full object-contain p-8 transition-transform duration-500 hover:scale-110" />
-          </div>
-
-          {/* MINIATURAS */}
-          {imagens.length > 1 && <div className="mt-4 flex gap-3 overflow-x-auto">
-            {imagens.map((imagem, index) => (
-              <button key={index} type="button" aria-label={`Visualizar imagem ${index + 1}`} onClick={() => setImagemAtual(index)} className={`h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white p-2 transition-colors ${imagemAtual === index ? "border-primary" : "border-gray-200"}`}>
-                <ImagemProduto src={imagem} alt={`${produto.nome} - imagem ${index + 1}`} className="h-full w-full object-contain" />
-              </button>
-            ))}
-          </div>}
-        </div>
+        <GaleriaProduto key={produto.id} produto={produto} mostrarFavorito={funcionalidades.favoritos} />
 
         {/* INFORMAÇÕES DO PRODUTO */}
         <div>
@@ -123,7 +103,7 @@ export default function ProdutoDetalhes() {
               )}
 
               <div className="flex flex-wrap items-baseline gap-2">
-                <p className="text-4xl font-bold tracking-tight text-bluenavy">{formatarPreco(produto.preco)}</p>
+                <p className="text-4xl font-bold tracking-tight text-primary">{formatarPreco(produto.preco)}</p>
 
                 <span className="text-sm text-primary-hover">{produto.formaPagamento}</span>
               </div>

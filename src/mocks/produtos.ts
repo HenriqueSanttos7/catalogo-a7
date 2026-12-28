@@ -30,8 +30,8 @@ export const produtos: Produto[] = [
     imagem: "/produtos/fone-jbl.jpg",
     imagens: [
       "/produtos/fone-jbl.jpg",
-      "/produtos/fone-jbl-2.jpg",
-      "/produtos/fone-jbl-3.jpg",
+      "/produtos/520-bt-2.webp",
+      "/produtos/520-bt-3.jpg",
     ],
     especificacoes: {
       Marca: "JBL",

@@ -1,0 +1,71 @@
+/* Zoom contido no quadro, sem interferir nas dimensões do restante da página. */
+.a7-galeria-foto {
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.a7-galeria-foto > img {
+  transform-origin: var(--a7-zoom-x, 50%) var(--a7-zoom-y, 50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .a7-galeria-foto:hover > img {
+    transform: scale(1.65);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .a7-galeria-foto > img {
+    transition: transform 180ms ease-out;
+  }
+}
+
+/* Superfície clara para preservar fundo e cores das fotos, mesmo no dark. */
+.a7-galeria-imagem,
+.a7-galeria-miniatura {
+  background-color: #ffffff;
+}
+
+/* O dialog nativo ocupa a top layer, acima de headers/barras fixos.
+   Neutraliza a animação global de gaveta, usada no carrinho. */
+.a7-galeria-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #101012;
+  color: #fff;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.a7-galeria-dialog[open] {
+  animation: none;
+}
+
+.a7-galeria-dialog::backdrop {
+  background: #101012;
+}
+
+.a7-galeria-modal-foto {
+  background-color: #ffffff;
+  touch-action: pan-y pinch-zoom;
+}
+
+.a7-galeria-topo-modal {
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+.a7-galeria-rodape-modal {
+  padding-bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
