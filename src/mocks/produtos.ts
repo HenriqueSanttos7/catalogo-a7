@@ -201,8 +201,8 @@ export const produtos: Produto[] = [
     permiteEntrega: true,
     destaque: false,
     novidade: true,
-    imagem: "/produtos/headphone-jbl-720bt.webp",
-    imagens: ["/produtos/headphone-jbl-720bt.webp"],
+    imagem: "/produtos/jbl-720.jpg",
+    imagens: ["/produtos/jbl-720.jpg"],
     especificacoes: {
       Marca: "JBL",
       Modelo: "Tune 720BT",
@@ -243,8 +243,8 @@ export const produtos: Produto[] = [
     permiteEntrega: true,
     destaque: false,
     novidade: false,
-    imagem: "/produtos/impressora-epson.jpg",
-    imagens: ["/produtos/impressora-epson.jpg"],
+    imagem: "/produtos/epson-3250.webp",
+    imagens: ["/produtos/epson-3250.webp"],
     especificacoes: {
       Marca: "Epson",
       Modelo: "EcoTank L3250",
