@@ -1,6 +1,6 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { ChevronRight, PackageSearch, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, ChevronRight, PackageSearch, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { useProdutos } from "../hooks/useProdutos";
 import { useFuncionalidades } from "../hooks/useFuncionalidades";
@@ -13,6 +13,7 @@ import {
   type ModoProdutos, type OrdenacaoProdutos,
 } from "../utils/filtrosProdutos";
 import ProdutoCard from "../components/catalog/ProdutoCard";
+import { lerPagina, obterConsultaSemPagina, paginarProdutos, PARAM_PAGINA } from "../utils/paginacaoProdutos";
 
 interface ProdutosProps {
   modo?: ModoProdutos;
@@ -44,38 +45,53 @@ function ListaProdutos({ modo = "todos" }: ProdutosProps) {
   const categoriaAtual = categorias.find((c) => c.slug === slug);
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [buscaMarca, setBuscaMarca] = useState("");
+  const [carregandoMais, iniciarCarregamento] = useTransition();
   const filtrosId = useId();
   const botaoFiltros = useRef<HTMLButtonElement>(null);
   const erroFaixaId = useId();
 
-  const exibicao = {
+  const exibicao = useMemo(() => ({
     precos: funcionalidades.exibirPrecos && card.preco,
     precoAntigo: card.precoAntigo,
     promocaoSite: card.promocaoSite,
-  };
+  }), [funcionalidades.exibirPrecos, card.preco, card.precoAntigo, card.promocaoSite]);
   const mostrarOfertas = exibicao.promocaoSite || (exibicao.precos && exibicao.precoAntigo);
   const busca = params.get("busca") || "";
-  const filtros = lerFiltros(params, slug || "", exibicao);
+  // Aumentar o lote não deve repetir a busca, os filtros e a ordenação.
+  const chaveConsulta = obterConsultaSemPagina(params);
+  const filtros = useMemo(() => lerFiltros(new URLSearchParams(chaveConsulta), slug || "", exibicao), [chaveConsulta, slug, exibicao]);
   const faixa = lerFaixa(filtros);
 
   // A busca mantém o ranking inteligente e o modo da rota (novidades/destaques).
   const base = useMemo(() => buscarProdutos(selecionarModo(produtos, modo), busca), [produtos, modo, busca]);
   const ordemVisivel: OrdenacaoProdutos = !funcionalidades.novidades && filtros.ordenacao === "novidades" ? "relevancia" : filtros.ordenacao;
-  const resultado = ordenarProdutos(filtrarProdutos(base, filtros, exibicao), ordemVisivel, busca);
+  const resultado = useMemo(() => ordenarProdutos(filtrarProdutos(base, filtros, exibicao), ordemVisivel, busca), [base, filtros, exibicao, ordemVisivel, busca]);
+  const paginaSolicitada = lerPagina(params.get(PARAM_PAGINA));
+  const paginacao = useMemo(() => paginarProdutos(resultado, paginaSolicitada), [resultado, paginaSolicitada]);
 
   // Facetas: considera os outros filtros, sem eliminar alternativas da própria faceta.
-  const contagemCategorias = contarPor(filtrarProdutos(base, filtros, exibicao, "categoria"), "categoria");
-  const contagemMarcas = contarPor(filtrarProdutos(base, filtros, exibicao, "marcas"), "marcas");
+  const contagemCategorias = useMemo(() => contarPor(filtrarProdutos(base, filtros, exibicao, "categoria"), "categoria"), [base, filtros, exibicao]);
+  const contagemMarcas = useMemo(() => contarPor(filtrarProdutos(base, filtros, exibicao, "marcas"), "marcas"), [base, filtros, exibicao]);
   const marcas = [...new Set([...contagemMarcas.keys(), ...filtros.marcas])]
     .sort((a, b) => a.localeCompare(b, "pt-BR"))
     .filter((marca) => normalizarBusca(marca).includes(normalizarBusca(buscaMarca)));
 
-  function atualizar(alterar: (novos: URLSearchParams) => void) {
+  function atualizar(alterar: (novos: URLSearchParams) => void, reiniciarPaginacao = true) {
     setSearchParams((anteriores) => {
       const novos = new URLSearchParams(anteriores);
       alterar(novos);
+      if (reiniciarPaginacao) novos.delete(PARAM_PAGINA);
       return novos;
     }, { replace: true, state: location.state });
+  }
+
+  function carregarMais() {
+    if (carregandoMais || !paginacao.temMais) return;
+    // A URL conserva a quantidade ao atualizar a página ou retornar de um produto.
+    // A transição mantém os cards existentes enquanto o próximo lote é renderizado.
+    iniciarCarregamento(() => {
+      atualizar((novos) => novos.set(PARAM_PAGINA, String(paginacao.pagina + 1)), false);
+    });
   }
 
   function definir(chave: string, valor: string) {
@@ -126,7 +142,7 @@ function ListaProdutos({ modo = "todos" }: ProdutosProps) {
   if (filtros.exclusivas) filtrosAtivos.push({ chave: "exclusivas", texto: "Exclusivas do site", remover: () => definir("exclusivas", "") });
   if (busca) filtrosAtivos.push({ chave: "busca", texto: `Busca: ${busca}`, remover: () => definir("busca", "") });
 
-  const quantidade = resultado.length;
+  const quantidade = paginacao.total;
   const totalTexto = `${quantidade} ${quantidade === 1 ? "produto encontrado" : "produtos encontrados"}`;
   const titulo = modo === "novidades" ? "Novidades" : modo === "destaques" ? "Produtos em destaque" : categoriaAtual?.nome || "Todos os produtos";
 
@@ -304,9 +320,38 @@ function ListaProdutos({ modo = "todos" }: ProdutosProps) {
 
         <div className="min-w-0">
           {quantidade > 0 ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
-              {resultado.map((produto) => <ProdutoCard key={produto.id} produto={produto} />)}
-            </div>
+            <>
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4" aria-busy={carregandoMais}>
+                {paginacao.itens.map((produto) => <ProdutoCard key={produto.id} produto={produto} />)}
+                {carregandoMais && Array.from({ length: Math.min(4, paginacao.proximoLote) }, (_, indice) => (
+                  <SkeletonProduto key={`skeleton-${indice}`} />
+                ))}
+              </div>
+
+              <div className="mt-8 flex flex-col items-center gap-3 pb-2">
+                <p role="status" aria-live="polite" className="text-sm text-gray-500">
+                  Exibindo <span className="font-semibold text-foreground">{paginacao.visiveis}</span> de{" "}
+                  <span className="font-semibold text-foreground">{paginacao.total}</span> produtos
+                </p>
+                <div className="h-1.5 w-full max-w-48 overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
+                  <div
+                    className="h-full rounded-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
+                    style={{ width: `${paginacao.percentual}%` }}
+                  />
+                </div>
+                {paginacao.temMais && (
+                  <button
+                    type="button"
+                    disabled={carregandoMais}
+                    onClick={carregarMais}
+                    className="flex w-full max-w-xs items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
+                  >
+                    {carregandoMais ? "Carregando..." : "Carregar mais produtos"}
+                    {!carregandoMais && <ChevronDown size={17} aria-hidden="true" />}
+                  </button>
+                )}
+              </div>
+            </>
           ) : (
             <div className="flex flex-col items-center rounded-xl border border-gray-200 bg-white px-6 py-16 text-center">
               <PackageSearch size={46} strokeWidth={1.25} className="text-gray-400" aria-hidden="true" />
@@ -318,5 +363,22 @@ function ListaProdutos({ modo = "todos" }: ProdutosProps) {
         </div>
       </div>
     </section>
+  );
+}
+
+
+// Só aparece durante a transição real de renderização, sem atraso artificial.
+function SkeletonProduto() {
+  return (
+    <div aria-hidden="true" className="min-w-0 animate-pulse overflow-hidden rounded-xl border border-gray-200 bg-white motion-reduce:animate-none">
+      <div className="aspect-square bg-gray-100" />
+      <div className="space-y-2 p-3">
+        <div className="h-2.5 w-1/2 rounded bg-gray-200" />
+        <div className="h-3 w-full rounded bg-gray-200" />
+        <div className="h-3 w-3/4 rounded bg-gray-200" />
+        <div className="h-5 w-1/2 rounded bg-gray-200" />
+        <div className="h-9 w-full rounded-lg bg-gray-200" />
+      </div>
+    </div>
   );
 }
