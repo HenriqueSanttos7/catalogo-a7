@@ -1,3 +1,4 @@
+import ImagemProduto from "../components/ui/ImagemProduto";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ShoppingCart, Minus, Plus, Truck, ChevronRight, Package } from "lucide-react";
@@ -35,7 +36,7 @@ export default function ProdutoDetalhes() {
     );
   }
 
-  const imagens = produto.imagens?.length ? produto.imagens : [produto.imagem];
+  const imagens = [...new Set([produto.imagem, ...(produto.imagens ?? [])].filter((imagem) => typeof imagem === "string" && imagem.trim() !== ""))];
 
   function formatarPreco(valor: number) {
     return valor.toLocaleString("pt-BR", {
@@ -66,17 +67,17 @@ export default function ProdutoDetalhes() {
             {/* FAVORITAR PRODUTO */}
             <BotaoFavorito produto={produto} tamanho={24} className="absolute right-4 top-4 z-10" />
 
-            <img src={imagens[imagemAtual]} alt={produto.nome} className="aspect-square w-full object-contain p-8 transition-transform duration-500 hover:scale-110" />
+            <ImagemProduto src={imagens[imagemAtual] ?? imagens[0]} alt={produto.nome} className="aspect-square w-full object-contain p-8 transition-transform duration-500 hover:scale-110" />
           </div>
 
           {/* MINIATURAS */}
-          <div className="mt-4 flex gap-3 overflow-x-auto">
+          {imagens.length > 1 && <div className="mt-4 flex gap-3 overflow-x-auto">
             {imagens.map((imagem, index) => (
               <button key={index} type="button" aria-label={`Visualizar imagem ${index + 1}`} onClick={() => setImagemAtual(index)} className={`h-20 w-20 shrink-0 overflow-hidden rounded-lg border-2 bg-white p-2 transition-colors ${imagemAtual === index ? "border-primary" : "border-gray-200"}`}>
-                <img src={imagem} alt={`${produto.nome} - imagem ${index + 1}`} className="h-full w-full object-contain" />
+                <ImagemProduto src={imagem} alt={`${produto.nome} - imagem ${index + 1}`} className="h-full w-full object-contain" />
               </button>
             ))}
-          </div>
+          </div>}
         </div>
 
         {/* INFORMAÇÕES DO PRODUTO */}

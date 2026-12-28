@@ -1,3 +1,4 @@
+import ImagemProduto from "../components/ui/ImagemProduto";
 import { create } from "zustand";
 import { toast } from "sonner";
 import { Heart } from "lucide-react";
@@ -57,7 +58,7 @@ export const useFavoritosStore = create<FavoritosStore>((set) => ({
     } else {
       toast(
         <div className="flex items-center gap-3">
-          <img src={produto.imagem} alt={produto.nome} className="h-14 w-14 shrink-0 rounded-lg border border-gray-100 bg-white object-contain p-1" />
+          <ImagemProduto src={produto.imagem} alt={produto.nome} className="h-14 w-14 shrink-0 rounded-lg border border-gray-100 bg-white object-contain p-1" />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 text-sm font-semibold text-red-500">
               <Heart size={16} fill="currentColor" /> Adicionado aos favoritos!

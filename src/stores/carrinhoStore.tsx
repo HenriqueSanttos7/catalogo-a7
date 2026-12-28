@@ -1,3 +1,4 @@
+import ImagemProduto from "../components/ui/ImagemProduto";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
@@ -80,7 +81,7 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
           toast(
             <div className="flex items-center gap-3">
               {/* IMAGEM DO PRODUTO */}
-              <img src={produto.imagem} alt={produto.nome} className="h-14 w-14 shrink-0 rounded-lg border border-gray-100 bg-white object-contain p-1" />
+              <ImagemProduto src={produto.imagem} alt={produto.nome} className="h-14 w-14 shrink-0 rounded-lg border border-gray-100 bg-white object-contain p-1" />
 
               {/* INFORMAÇÕES */}
               <div className="min-w-0 flex-1">

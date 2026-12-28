@@ -1,3 +1,4 @@
+import ImagemProduto from "../components/ui/ImagemProduto";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import ModalConfirmacao from "../components/ui/ModalConfirmacao";
@@ -129,7 +130,7 @@ export default function Carrinho() {
                   to={`/produto/${produto.id}`}
                   className="h-20 w-20 shrink-0 md:h-28 md:w-28"
                 >
-                  <img
+                  <ImagemProduto
                     src={produto.imagem}
                     alt={produto.nome}
                     className="h-full w-full object-contain"

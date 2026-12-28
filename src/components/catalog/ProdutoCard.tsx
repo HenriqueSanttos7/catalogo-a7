@@ -1,3 +1,4 @@
+import ImagemProduto from "../ui/ImagemProduto";
 import { ShoppingCart } from "lucide-react";
 import type { Produto } from "../../types/Produto";
 import BotaoFavorito from "../ui/BotaoFavorito";
@@ -62,7 +63,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
         to={`/produto/${produto.id}`}
         className="block aspect-4/4 shrink-0 overflow-hidden bg-white p-3 pt-8"
       >
-        <img
+        <ImagemProduto
           src={produto.imagem}
           alt={produto.nome}
           loading="lazy"

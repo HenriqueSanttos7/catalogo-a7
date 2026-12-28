@@ -1,3 +1,4 @@
+import ImagemProduto from "../../components/ui/ImagemProduto";
 import { useState } from "react";
 
 import {
@@ -384,7 +385,7 @@ export default function ProdutosAdmin() {
                 >
                   <td className="p-4">
                     <div className="flex items-center gap-3">
-                      <img
+                      <ImagemProduto
                         src={produto.imagem}
                         alt={produto.nome}
                         className="h-14 w-14 shrink-0 rounded-lg border border-gray-100 bg-white object-contain p-1"

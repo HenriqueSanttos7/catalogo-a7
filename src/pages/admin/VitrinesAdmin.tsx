@@ -1,3 +1,4 @@
+import ImagemProduto from "../../components/ui/ImagemProduto";
 import { useState } from "react";
 import { useOrdenacao } from "../../hooks/useOrdenacao";
 import { moverPara } from "../../utils/reordenarLista";
@@ -257,7 +258,7 @@ export default function VitrinesAdmin() {
                   <label key={produto.id} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-2 ${selecionado ? "border-primary bg-primary/5" : "border-gray-100"}`}>
                     <input type="checkbox" checked={!!selecionado} onChange={() => alternarProduto(produto.id)} className="h-4 w-4 accent-primary" />
                     {produto.imagem ? (
-                      <img src={produto.imagem} alt="" className="h-10 w-10 rounded-lg bg-gray-50 object-contain" />
+                      <ImagemProduto src={produto.imagem} alt="" className="h-10 w-10 rounded-lg bg-gray-50 object-contain" />
                     ) : (
                       <div className="h-10 w-10 rounded-lg bg-gray-100" />
                     )}

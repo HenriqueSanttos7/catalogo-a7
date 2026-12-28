@@ -1,3 +1,4 @@
+import ImagemProduto from "../ui/ImagemProduto";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { X, ShoppingCart, Minus, Plus, Trash2, ArrowRight } from "lucide-react";
@@ -105,7 +106,7 @@ export default function MiniCarrinho({ aberto, fechar }: MiniCarrinhoProps) {
               <article key={produto.id} className="flex items-start gap-4 border-b border-gray-100 p-5">
                 {/* IMAGEM */}
                 <Link to={`/produto/${produto.id}`} onClick={fechar} className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-gray-100">
-                  <img src={produto.imagem} alt={produto.nome} className="h-full w-full object-contain p-2" />
+                  <ImagemProduto src={produto.imagem} alt={produto.nome} className="h-full w-full object-contain p-2" />
                 </Link>
 
                 {/* INFORMAÇÕES */}

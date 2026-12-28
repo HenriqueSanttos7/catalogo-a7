@@ -1,3 +1,4 @@
+import ImagemProduto from "../ui/ImagemProduto";
 import { useState } from "react";
 
 import {
@@ -191,11 +192,7 @@ export default function FormularioProduto({
       return;
     }
 
-    if (podeEditar && !dados.imagem) {
-      setAba("imagens");
-      toast.warning("Selecione a imagem principal.");
-      return;
-    }
+    const fotos = [...new Set([dados.imagem, ...imagens].filter((imagem) => typeof imagem === "string" && imagem.trim() !== ""))];
 
     onSalvar({
       ...dados,
@@ -207,7 +204,8 @@ export default function FormularioProduto({
         ? precoCrediario
         : undefined,
       estoque,
-      imagens: [...new Set([dados.imagem, ...imagens.filter(Boolean)])],
+      imagem: fotos[0] ?? "",
+      imagens: fotos,
     });
   }
 
@@ -254,18 +252,11 @@ export default function FormularioProduto({
             )}
 
             <div className="relative block aspect-4/4 shrink-0 overflow-hidden bg-white p-3 pt-8">
-              {dados.imagem ? (
-                <img
-                  src={dados.imagem}
-                  alt={dados.nome.trim() || "Imagem do produto"}
-                  className="h-full w-full object-contain transition-transform duration-400 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                />
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-2 text-gray-300">
-                  <Package size={42} strokeWidth={1.3} />
-                  <span className="text-xs">Imagem do produto</span>
-                </div>
-              )}
+              <ImagemProduto
+                src={dados.imagem}
+                alt={dados.nome.trim() || "Imagem do produto"}
+                className="h-full w-full object-contain transition-transform duration-400 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              />
             </div>
 
             <div className="flex flex-1 flex-col p-3 md:p-2">
@@ -577,7 +568,7 @@ export default function FormularioProduto({
             <div className="space-y-6">
               <div className="max-w-sm">
                 <UploadImagem
-                  titulo="Imagem principal"
+                  titulo="Imagem principal (opcional)"
                   valor={dados.imagem}
                   largura={800}
                   altura={800}
@@ -609,7 +600,7 @@ export default function FormularioProduto({
                       className="relative overflow-hidden rounded-xl border border-gray-200 bg-white"
                     >
                       {imagem ? (
-                        <img
+                        <ImagemProduto
                           src={imagem}
                           alt={`Imagem ${index + 1}`}
                           className="aspect-square w-full object-contain p-3"
