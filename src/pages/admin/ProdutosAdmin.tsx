@@ -10,11 +10,13 @@ import {
   Pencil,
   Copy,
   Trash2,
+  ListChecks,
 } from "lucide-react";
 
 import { toast } from "sonner";
 
 import FormularioProduto from "../../components/admin/FormularioProduto";
+import EdicaoProdutosMassa from "../../components/admin/EdicaoProdutosMassa";
 import { useProdutosStore } from "../../stores/produtosStore";
 import { useCategoriasStore } from "../../stores/categoriasStore";
 import type { Produto } from "../../types/Produto";
@@ -28,6 +30,7 @@ export default function ProdutosAdmin() {
   const podeEditar = pode("produtos_editar");
   const podePrecos = pode("produtos_precos");
   const podeCadastrar = podeEditar && podePrecos;
+  const podeEdicaoMassa = podeEditar || podePrecos;
   const produtos = useProdutosStore((state) => state.produtos);
   const salvarProduto = useProdutosStore((state) => state.salvarProduto);
   const removerProduto = useProdutosStore((state) => state.removerProduto);
@@ -47,6 +50,8 @@ export default function ProdutosAdmin() {
   const [categoria, setCategoria] = useState("");
   const [status, setStatus] = useState("");
   const [editando, setEditando] = useState<Produto | null>(null);
+  const [selecionados, setSelecionados] = useState<Set<number>>(() => new Set());
+  const [edicaoMassaAberta, setEdicaoMassaAberta] = useState(false);
 
   const ativos = produtos.filter((produto) => produto.ativo !== false).length;
 
@@ -93,12 +98,38 @@ export default function ProdutosAdmin() {
     );
   });
 
+  const listaSelecionada = lista.filter((produto) => selecionados.has(produto.id));
+  const todosSelecionados = lista.length > 0 && listaSelecionada.length === lista.length;
+
+  function limparSelecao() {
+    setEdicaoMassaAberta(false);
+    setSelecionados(new Set());
+  }
+
+  function alternarSelecao(id: number) {
+    if (!podeEdicaoMassa || editando) return;
+    setEdicaoMassaAberta(false);
+    setSelecionados((anteriores) => {
+      const proximos = new Set(anteriores);
+      if (proximos.has(id)) proximos.delete(id);
+      else proximos.add(id);
+      return proximos;
+    });
+  }
+
+  function selecionarTodos() {
+    if (!podeEdicaoMassa || editando) return;
+    setEdicaoMassaAberta(false);
+    setSelecionados(todosSelecionados ? new Set() : new Set(lista.map((p) => p.id)));
+  }
+
   function gerarId() {
     return Math.max(Date.now(), ...produtos.map((p) => p.id + 1));
   }
 
   function abrirFormulario(produto: Produto) {
     if (!podeEditar && !podePrecos) return;
+    limparSelecao();
     setEditando(produto);
 
     window.scrollTo({
@@ -297,7 +328,7 @@ export default function ProdutosAdmin() {
 
             <input
               value={busca}
-              onChange={(e) => setBusca(e.target.value)}
+              onChange={(e) => { setBusca(e.target.value); limparSelecao(); }}
               placeholder="Buscar nome, código ou referência..."
               className="min-w-0 flex-1 py-3 text-sm outline-none"
             />
@@ -305,7 +336,7 @@ export default function ProdutosAdmin() {
 
           <select
             value={categoria}
-            onChange={(e) => setCategoria(e.target.value)}
+            onChange={(e) => { setCategoria(e.target.value); limparSelecao(); }}
             className={classeInput}
           >
             <option value="">Todas as categorias</option>
@@ -322,7 +353,7 @@ export default function ProdutosAdmin() {
 
           <select
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => { setStatus(e.target.value); limparSelecao(); }}
             className={classeInput}
           >
             <option value="">Todos os status</option>
@@ -333,7 +364,7 @@ export default function ProdutosAdmin() {
 
           <select
             value={fabricante}
-            onChange={(e) => setFabricante(e.target.value)}
+            onChange={(e) => { setFabricante(e.target.value); limparSelecao(); }}
             className={classeInput}
           >
             <option value="">Todos os fabricantes</option>
@@ -350,7 +381,7 @@ export default function ProdutosAdmin() {
 
           <select
             value={ecommerce}
-            onChange={(e) => setEcommerce(e.target.value)}
+            onChange={(e) => { setEcommerce(e.target.value); limparSelecao(); }}
             className={classeInput}
           >
             <option value="">Disponibilidade e-commerce</option>
@@ -363,11 +394,57 @@ export default function ProdutosAdmin() {
           {lista.length} produto(s) encontrado(s)
         </p>
 
+        {podeEdicaoMassa && listaSelecionada.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-primary/5 p-3">
+            <p role="status" aria-live="polite" className="text-sm font-medium text-primary">
+              {listaSelecionada.length} de {lista.length} produtos selecionados
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" disabled={!!editando} onClick={limparSelecao} className="rounded-lg px-3 py-2 text-xs font-medium text-gray-500 hover:bg-gray-100 disabled:opacity-50">Limpar seleção</button>
+              <button type="button" disabled={!!editando} onClick={() => setEdicaoMassaAberta(true)} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50">
+                <ListChecks size={18} aria-hidden="true" /> Editar selecionados
+              </button>
+            </div>
+          </div>
+        )}
+
+        {podeEdicaoMassa && edicaoMassaAberta && listaSelecionada.length > 0 && !editando && (
+          <EdicaoProdutosMassa
+            key={`${podeEditar}-${podePrecos}`}
+            produtos={listaSelecionada}
+            categorias={categorias}
+            podeEditar={podeEditar}
+            podePrecos={podePrecos}
+            onCancelar={() => setEdicaoMassaAberta(false)}
+            onAplicado={(quantidade) => {
+              setEdicaoMassaAberta(false);
+              limparSelecao();
+              toast.success(`${quantidade} ${quantidade === 1 ? "produto atualizado" : "produtos atualizados"} com sucesso!`);
+            }}
+          />
+        )}
+
         {/* TABELA */}
         <div className="overflow-x-auto">
-          <table className="w-full min-w-760px text-left text-sm">
+          <table className="w-full min-w-[810px] text-left text-sm">
             <thead className="border-y border-gray-100 bg-gray-50 text-xs text-gray-500">
               <tr>
+                {podeEdicaoMassa && (
+                  <th className="w-12 py-4 pl-4 pr-1">
+                    <input
+                      type="checkbox"
+                      ref={(elemento) => {
+                        if (elemento) elemento.indeterminate = listaSelecionada.length > 0 && !todosSelecionados;
+                      }}
+                      checked={todosSelecionados}
+                      disabled={!lista.length || !!editando}
+                      onChange={selecionarTodos}
+                      aria-label="Selecionar todos os produtos filtrados"
+                      title="Selecionar todos os produtos filtrados"
+                      className="h-4 w-4 cursor-pointer accent-primary disabled:opacity-40"
+                    />
+                  </th>
+                )}
                 <th className="p-4 font-medium">Produto</th>
                 <th className="p-4 font-medium">Categoria</th>
                 <th className="p-4 font-medium">Preço</th>
@@ -381,8 +458,13 @@ export default function ProdutosAdmin() {
               {lista.map((produto) => (
                 <tr
                   key={produto.id}
-                  className="transition-colors hover:bg-gray-50"
+                  className={`transition-colors hover:bg-gray-50 ${podeEdicaoMassa && selecionados.has(produto.id) ? "bg-primary/5" : ""}`}
                 >
+                  {podeEdicaoMassa && (
+                    <td className="w-12 py-4 pl-4 pr-1">
+                      <input type="checkbox" checked={selecionados.has(produto.id)} disabled={!!editando} onChange={() => alternarSelecao(produto.id)} aria-label={`Selecionar ${produto.nome}`} className="h-4 w-4 cursor-pointer accent-primary disabled:opacity-40" />
+                    </td>
+                  )}
                   <td className="p-4">
                     <div className="flex items-center gap-3">
                       <ImagemProduto
