@@ -19,11 +19,11 @@ import { useAuthStore } from "../../stores/authStore";
 import MiniCarrinho from "../cart/MiniCarrinho";
 import FavoritosHeader from "./FavoritosHeader";
 import BotaoTema from "../ui/BotaoTema";
+import PesquisaProdutos from "./PesquisaProdutos";
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [busca, setBusca] = useState("");
   const navigate = useNavigate();
   const [carrinhoAberto, setCarrinhoAberto] = useState(false);
   const [perfilAberto, setPerfilAberto] = useState(false);
@@ -64,19 +64,6 @@ export default function Header() {
   const totalItens = useCarrinhoStore((state) =>
     state.itens.reduce((total, item) => total + item.quantidade, 0)
   );
-
-  // PESQUISA GLOBAL DE PRODUTOS
-  function pesquisarProdutos() {
-    const termo = busca.trim();
-
-    if (!termo) return;
-
-    navigate(`/produtos?busca=${encodeURIComponent(termo)}`);
-
-    setSearchOpen(false);
-    setMenuOpen(false);
-    setBusca("");
-  }
 
   return (
     <>
@@ -151,6 +138,7 @@ export default function Header() {
                   setMenuOpen(false);
                   setPerfilAberto(false);
                 }}
+                data-a7-pesquisa-toggle
                 aria-label={searchOpen ? "Fechar pesquisa" : "Abrir pesquisa"}
                 aria-expanded={searchOpen}
                 className="transition-colors hover:text-primary"
@@ -287,39 +275,7 @@ export default function Header() {
 
           {/* CAMPO DE PESQUISA EXPANSÍVEL */}
           {searchOpen && (
-            <div className="pb-4">
-              <form
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  pesquisarProdutos();
-                }}
-                className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white/80 px-4 py-3"
-              >
-                <Search
-                  size={20}
-                  strokeWidth={2}
-                  className="shrink-0 text-gray-400"
-                />
-
-                <input
-                  autoFocus
-                  type="search"
-                  placeholder="Buscar por nome, código ou marca..."
-                  aria-label="Buscar produtos"
-                  value={busca}
-                  onChange={(event) => setBusca(event.target.value)}
-                  className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-                />
-
-                <button
-                  type="submit"
-                  disabled={!busca.trim()}
-                  className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-hover disabled:opacity-50"
-                >
-                  Buscar
-                </button>
-              </form>
-            </div>
+            <PesquisaProdutos onFechar={() => setSearchOpen(false)} />
           )}
         </div>
 
@@ -339,7 +295,7 @@ export default function Header() {
             <div className="mt-3 border-t border-gray-100 px-4 pt-3">
               <BotaoTema
                 comTexto
-                className="w-full justify-start rounded-xl"
+                className="w-full !justify-start !rounded-xl"
               />
             </div>
           </nav>
@@ -393,6 +349,7 @@ export default function Header() {
         {/* PESQUISA */}
         <button
           type="button"
+          data-a7-pesquisa-toggle
           aria-expanded={searchOpen}
           onClick={() => {
             setSearchOpen((prev) => !prev);

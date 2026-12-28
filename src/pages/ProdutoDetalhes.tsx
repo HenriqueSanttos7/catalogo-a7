@@ -1,4 +1,5 @@
 import ImagemProduto from "../components/ui/ImagemProduto";
+import CompartilharProduto from "../components/catalog/CompartilharProduto";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ShoppingCart, Minus, Plus, Truck, ChevronRight, Package } from "lucide-react";
@@ -168,6 +169,10 @@ export default function ProdutoDetalhes() {
               </button>
             </div>
           )}
+
+          <div className="mt-4">
+            <CompartilharProduto key={produto.id} produto={produto} />
+          </div>
         </div>
       </div>
 

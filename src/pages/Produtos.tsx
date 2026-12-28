@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, ChevronRight, PackageSearch } from "lucide-react";
 
 import { useProdutos } from "../hooks/useProdutos";
+import { buscarProdutos } from "../utils/buscarProdutos";
 import { useCategoriasStore } from "../stores/categoriasStore";
 import ProdutoCard from "../components/catalog/ProdutoCard";
 
@@ -10,7 +11,15 @@ interface ProdutosProps {
   modo?: "todos" | "novidades" | "destaques";
 }
 
-export default function Produtos({ modo = "todos" }: ProdutosProps) {
+export default function Produtos(props: ProdutosProps) {
+  const { state } = useLocation();
+  const pesquisaGlobal = typeof state?.pesquisaGlobal === "number" ? state.pesquisaGlobal : "normal";
+  // Nova pesquisa global começa sem os filtros da listagem anterior.
+  return <ListaProdutos key={pesquisaGlobal} {...props} />;
+}
+
+function ListaProdutos({ modo = "todos" }: ProdutosProps) {
+  const location = useLocation();
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -35,7 +44,7 @@ export default function Produtos({ modo = "todos" }: ProdutosProps) {
 
         return parametros;
       },
-      { replace: true },
+      { replace: true, state: location.state },
     );
   }
 
@@ -65,21 +74,8 @@ export default function Produtos({ modo = "todos" }: ProdutosProps) {
     setOrdenacao("relevancia");
   }
 
-  // NORMALIZAR TEXTO DA PESQUISA
-  function normalizar(texto: string) {
-    return texto
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .trim();
-  }
-
-  // FILTRAR PRODUTOS
-  const produtosFiltrados = produtos.filter((produto) => {
-    const textoBusca = normalizar(busca);
-
-    const correspondeBusca = normalizar(`${produto.nome} ${produto.codigo} ${produto.marca}`).includes(textoBusca);
-
+  // A mesma busca do header, mantendo a classificação por relevância.
+  const produtosFiltrados = buscarProdutos(produtos, busca).filter((produto) => {
     const correspondeCategoria = !categoria || produto.categoria === categoria;
 
     const correspondeMarca = marcas.length === 0 || marcas.includes(produto.marca);
@@ -88,7 +84,7 @@ export default function Produtos({ modo = "todos" }: ProdutosProps) {
 
     const correspondeModo = modo === "todos" || (modo === "destaques" && produto.destaque) || (modo === "novidades" && produto.novidade === true);
 
-    return correspondeBusca && correspondeCategoria && correspondeMarca && correspondeEstoque && correspondeModo;
+    return correspondeCategoria && correspondeMarca && correspondeEstoque && correspondeModo;
   });
 
   // ORDENAR PRODUTOS
@@ -107,7 +103,7 @@ export default function Produtos({ modo = "todos" }: ProdutosProps) {
         return b.nome.localeCompare(a.nome, "pt-BR");
 
       default:
-        return Number(b.destaque) - Number(a.destaque);
+        return busca.trim() ? 0 : Number(b.destaque) - Number(a.destaque);
     }
   });
 
