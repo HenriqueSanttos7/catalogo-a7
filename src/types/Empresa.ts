@@ -1,3 +1,12 @@
+export interface ConfiguracaoSeo {
+  nomeSite: string;
+  tituloInicio: string;
+  descricao: string;
+  imagemCompartilhamento: string;
+  dominioPublico: string;
+  permitirIndexacao: boolean;
+}
+
 export interface PaginasInstitucionais {
   sobre: string;
   privacidade: string;
@@ -36,9 +45,6 @@ export interface Empresa {
   segmento: string;
   logo: string;
 
-  cardsProduto?: Partial<ConfiguracaoCards>;
-  modoDark?: Partial<ConfiguracaoModoDark>;
-
   identidadeVisual: {
     primary: string;
     primaryHover: string;
@@ -48,7 +54,12 @@ export interface Empresa {
     fonte: string;
   };
 
+  // Opcional: mantém compatibilidade com empresas cadastradas antes do modo dark.
+  modoDark?: Partial<ConfiguracaoModoDark>;
+
   paginasInstitucionais?: Partial<PaginasInstitucionais>;
+
+  seo?: Partial<ConfiguracaoSeo>;
 
   telefone: string;
   whatsapp: string;
@@ -81,6 +92,9 @@ export interface Empresa {
     destaques: boolean;
     login: boolean;
   };
+
+  // Opcional para configuração já persistida antes desta funcionalidade.
+  cardsProduto?: Partial<ConfiguracaoCards>;
 
   modalidade: "catalogo" | "orcamento" | "cardapio";
 }

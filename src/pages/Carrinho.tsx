@@ -15,6 +15,7 @@ import EnviarPedido from "../components/cart/EnviarPedido";
 import { useCarrinhoStore } from "../stores/carrinhoStore";
 import { useEmpresaStore } from "../stores/empresaStore";
 import { useFuncionalidades } from "../hooks/useFuncionalidades";
+import { rotaProduto } from "../utils/seoCatalogo";
 
 export default function Carrinho() {
   const funcionalidades = useFuncionalidades();
@@ -119,7 +120,7 @@ export default function Carrinho() {
               onCancelar={() => setConfirmarLimpeza(false)}
               onConfirmar={limparCarrinho}
             />
-            
+
             {itens.map(({ produto, quantidade }) => (
               <article
                 key={produto.id}
@@ -127,7 +128,7 @@ export default function Carrinho() {
               >
                 {/* IMAGEM */}
                 <Link
-                  to={`/produto/${produto.id}`}
+                  to={rotaProduto(produto)}
                   className="h-20 w-20 shrink-0 md:h-28 md:w-28"
                 >
                   <ImagemProduto
@@ -144,7 +145,7 @@ export default function Carrinho() {
                   </p>
 
                   <Link
-                    to={`/produto/${produto.id}`}
+                    to={rotaProduto(produto)}
                     className="mt-1 block text-sm font-medium hover:text-primary-hover md:text-base"
                   >
                     {produto.nome}

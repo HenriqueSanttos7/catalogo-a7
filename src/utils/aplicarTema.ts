@@ -47,9 +47,6 @@ export function aplicarTema(empresa: Empresa) {
     root.style.setProperty(chave, valor);
   }
 
-  // TÍTULO DA PÁGINA
-  document.title = empresa.nome;
-
   // FAVICON AUTOMÁTICO A PARTIR DA LOGOMARCA
 
   let favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');

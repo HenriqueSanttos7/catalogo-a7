@@ -2,6 +2,8 @@ import { lazy, Suspense } from "react";
 import { Routes, Route, useParams } from "react-router-dom";
 import { Toaster } from "sonner";
 import SkeletonScreen from "./components/ui/SkeletonScreen";
+import SeoCatalogo from "./components/layout/SeoCatalogo";
+import RotaProdutoSeo from "./components/layout/RotaProdutoSeo";
 
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
 const Home = lazy(() => import("./pages/Home"));
@@ -29,6 +31,7 @@ const PaginaInstitucional = lazy(() => import("./pages/PaginaInstitucional"));
 const HistoricoAtividades = lazy(
   () => import("./pages/admin/HistoricoAtividades")
 );
+const SeoAdmin = lazy(() => import("./pages/admin/SeoAdmin"));
 
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
 import RotaProtegida from "./components/layout/RotaProtegida";
@@ -49,6 +52,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <SeoCatalogo />
       <Toaster
         position="bottom-right"
         richColors
@@ -244,6 +248,14 @@ export default function App() {
               }
             />
             <Route
+              path="seo"
+              element={
+                <RotaPermissao permissao="seo">
+                  <SeoAdmin />
+                </RotaPermissao>
+              }
+            />
+            <Route
               path="*"
               element={<NaoEncontrado administrativo />}
             />
@@ -259,8 +271,12 @@ export default function App() {
                     element={<Home />}
                   />
                   <Route
-                    path="/produto/:id"
-                    element={<RotaProduto />}
+                    path="/produto/:id/:slug?"
+                    element={
+                      <RotaProdutoSeo>
+                        <RotaProduto />
+                      </RotaProdutoSeo>
+                    }
                   />
                   <Route
                     path="/produtos"

@@ -3,6 +3,8 @@ import { Copy, Share2, X } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { toast } from "sonner";
 import type { Produto } from "../../types/Produto";
+import { useEmpresaStore } from "../../stores/empresaStore";
+import { urlProdutoCompartilhamento } from "../../utils/seoCatalogo";
 
 export default function CompartilharProduto({ produto }: { produto: Produto }) {
   const [aberto, setAberto] = useState(false);
@@ -13,10 +15,15 @@ export default function CompartilharProduto({ produto }: { produto: Produto }) {
   const painelId = useId();
 
   // Compartilha apenas a rota pública, sem filtros, parâmetros de sessão ou hash.
+  const empresa = useEmpresaStore((state) => state.configuracoes);
+  const url = urlProdutoCompartilhamento(
+    produto,
+    empresa,
+    window.location.origin
+  );
   const endereco = new URL(window.location.href);
   endereco.search = "";
   endereco.hash = "";
-  const url = endereco.href;
   const mensagem = `Confira este produto: ${produto.nome}\n${url}`;
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(mensagem)}`;
   const compartilharNativo = typeof navigator.share === "function";
