@@ -229,10 +229,29 @@ export function lerPreferenciasTabela(storage?: Pick<Storage, "getItem">) {
 // como fórmulas ao abrir em uma planilha; números mantêm o formato decimal.
 function csvTexto(valor: unknown) {
   let texto = String(valor ?? "");
-  if (/^[\s\u0000-\u001f]*[=+\-@]/.test(texto) || /^[\t\r\n]/.test(texto))
+
+  let inicio = 0;
+
+  while (
+    inicio < texto.length &&
+    (texto.charCodeAt(inicio) <= 31 || /\s/.test(texto.charAt(inicio)))
+  ) {
+    inicio++;
+  }
+
+  const primeiroCaractere = texto.charAt(inicio);
+
+  const formula = ["=", "+", "-", "@"].includes(primeiroCaractere);
+
+  const controleInicial = texto.length > 0 && texto.charCodeAt(0) <= 31;
+
+  if (formula || controleInicial) {
     texto = "'" + texto;
+  }
+
   return '"' + texto.replace(/"/g, '""') + '"';
 }
+
 function csvNumero(valor: number | undefined, casas?: number) {
   return typeof valor === "number" && Number.isFinite(valor)
     ? (casas === undefined ? String(valor) : valor.toFixed(casas)).replace(

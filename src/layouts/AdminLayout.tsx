@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Menu, X, CircleUserRound, LogOut } from "lucide-react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Menu, X, CircleUserRound, LogOut, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import AdminSidebar from "../components/admin/AdminSidebar";
 import BotaoTema from "../components/ui/BotaoTema";
@@ -9,8 +9,43 @@ import { useAuthStore } from "../stores/authStore";
 import { useAcessoAdmin } from "../hooks/useAcessoAdmin";
 import { perfisUsuario } from "../types/Usuario";
 
+export interface AdminLayoutContext {
+  larguraTotalProdutos: boolean;
+  alternarLarguraProdutos: () => void;
+}
+
+const CHAVE_MENU = "catalogo-a7-admin-menu-recolhido";
+const CHAVE_LARGURA = "catalogo-a7-admin-produtos-largura-total";
+
+function lerPreferencia(chave: string) {
+  try { return window.localStorage.getItem(chave) === "1"; }
+  catch { return false; }
+}
+
+function salvarPreferencia(chave: string, valor: boolean) {
+  try { window.localStorage.setItem(chave, valor ? "1" : "0"); }
+  catch { /* Continua funcionando durante a sessão. */ }
+}
+
 export default function AdminLayout() {
   const [menuAberto, setMenuAberto] = useState(false);
+  const [menuRecolhido, setMenuRecolhido] = useState(() => lerPreferencia(CHAVE_MENU));
+  const [larguraTotalProdutos, setLarguraTotalProdutos] = useState(() => lerPreferencia(CHAVE_LARGURA));
+  const { pathname } = useLocation();
+  const paginaProdutos = pathname.replace(/\/+$/, "") === "/admin/produtos";
+  const larguraAmpla = paginaProdutos && larguraTotalProdutos;
+
+  function alternarMenuDesktop() {
+    const proximo = !menuRecolhido;
+    setMenuRecolhido(proximo);
+    salvarPreferencia(CHAVE_MENU, proximo);
+  }
+
+  function alternarLarguraProdutos() {
+    const proximo = !larguraTotalProdutos;
+    setLarguraTotalProdutos(proximo);
+    salvarPreferencia(CHAVE_LARGURA, proximo);
+  }
 
   const empresa = useEmpresaStore((state) => state.configuracoes);
   const logout = useAuthStore((state) => state.logout);
@@ -26,8 +61,8 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* SIDEBAR DESKTOP */}
-      <div className="fixed inset-y-0 left-0 z-40 hidden lg:block">
-        <AdminSidebar />
+      <div id="admin-menu-desktop" className="fixed inset-y-0 left-0 z-40 hidden lg:block">
+        <AdminSidebar recolhido={menuRecolhido} />
       </div>
 
       {/* SIDEBAR MOBILE */}
@@ -55,7 +90,7 @@ export default function AdminLayout() {
         </div>
       )}
 
-      <div className="lg:ml-64">
+      <div className={`min-w-0 transition-[margin-left] duration-200 ease-out motion-reduce:transition-none ${menuRecolhido ? "lg:ml-20" : "lg:ml-64"}`}>
         {/* HEADER ADMIN */}
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-gray-200 bg-white/85 px-4 backdrop-blur-lg md:px-8">
           <div className="flex items-center gap-3">
@@ -66,6 +101,18 @@ export default function AdminLayout() {
               className="lg:hidden"
             >
               <Menu size={24} />
+            </button>
+
+            <button
+              type="button"
+              aria-controls="admin-menu-desktop"
+              aria-expanded={!menuRecolhido}
+              aria-label={menuRecolhido ? "Expandir menu lateral" : "Recolher menu lateral"}
+              title={menuRecolhido ? "Expandir menu lateral" : "Recolher menu lateral"}
+              onClick={alternarMenuDesktop}
+              className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:border-primary hover:text-primary lg:flex"
+            >
+              {menuRecolhido ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
             </button>
 
             <span className="text-sm font-medium">Painel administrativo</span>
@@ -92,8 +139,8 @@ export default function AdminLayout() {
         </header>
 
         {/* CONTEÚDO DAS PÁGINAS */}
-        <main className="mx-auto max-w-6xl p-4 md:p-8">
-          <Outlet />
+        <main className={`mx-auto w-full min-w-0 ${larguraAmpla ? "max-w-6xl p-4 md:p-8 lg:max-w-none lg:p-4" : "max-w-6xl p-4 md:p-8"}`}>
+          <Outlet context={{ larguraTotalProdutos, alternarLarguraProdutos } satisfies AdminLayoutContext} />
         </main>
       </div>
     </div>
