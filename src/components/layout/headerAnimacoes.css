@@ -1,0 +1,72 @@
+/* Animações locais do header do Catálogo A7.
+   Sem dependência adicional; não alteram os cards e páginas do catálogo. */
+.a7-header-search {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: a7-header-expand 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.a7-header-search-content {
+  animation: a7-header-down 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.a7-header-popover {
+  transform-origin: top center;
+  animation: a7-header-down 200ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.a7-header-sheet {
+  transform-origin: bottom center;
+  animation: a7-header-up 240ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.a7-header-fade {
+  animation: a7-header-fade-in 180ms ease-out;
+}
+.a7-header-action,
+.a7-header-category,
+.a7-header-mobile-nav .mobile-nav-item {
+  transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+.a7-header-action:active,
+.a7-header-category:active,
+.a7-header-mobile-nav .mobile-nav-item:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  .a7-header-action:hover { transform: translateY(-1px); }
+  .a7-header-category:hover { transform: translateY(-2px); }
+}
+@keyframes a7-header-expand {
+  from { grid-template-rows: 0fr; }
+  to { grid-template-rows: 1fr; }
+}
+@keyframes a7-header-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes a7-header-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes a7-header-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .a7-header-search,
+  .a7-header-search-content,
+  .a7-header-popover,
+  .a7-header-sheet,
+  .a7-header-fade {
+    animation: none !important;
+  }
+  .a7-header-action,
+  .a7-header-category,
+  .a7-header-mobile-nav .mobile-nav-item {
+    transition: none !important;
+  }
+  .a7-header-action:hover,
+  .a7-header-action:active,
+  .a7-header-category:hover,
+  .a7-header-category:active,
+  .a7-header-mobile-nav .mobile-nav-item:active {
+    transform: none !important;
+  }
+}
