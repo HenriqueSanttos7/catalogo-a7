@@ -26,6 +26,9 @@ const NaoEncontrado = lazy(() => import("./pages/NaoEncontrado"));
 const Clientes = lazy(() => import("./pages/admin/Clientes"));
 const MinhaConta = lazy(() => import("./pages/MinhaConta"));
 const PaginaInstitucional = lazy(() => import("./pages/PaginaInstitucional"));
+const HistoricoAtividades = lazy(
+  () => import("./pages/admin/HistoricoAtividades")
+);
 
 import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
 import RotaProtegida from "./components/layout/RotaProtegida";
@@ -229,6 +232,14 @@ export default function App() {
               element={
                 <RotaPermissao permissao="clientes">
                   <Clientes />
+                </RotaPermissao>
+              }
+            />
+            <Route
+              path="historico"
+              element={
+                <RotaPermissao permissao="historico_visualizar">
+                  <HistoricoAtividades />
                 </RotaPermissao>
               }
             />

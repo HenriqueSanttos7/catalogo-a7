@@ -345,16 +345,24 @@ export default function ProdutosAdmin() {
       salvarProduto(dados);
       setEditando(null);
       toast.success("Produto salvo com sucesso!");
-    } catch {
-      toast.error("Não foi possível salvar. Verifique o armazenamento.");
+    } catch (erro) {
+      toast.error(
+        erro instanceof Error ? erro.message : "Não foi possível salvar."
+      );
     }
   }
 
   function excluir(produto: Produto) {
     if (!podeEditar) return;
     if (window.confirm(`Excluir o produto "${produto.nome}"?`)) {
-      removerProduto(produto.id);
-      toast.success("Produto removido!");
+      try {
+        removerProduto(produto.id);
+        toast.success("Produto removido!");
+      } catch (erro) {
+        toast.error(
+          erro instanceof Error ? erro.message : "Não foi possível remover."
+        );
+      }
     }
   }
 
@@ -441,7 +449,16 @@ export default function ProdutosAdmin() {
             aria-checked={produto.ativo !== false}
             disabled={!!editando || !podeEditar}
             onClick={() => {
-              if (podeEditar) alternarStatus(produto.id);
+              if (!podeEditar) return;
+              try {
+                alternarStatus(produto.id);
+              } catch (erro) {
+                toast.error(
+                  erro instanceof Error
+                    ? erro.message
+                    : "Não foi possível alterar a situação."
+                );
+              }
             }}
             className={`rounded-full px-3 py-1 text-xs font-medium disabled:cursor-default ${produto.ativo !== false ? "bg-green-50 text-green-700" : "bg-gray-100 text-gray-500"}`}
           >

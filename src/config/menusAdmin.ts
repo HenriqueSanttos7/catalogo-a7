@@ -11,6 +11,7 @@ import {
   UsersRound,
   UserRound,
   ShieldCheck,
+  History,
 } from "lucide-react";
 
 import type { Permissao } from "../types/Permissao";
@@ -84,6 +85,12 @@ export const menusAdmin = [
     icone: UserRound,
   },
   {
+    nome: "Histórico de atividades",
+    rota: "/admin/historico",
+    permissao: "historico_visualizar",
+    icone: History,
+  },
+  {
     nome: "Usuários",
     rota: "/admin/usuarios",
     permissao: "usuarios",
@@ -95,5 +102,9 @@ export const menusAdmin = [
     permissao: "permissoes",
     icone: ShieldCheck,
   },
-] satisfies { nome: string; rota: string; icone: typeof LayoutDashboard; permissao: Permissao }[];
-
+] satisfies {
+  nome: string;
+  rota: string;
+  icone: typeof LayoutDashboard;
+  permissao: Permissao;
+}[];
