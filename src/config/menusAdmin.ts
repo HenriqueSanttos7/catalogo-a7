@@ -12,6 +12,7 @@ import {
   UserRound,
   ShieldCheck,
   History,
+  Boxes,
   Globe,
 } from "lucide-react";
 
@@ -66,6 +67,12 @@ export const menusAdmin = [
     rota: "/admin/produtos",
     permissao: "produtos_visualizar",
     icone: Package,
+  },
+  {
+    nome: "Estoque",
+    rota: "/admin/estoque",
+    permissao: "configurar_estoque",
+    icone: Boxes,
   },
   {
     nome: "Funcionalidades",

@@ -1,3 +1,4 @@
+import { disponivelParaVenda } from "./politicaEstoque";
 import type { Produto } from "../types/Produto";
 
 export type OrdenacaoProdutos = "relevancia" | "menor-preco" | "maior-preco" | "nome-az" | "nome-za" | "novidades";
@@ -59,7 +60,7 @@ export function lerFaixa(filtros: Pick<FiltrosProdutos, "minimo" | "maximo">) {
 }
 
 export function emEstoque(produto: Produto) {
-  return produto.estoque > 0 && produto.disponivelVenda !== false;
+  return disponivelParaVenda(produto);
 }
 
 export function emOferta(produto: Produto, exibicao: ExibicaoFiltros) {

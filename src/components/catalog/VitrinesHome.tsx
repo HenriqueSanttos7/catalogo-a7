@@ -1,3 +1,5 @@
+import { useEmpresaStore } from "../../stores/empresaStore";
+import { obterConfiguracaoEstoque, ordenarDisponibilidade } from "../../utils/politicaEstoque";
 import CarrosselProdutos from "./CarrosselProdutos";
 
 import { useVitrinesStore } from "../../stores/vitrinesStore";
@@ -6,6 +8,7 @@ import { useFuncionalidades } from "../../hooks/useFuncionalidades";
 
 export default function VitrinesHome() {
   const produtos = useProdutos();
+  const estoque = useEmpresaStore((s) => s.configuracoes.estoque);
   const vitrines = useVitrinesStore((state) => state.vitrines);
 
   const funcionalidades = useFuncionalidades();
@@ -55,7 +58,7 @@ export default function VitrinesHome() {
                 lista.findIndex((item) => item.id === produto.id) === indice,
             );
 
-        const selecionados = produtosUnicos.slice(0, vitrine.limite);
+        const selecionados = ordenarDisponibilidade(produtosUnicos, obterConfiguracaoEstoque(estoque)).slice(0, vitrine.limite);
 
         if (selecionados.length === 0) {
           return null;

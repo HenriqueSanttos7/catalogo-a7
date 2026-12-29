@@ -1,3 +1,4 @@
+import { carrinhoTemProblemasAgora, useValidacaoCarrinho } from "../../hooks/useValidacaoCarrinho";
 import { useRef, useState } from "react";
 import { X, Truck, Store, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -37,6 +38,7 @@ export default function EnviarPedido() {
   const cliente = useAuthStore((state) => clienteAutenticado(state.usuario, state.isAuthenticated));
   const empresa = useEmpresaStore((state) => state.configuracoes);
   const itens = useCarrinhoStore((state) => state.itens);
+  const { temProblemas } = useValidacaoCarrinho();
   const funcionalidades = empresa.funcionalidades;
 
   const [recebimentoSelecionado, setRecebimento] = useState<"retirada" | "entrega">(empresa.permiteRetirada ? "retirada" : "entrega");
@@ -74,6 +76,10 @@ export default function EnviarPedido() {
 
   function abrirPedido() {
     setErro("");
+    if (carrinhoTemProblemasAgora()) {
+      setErro("Revise as quantidades e remova os produtos indisponíveis.");
+      return;
+    }
     const atual = obterClienteAtual();
     if (!atual) {
       irParaLogin();
@@ -94,6 +100,10 @@ export default function EnviarPedido() {
     setErro("");
 
     if (!funcionalidades.carrinho || !funcionalidades.pedidosWhatsApp || itens.length === 0) return;
+    if (carrinhoTemProblemasAgora()) {
+      setErro("O estoque mudou. Feche esta janela e revise o carrinho antes de enviar.");
+      return;
+    }
 
     // Confere novamente a sessão no momento de enviar, inclusive se
     // o cliente saiu da conta enquanto o formulário estava aberto.
@@ -211,7 +221,7 @@ export default function EnviarPedido() {
   return (
     <>
       {/* BOTÃO PRINCIPAL */}
-      <button type="button" disabled={itens.length === 0} onClick={abrirPedido} className="btn-slide mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-4 text-sm font-medium disabled:opacity-50">
+      <button type="button" disabled={itens.length === 0 || temProblemas} onClick={abrirPedido} className="btn-slide mt-5 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-4 text-sm font-medium disabled:opacity-50">
         <FaWhatsapp size={21} />
         {cliente ? "Enviar pedido pelo WhatsApp" : "Entrar para enviar pedido"}
       </button>
@@ -351,7 +361,8 @@ export default function EnviarPedido() {
           )}
 
           {/* ENVIAR */}
-          <button type="submit" disabled={!cliente || itens.length === 0} className="flex w-full items-center justify-center gap-3 rounded-xl bg-green-600 px-4 py-4 text-sm font-medium text-white transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
+          {temProblemas && <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-600">O estoque mudou. Feche a janela e revise os itens.</p>}
+          <button type="submit" disabled={!cliente || itens.length === 0 || temProblemas} className="flex w-full items-center justify-center gap-3 rounded-xl bg-green-600 px-4 py-4 text-sm font-medium text-white transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
             <FaWhatsapp size={21} />
             Enviar pelo WhatsApp
           </button>

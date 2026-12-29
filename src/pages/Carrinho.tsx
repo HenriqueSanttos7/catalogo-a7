@@ -1,3 +1,5 @@
+import { rotaProduto } from "../utils/seoCatalogo";
+import { useValidacaoCarrinho } from "../hooks/useValidacaoCarrinho";
 import ImagemProduto from "../components/ui/ImagemProduto";
 import { Link } from "react-router-dom";
 import { useState } from "react";
@@ -15,7 +17,6 @@ import EnviarPedido from "../components/cart/EnviarPedido";
 import { useCarrinhoStore } from "../stores/carrinhoStore";
 import { useEmpresaStore } from "../stores/empresaStore";
 import { useFuncionalidades } from "../hooks/useFuncionalidades";
-import { rotaProduto } from "../utils/seoCatalogo";
 
 export default function Carrinho() {
   const funcionalidades = useFuncionalidades();
@@ -24,6 +25,7 @@ export default function Carrinho() {
   const [confirmarLimpeza, setConfirmarLimpeza] = useState(false);
 
   const itens = useCarrinhoStore((state) => state.itens);
+  const { situacoes, temProblemas } = useValidacaoCarrinho();
   const removerProduto = useCarrinhoStore((state) => state.removerProduto);
   const alterarQuantidade = useCarrinhoStore(
     (state) => state.alterarQuantidade
@@ -120,7 +122,7 @@ export default function Carrinho() {
               onCancelar={() => setConfirmarLimpeza(false)}
               onConfirmar={limparCarrinho}
             />
-
+            
             {itens.map(({ produto, quantidade }) => (
               <article
                 key={produto.id}
@@ -158,12 +160,15 @@ export default function Carrinho() {
                     </p>
                   )}
 
+                  {situacoes.get(produto.id)?.mensagem && (
+                    <p role="status" className="mt-2 text-xs font-medium text-red-600">{situacoes.get(produto.id)?.mensagem}</p>
+                  )}
                   {/* QUANTIDADE */}
                   <div className="mt-3 inline-flex items-center rounded-lg border border-gray-200">
                     <button
                       type="button"
                       aria-label="Diminuir quantidade"
-                      disabled={quantidade <= 1}
+                      disabled={quantidade <= 1 || !(situacoes.get(produto.id)?.limite)}
                       onClick={() =>
                         alterarQuantidade(produto.id, quantidade - 1)
                       }
@@ -179,7 +184,7 @@ export default function Carrinho() {
                     <button
                       type="button"
                       aria-label="Aumentar quantidade"
-                      disabled={quantidade >= produto.estoque}
+                      disabled={quantidade >= (situacoes.get(produto.id)?.limite ?? 0)}
                       onClick={() =>
                         alterarQuantidade(produto.id, quantidade + 1)
                       }
@@ -246,6 +251,7 @@ export default function Carrinho() {
               Valores sujeitos à confirmação de estoque e condições comerciais.
             </p>
 
+            {temProblemas && <p role="status" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Revise os itens indisponíveis ou acima do estoque antes de enviar o pedido.</p>}
             {/* ENVIO DO PEDIDO */}
             {empresa.funcionalidades.pedidosWhatsApp && <EnviarPedido />}
 

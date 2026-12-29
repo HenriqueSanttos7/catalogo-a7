@@ -1,3 +1,6 @@
+import { useProdutosStore } from "./produtosStore";
+import { useCategoriasStore } from "./categoriasStore";
+import { limiteEstoque, produtoPublicado } from "../utils/politicaEstoque";
 import ImagemProduto from "../components/ui/ImagemProduto";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
@@ -6,6 +9,12 @@ import { CheckCircle } from "lucide-react";
 
 import type { Produto } from "../types/Produto";
 import { useEmpresaStore } from "./empresaStore";
+
+function produtoAtual(id: number): Produto | undefined {
+  const produto = useProdutosStore.getState().produtos.find((p) => p.id === id);
+  const categoriasAtivas = new Set(useCategoriasStore.getState().categorias.filter((c) => c.ativo).map((c) => c.slug));
+  return produto && produtoPublicado(produto, categoriasAtivas) ? produto : undefined;
+}
 
 interface ItemCarrinho {
   produto: Produto;
@@ -28,20 +37,27 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
 
       // ADICIONAR PRODUTO
       adicionarProduto: (produto, quantidade = 1) => {
-        if (produto.estoque <= 0) {
+        if (!useEmpresaStore.getState().configuracoes.funcionalidades.carrinho) return;
+        const atual = produtoAtual(produto.id);
+        if (!atual || limiteEstoque(atual) <= 0) {
           toast.error("Produto indisponível.");
           return;
         }
+        produto = atual;
 
-        if (!Number.isInteger(quantidade) || quantidade <= 0) {
+        if (!Number.isSafeInteger(quantidade) || quantidade <= 0) {
           return;
         }
 
         const existente = get().itens.find((item) => item.produto.id === produto.id);
 
         const quantidadeAtual = existente?.quantidade ?? 0;
+        if (!Number.isSafeInteger(quantidadeAtual) || quantidadeAtual < 0) {
+          toast.warning("Revise a quantidade do produto no carrinho.");
+          return;
+        }
 
-        const disponivel = Math.max(0, produto.estoque - quantidadeAtual);
+        const disponivel = Math.max(0, limiteEstoque(produto) - quantidadeAtual);
 
         const exibirPrecos = useEmpresaStore.getState().configuracoes.funcionalidades.exibirPrecos;
 
@@ -125,14 +141,19 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
 
       // ALTERAR QUANTIDADE
       alterarQuantidade: (id, quantidade) => {
-        if (!Number.isInteger(quantidade)) return;
+        if (!Number.isSafeInteger(quantidade)) return;
+        const limite = limiteEstoque(produtoAtual(id));
+        if (!limite) {
+          toast.warning("Produto indisponível. Remova-o do carrinho.");
+          return;
+        }
 
         set((state) => ({
           itens: state.itens.map((item) =>
             item.produto.id === id
               ? {
                   ...item,
-                  quantidade: Math.max(1, Math.min(quantidade, item.produto.estoque)),
+                  quantidade: Math.max(1, Math.min(quantidade, limite)),
                 }
               : item,
           ),

@@ -7,6 +7,7 @@ export const permissoesDisponiveis = [
   { id: "banners", nome: "Gerenciar banners" },
   { id: "vitrines", nome: "Gerenciar vitrines" },
   { id: "identidade_visual", nome: "Alterar identidade visual" },
+  { id: "configurar_estoque", nome: "Configurar exibição e regras de estoque" },
   { id: "seo", nome: "Configurar SEO e compartilhamento" },
   { id: "empresa", nome: "Alterar dados da empresa" },
   { id: "funcionalidades", nome: "Configurar funcionalidades" },

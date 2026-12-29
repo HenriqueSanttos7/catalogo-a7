@@ -4,6 +4,10 @@ import { Toaster } from "sonner";
 import SkeletonScreen from "./components/ui/SkeletonScreen";
 import SeoCatalogo from "./components/layout/SeoCatalogo";
 import RotaProdutoSeo from "./components/layout/RotaProdutoSeo";
+import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
+import RotaProtegida from "./components/layout/RotaProtegida";
+import RotaPermissao from "./components/layout/RotaPermissao";
+import ScrollToTop from "./components/layout/ScrollToTop";
 
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
 const Home = lazy(() => import("./pages/Home"));
@@ -32,11 +36,7 @@ const HistoricoAtividades = lazy(
   () => import("./pages/admin/HistoricoAtividades")
 );
 const SeoAdmin = lazy(() => import("./pages/admin/SeoAdmin"));
-
-import RotaFuncionalidade from "./components/layout/RotaFuncionalidade";
-import RotaProtegida from "./components/layout/RotaProtegida";
-import RotaPermissao from "./components/layout/RotaPermissao";
-import ScrollToTop from "./components/layout/ScrollToTop";
+const EstoqueAdmin = lazy(() => import("./pages/admin/EstoqueAdmin"));
 
 function RotaProduto() {
   const { id } = useParams();
@@ -201,6 +201,14 @@ export default function App() {
                     key="pagamentos"
                     secao="pagamentos"
                   />
+                </RotaPermissao>
+              }
+            />
+            <Route
+              path="estoque"
+              element={
+                <RotaPermissao permissao="configurar_estoque">
+                  <EstoqueAdmin />
                 </RotaPermissao>
               }
             />

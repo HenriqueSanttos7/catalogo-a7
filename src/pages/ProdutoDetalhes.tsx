@@ -1,3 +1,5 @@
+import BotaoIndisponibilidade from "../components/catalog/BotaoIndisponibilidade";
+import { disponivelParaVenda, limiteEstoque, obterConfiguracaoEstoque, textoEstoque } from "../utils/politicaEstoque";
 import GaleriaProduto from "../components/catalog/GaleriaProduto";
 import CompartilharProduto from "../components/catalog/CompartilharProduto";
 import { useState } from "react";
@@ -22,7 +24,12 @@ export default function ProdutoDetalhes() {
   const produtos = useProdutos();
   const produto = produtos.find((item) => String(item.id) === id);
   useRegistrarVisualizacao(produto?.id);
-  const disponivel = produto?.disponivelVenda !== false && (produto?.estoque ?? 0) > 0;
+  const politica = obterConfiguracaoEstoque(empresa.estoque);
+  const disponivel = disponivelParaVenda(produto);
+  const itensCarrinho = useCarrinhoStore((s) => s.itens);
+  const jaNoCarrinho = itensCarrinho.find((item) => item.produto.id === produto?.id)?.quantidade ?? 0;
+  const restante = Math.max(0, limiteEstoque(produto) - jaNoCarrinho);
+  const quantidadeValida = Math.max(1, Math.min(quantidade, restante));
   const adicionarProduto = useCarrinhoStore((state) => state.adicionarProduto);
 
   if (!produto) {
@@ -74,10 +81,10 @@ export default function ProdutoDetalhes() {
           <h1 className="mt-2 text-2xl font-semibold tracking-tight md:text-4xl">{produto.nome}</h1>
 
           {/* ESTOQUE */}
-          <div className={`mt-4 flex items-center gap-2 text-sm ${produto.estoque > 0 ? "text-green-600" : "text-red-500"}`}>
+          <div className={`mt-4 flex items-center gap-2 text-sm ${disponivel ? "text-green-600" : "text-red-500"}`}>
             <Package size={18} strokeWidth={1.5} />
 
-            {produto.estoque > 0 ? "Disponível em estoque" : "Produto indisponível"}
+            {textoEstoque(produto, politica)}
           </div>
 
           {/* INFORMAÇÕES DE FRETE */}
@@ -123,35 +130,38 @@ export default function ProdutoDetalhes() {
           )}
 
           {/* QUANTIDADE E CARRINHO */}
-          {funcionalidades.carrinho && (
+          {funcionalidades.carrinho && disponivel && (
             <div className="mt-6 flex flex-wrap gap-3">
               <div className="flex items-center rounded-xl border border-gray-200 bg-white">
-                <button type="button" aria-label="Diminuir quantidade" disabled={quantidade <= 1} onClick={() => setQuantidade((prev) => prev - 1)} className="p-4 disabled:opacity-30">
+                <button type="button" aria-label="Diminuir quantidade" disabled={quantidadeValida <= 1 || restante === 0} onClick={() => setQuantidade(quantidadeValida - 1)} className="p-4 disabled:opacity-30">
                   <Minus size={18} />
                 </button>
 
-                <span className="min-w-8 text-center font-medium">{quantidade}</span>
+                <span className="min-w-8 text-center font-medium">{quantidadeValida}</span>
 
-                <button type="button" aria-label="Aumentar quantidade" disabled={quantidade >= produto.estoque} onClick={() => setQuantidade((prev) => prev + 1)} className="p-4 disabled:opacity-30">
+                <button type="button" aria-label="Aumentar quantidade" disabled={quantidadeValida >= restante} onClick={() => setQuantidade(quantidadeValida + 1)} className="p-4 disabled:opacity-30">
                   <Plus size={18} />
                 </button>
               </div>
 
               <button
                 type="button"
-                disabled={!disponivel}
+                disabled={!disponivel || restante === 0}
                 onClick={() => {
-                  if (!disponivel) return;
-                  adicionarProduto(produto, quantidade);
+                  if (!disponivel || restante === 0) return;
+                  adicionarProduto(produto, quantidadeValida);
                 }}
                 className="btn-slide flex flex-1 items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-medium disabled:opacity-50"
               >
                 <ShoppingCart size={22} strokeWidth={1.5} />
-                Adicionar ao carrinho
+                {restante === 0 ? "Limite no carrinho" : "Adicionar ao carrinho"}
               </button>
             </div>
           )}
 
+          {!disponivel && (funcionalidades.carrinho || politica.acaoIndisponivel !== "bloquear") && (
+            <div className="mt-6"><BotaoIndisponibilidade produto={produto} /></div>
+          )}
           <div className="mt-4">
             <CompartilharProduto key={produto.id} produto={produto} />
           </div>

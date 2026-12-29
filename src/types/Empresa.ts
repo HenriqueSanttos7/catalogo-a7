@@ -1,3 +1,11 @@
+export interface ConfiguracaoEstoque {
+  ocultarIndisponiveis: boolean;
+  indisponiveisNoFinal: boolean;
+  exibirQuantidade: boolean;
+  mensagemIndisponivel: string;
+  acaoIndisponivel: "bloquear" | "consultar" | "orcamento";
+}
+
 export interface ConfiguracaoSeo {
   nomeSite: string;
   tituloInicio: string;
@@ -60,6 +68,7 @@ export interface Empresa {
   paginasInstitucionais?: Partial<PaginasInstitucionais>;
 
   seo?: Partial<ConfiguracaoSeo>;
+  estoque?: Partial<ConfiguracaoEstoque>;
 
   telefone: string;
   whatsapp: string;

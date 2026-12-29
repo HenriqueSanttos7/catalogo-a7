@@ -1,3 +1,4 @@
+import { obterConfiguracaoEstoque, produtoVisivel } from "./politicaEstoque";
 import type { Empresa, ConfiguracaoSeo } from "../types/Empresa";
 import type { Produto } from "../types/Produto";
 import type { Categoria } from "../types/Categoria";
@@ -58,7 +59,8 @@ export function imagemPublica(valor: string | undefined, origem: string): string
   } catch { return undefined; }
 }
 
-function textoLimpo(texto: string, max: number): string {
+function textoLimpo(texto: unknown, max: number): string {
+  if (typeof texto !== "string") return "";
   const limpo = texto.replace(/<[^>]*>/g, " ").replace(/^\s*#+\s*/gm, "")
     .replace(/\s+/g, " ").trim();
   if (limpo.length <= max) return limpo;
@@ -98,6 +100,7 @@ export function resolverSeo({ empresa, produtos, categorias, pathname, search = 
   const imagemGeral = imagemPublica(configuracao.imagemCompartilhamento, origem) || imagemPublica(empresa.logo, origem);
   const path = pathname.replace(/\/+$/, "") || "/";
   const ativo = new Set(categorias.filter((c) => c.ativo).map((c) => c.slug));
+  const politica = obterConfiguracaoEstoque(empresa.estoque);
   let descricao = descricaoGeral, titulo = "", publica = true, canonica = path;
   let imagem = imagemGeral, imagemAlt = nomeSite;
   const partesProduto = /^\/produto\/([^/]+)(?:\/[^/]+)?$/.exec(path);
@@ -106,7 +109,7 @@ export function resolverSeo({ empresa, produtos, categorias, pathname, search = 
   if (path === "/") {
     titulo = textoLimpo(configuracao.tituloInicio, 100) || nomeSite;
   } else if (partesProduto) {
-    const produto = produtos.find((p) => String(p.id) === partesProduto[1] && p.ativo !== false && p.disponivelEcommerce !== false && ativo.has(p.categoria));
+    const produto = produtos.find((p) => String(p.id) === partesProduto[1] && produtoVisivel(p, ativo, politica));
     if (produto) {
       titulo = textoLimpo(produto.nome, 100);
       descricao = textoLimpo(produto.descricao, 200) || textoLimpo(`Conheça ${produto.nome} no catálogo de ${nomeSite}.`, 200);

@@ -1,3 +1,4 @@
+import { obterConfiguracaoEstoque, ordenarDisponibilidade } from "../utils/politicaEstoque";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ChevronDown, ChevronRight, PackageSearch, Search, SlidersHorizontal, X } from "lucide-react";
@@ -40,6 +41,7 @@ function ListaProdutos({ modo = "todos" }: ProdutosProps) {
   const funcionalidades = useFuncionalidades();
   const configuracao = useEmpresaStore((state) => state.configuracoes.cardsProduto);
   const card = obterConfiguracaoCards(configuracao);
+  const estoque = useEmpresaStore((state) => state.configuracoes.estoque);
   const categoriasSalvas = useCategoriasStore((state) => state.categorias);
   const categorias = categoriasSalvas.filter((c) => c.ativo).sort((a, b) => a.ordem - b.ordem);
   const categoriaAtual = categorias.find((c) => c.slug === slug);
@@ -65,7 +67,7 @@ function ListaProdutos({ modo = "todos" }: ProdutosProps) {
   // A busca mantém o ranking inteligente e o modo da rota (novidades/destaques).
   const base = useMemo(() => buscarProdutos(selecionarModo(produtos, modo), busca), [produtos, modo, busca]);
   const ordemVisivel: OrdenacaoProdutos = !funcionalidades.novidades && filtros.ordenacao === "novidades" ? "relevancia" : filtros.ordenacao;
-  const resultado = useMemo(() => ordenarProdutos(filtrarProdutos(base, filtros, exibicao), ordemVisivel, busca), [base, filtros, exibicao, ordemVisivel, busca]);
+  const resultado = useMemo(() => ordenarDisponibilidade(ordenarProdutos(filtrarProdutos(base, filtros, exibicao), ordemVisivel, busca), obterConfiguracaoEstoque(estoque)), [base, filtros, exibicao, ordemVisivel, busca, estoque]);
   const paginaSolicitada = lerPagina(params.get(PARAM_PAGINA));
   const paginacao = useMemo(() => paginarProdutos(resultado, paginaSolicitada), [resultado, paginaSolicitada]);
 

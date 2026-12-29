@@ -1,3 +1,5 @@
+import { obterConfiguracaoEstoque, ordenarDisponibilidade } from "../../utils/politicaEstoque";
+import { rotaProduto } from "../../utils/seoCatalogo";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowRight, Search, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -23,7 +25,8 @@ export default function PesquisaProdutos({ onFechar }: Props) {
   const funcionalidades = useFuncionalidades();
   const configuracao = useEmpresaStore((state) => state.configuracoes.cardsProduto);
   const card = obterConfiguracaoCards(configuracao);
-  const resultados = useMemo(() => busca.trim() ? buscarProdutos(produtos, busca) : [], [produtos, busca]);
+  const estoque = useEmpresaStore((state) => state.configuracoes.estoque);
+  const resultados = useMemo(() => busca.trim() ? ordenarDisponibilidade(buscarProdutos(produtos, busca), obterConfiguracaoEstoque(estoque)) : [], [produtos, busca, estoque]);
   const sugestoes = resultados.slice(0, LIMITE);
   const listaId = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -53,7 +56,8 @@ export default function PesquisaProdutos({ onFechar }: Props) {
 
   function abrirProduto(id: number) {
     onFechar();
-    navigate(`/produto/${id}`);
+    const produto = produtos.find((p) => p.id === id);
+    navigate(produto ? rotaProduto(produto) : `/produto/${id}`);
   }
 
   return (

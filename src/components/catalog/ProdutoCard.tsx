@@ -1,3 +1,6 @@
+import BotaoIndisponibilidade from "./BotaoIndisponibilidade";
+import { disponivelParaVenda, obterConfiguracaoEstoque, textoEstoque } from "../../utils/politicaEstoque";
+import { rotaProduto } from "../../utils/seoCatalogo";
 import ImagemProduto from "../ui/ImagemProduto";
 import { ShoppingCart } from "lucide-react";
 import type { Produto } from "../../types/Produto";
@@ -7,7 +10,6 @@ import { Link } from "react-router-dom";
 import { useFuncionalidades } from "../../hooks/useFuncionalidades";
 import { useEmpresaStore } from "../../stores/empresaStore";
 import { obterConfiguracaoCards } from "../../utils/configuracaoCards";
-import { rotaProduto } from "../../utils/seoCatalogo";
 
 interface ProdutoCardProps {
   produto: Produto;
@@ -15,18 +17,13 @@ interface ProdutoCardProps {
 
 export default function ProdutoCard({ produto }: ProdutoCardProps) {
   const funcionalidades = useFuncionalidades();
-  const configuracao = useEmpresaStore(
-    (state) => state.configuracoes.cardsProduto
-  );
+  const configuracao = useEmpresaStore((state) => state.configuracoes.cardsProduto);
   const card = obterConfiguracaoCards(configuracao);
-  const marcaCodigo = [
-    card.marca ? produto.marca : "",
-    card.codigo && produto.codigo ? `Cód. ${produto.codigo}` : "",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const marcaCodigo = [card.marca ? produto.marca : "", card.codigo && produto.codigo ? `Cód. ${produto.codigo}` : ""].filter(Boolean).join(" · ");
   const exibirPrecos = funcionalidades.exibirPrecos && card.preco;
-  const disponivel = produto.disponivelVenda !== false && produto.estoque > 0;
+  const estoque = useEmpresaStore((state) => state.configuracoes.estoque);
+  const politica = obterConfiguracaoEstoque(estoque);
+  const disponivel = disponivelParaVenda(produto);
   const exibirOfertaSite = card.promocaoSite && produto.promocaoSite === true;
 
   // FORMATAÇÃO MONETÁRIA
@@ -82,11 +79,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
       {/* INFORMAÇÕES DO PRODUTO */}
       <div className="flex flex-1 flex-col p-3 md:p-2">
         {/* MARCA E CÓDIGO */}
-        {marcaCodigo && (
-          <p className="text-[10px] uppercase tracking-wide text-gray-400 md:text-xs">
-            {marcaCodigo}
-          </p>
-        )}
+        {marcaCodigo && <p className="text-[10px] uppercase tracking-wide text-gray-400 md:text-xs">{marcaCodigo}</p>}
 
         {/* NOME DO PRODUTO */}
         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-medium md:text-base">
@@ -100,10 +93,8 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
 
         {/* DISPONIBILIDADE */}
         {card.estoque && (
-          <p
-            className={`mt-2 text-xs ${disponivel ? "text-green-600" : "text-red-500"}`}
-          >
-            {disponivel ? "Disponível em estoque" : "Indisponível"}
+          <p className={`mt-2 text-xs ${disponivel ? "text-green-600" : "text-red-500"}`}>
+            {textoEstoque(produto, politica)}
           </p>
         )}
 
@@ -112,18 +103,16 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
           <>
             <div className="mt-auto pt-2">
               {/* PREÇO ANTIGO */}
-              {card.precoAntigo && (
-                <div className="min-h-5">
-                  {temDesconto && produto.precoAntigo !== undefined && (
-                    <p className="text-xs text-gray-400">
-                      De:{" "}
-                      <span className="line-through">
-                        {formatarPreco(produto.precoAntigo)}
-                      </span>
-                    </p>
-                  )}
-                </div>
-              )}
+              {card.precoAntigo && <div className="min-h-5">
+                {temDesconto && produto.precoAntigo !== undefined && (
+                  <p className="text-xs text-gray-400">
+                    De:{" "}
+                    <span className="line-through">
+                      {formatarPreco(produto.precoAntigo)}
+                    </span>
+                  </p>
+                )}
+              </div>}
 
               {/* PREÇO PRINCIPAL */}
               <div className="flex flex-wrap items-baseline gap-x-2">
@@ -139,24 +128,22 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
               </div>
 
               {/* PREÇO NO CREDIÁRIO */}
-              {card.crediario && (
-                <div className="mt-1 min-h-5">
-                  {produto.precoCrediario !== undefined && (
-                    <p className="text-xs text-gray-500">
-                      <span className="font-medium text-foreground">
-                        {formatarPreco(produto.precoCrediario)}
-                      </span>{" "}
-                      no crediário
-                    </p>
-                  )}
-                </div>
-              )}
+              {card.crediario && <div className="mt-1 min-h-5">
+                {produto.precoCrediario !== undefined && (
+                  <p className="text-xs text-gray-500">
+                    <span className="font-medium text-foreground">
+                      {formatarPreco(produto.precoCrediario)}
+                    </span>{" "}
+                    no crediário
+                  </p>
+                )}
+              </div>}
             </div>
           </>
         )}
 
         {/* BOTÃO ADICIONAR */}
-        {funcionalidades.carrinho && (
+        {disponivel && funcionalidades.carrinho && (
           <div className={exibirPrecos ? "pt-4" : "mt-auto pt-4"}>
             <button
               type="button"
@@ -170,6 +157,11 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
               />
               Adicionar
             </button>
+          </div>
+        )}
+        {!disponivel && (funcionalidades.carrinho || politica.acaoIndisponivel !== "bloquear") && (
+          <div className={exibirPrecos ? "pt-4" : "mt-auto pt-4"}>
+            <BotaoIndisponibilidade produto={produto} compacto />
           </div>
         )}
       </div>

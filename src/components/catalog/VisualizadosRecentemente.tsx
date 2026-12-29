@@ -1,3 +1,5 @@
+import { useEmpresaStore } from "../../stores/empresaStore";
+import { obterConfiguracaoEstoque, ordenarDisponibilidade } from "../../utils/politicaEstoque";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,10 +15,11 @@ export default function VisualizadosRecentemente() {
   const historico = useVisualizadosStore((state) => state.historicos[chave]);
   const limpar = useVisualizadosStore((state) => state.limpar);
   const produtos = useProdutos();
+  const estoque = useEmpresaStore((s) => s.configuracoes.estoque);
   const [agora] = useState(() => Date.now());
 
   // Usa o catálogo atual: nada de guardar fotos, nomes ou preços desatualizados.
-  const visualizados = produtosDoHistorico(produtos, historico, agora);
+  const visualizados = ordenarDisponibilidade(produtosDoHistorico(produtos, historico, agora), obterConfiguracaoEstoque(estoque));
   if (!visualizados.length) return null;
 
   return (
