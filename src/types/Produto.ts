@@ -24,6 +24,9 @@ export interface Produto {
   codigoBarras?: string;
   referencia?: string;
   unidade?: string;
+  quantidadeMinima?: number;
+  incrementoQuantidade?: number;
+  precoSobConsulta?: boolean;
   fabricante?: string;
 
   disponivelEcommerce?: boolean;

@@ -37,6 +37,7 @@ const HistoricoAtividades = lazy(
 );
 const SeoAdmin = lazy(() => import("./pages/admin/SeoAdmin"));
 const EstoqueAdmin = lazy(() => import("./pages/admin/EstoqueAdmin"));
+const ComercialAdmin = lazy(() => import("./pages/admin/ComercialAdmin"));
 
 function RotaProduto() {
   const { id } = useParams();
@@ -190,6 +191,14 @@ export default function App() {
                     key="funcionalidades"
                     secao="funcionalidades"
                   />
+                </RotaPermissao>
+              }
+            />
+            <Route
+              path="comercial"
+              element={
+                <RotaPermissao permissao="configurar_comercial">
+                  <ComercialAdmin />
                 </RotaPermissao>
               }
             />

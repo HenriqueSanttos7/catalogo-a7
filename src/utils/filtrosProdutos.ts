@@ -65,7 +65,7 @@ export function emEstoque(produto: Produto) {
 
 export function emOferta(produto: Produto, exibicao: ExibicaoFiltros) {
   return (exibicao.promocaoSite && produto.promocaoSite === true) ||
-    (exibicao.precos && exibicao.precoAntigo && produto.precoAntigo !== undefined && produto.precoAntigo > produto.preco);
+    (exibicao.precos && !produto.precoSobConsulta && exibicao.precoAntigo && produto.precoAntigo !== undefined && produto.precoAntigo > produto.preco);
 }
 
 export function selecionarModo(produtos: readonly Produto[], modo: ModoProdutos) {
@@ -90,6 +90,7 @@ export function filtrarProdutos(
     if (filtros.ofertas && !emOferta(p, exibicao)) return false;
     if (filtros.exclusivas && (!exibicao.promocaoSite || p.promocaoSite !== true)) return false;
     if (exibicao.precos && !faixa.invalida) {
+      if (p.precoSobConsulta && (faixa.minimo !== undefined || faixa.maximo !== undefined)) return false;
       if (faixa.minimo !== undefined && p.preco < faixa.minimo) return false;
       if (faixa.maximo !== undefined && p.preco > faixa.maximo) return false;
     }
@@ -109,8 +110,10 @@ export function contarPor(produtos: readonly Produto[], campo: Faceta) {
 export function ordenarProdutos(produtos: readonly Produto[], ordem: OrdenacaoProdutos, busca: string) {
   return [...produtos].sort((a, b) => {
     switch (ordem) {
-      case "menor-preco": return a.preco - b.preco;
-      case "maior-preco": return b.preco - a.preco;
+      case "menor-preco": case "maior-preco": {
+        const ocultos = Number(!!a.precoSobConsulta) - Number(!!b.precoSobConsulta);
+        return ocultos || (a.precoSobConsulta ? 0 : ordem === "menor-preco" ? a.preco - b.preco : b.preco - a.preco);
+      }
       case "nome-az": return a.nome.localeCompare(b.nome, "pt-BR");
       case "nome-za": return b.nome.localeCompare(a.nome, "pt-BR");
       case "novidades": return Number(b.novidade === true) - Number(a.novidade === true);

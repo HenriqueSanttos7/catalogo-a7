@@ -1,3 +1,4 @@
+import { quantidadeComUnidade, unidadeProduto, obterConfiguracaoComercial, somarQuantidade, subtotalEstimado, totalLinhaCentavos } from "../utils/regrasComerciais";
 import { rotaProduto } from "../utils/seoCatalogo";
 import { useValidacaoCarrinho } from "../hooks/useValidacaoCarrinho";
 import ImagemProduto from "../components/ui/ImagemProduto";
@@ -24,8 +25,8 @@ export default function Carrinho() {
 
   const [confirmarLimpeza, setConfirmarLimpeza] = useState(false);
 
-  const itens = useCarrinhoStore((state) => state.itens);
-  const { situacoes, temProblemas } = useValidacaoCarrinho();
+  const { situacoes, temProblemas, itensAtuais: itens } = useValidacaoCarrinho();
+  const comercial = obterConfiguracaoComercial(empresa.comercial);
   const removerProduto = useCarrinhoStore((state) => state.removerProduto);
   const alterarQuantidade = useCarrinhoStore(
     (state) => state.alterarQuantidade
@@ -33,15 +34,10 @@ export default function Carrinho() {
   const limparCarrinho = useCarrinhoStore((state) => state.limparCarrinho);
 
   // TOTAL DE ITENS
-  const totalItens = itens.reduce((total, item) => total + item.quantidade, 0);
+  const totalItens = itens.length;
 
   // SUBTOTAL EM CENTAVOS
-  const subtotal =
-    itens.reduce(
-      (total, item) =>
-        total + Math.round(item.produto.preco * 100) * item.quantidade,
-      0
-    ) / 100;
+  const subtotal = subtotalEstimado(itens, funcionalidades.exibirPrecos);
 
   // FORMATAÇÃO MONETÁRIA
   function formatarPreco(valor: number) {
@@ -153,24 +149,26 @@ export default function Carrinho() {
                     {produto.nome}
                   </Link>
 
-                  {funcionalidades.exibirPrecos && (
+                  {funcionalidades.exibirPrecos && !produto.precoSobConsulta && (
                     <p className="mt-2 text-sm text-gray-500">
-                      {formatarPreco(produto.preco)} / un.{" "}
+                      {formatarPreco(produto.preco)} / {unidadeProduto(produto)}{" "}
                       {produto.formaPagamento}
                     </p>
                   )}
 
+                  {funcionalidades.exibirPrecos && produto.precoSobConsulta && <p className="mt-2 text-sm font-medium text-primary">{comercial.mensagemPrecoConsulta}</p>}
                   {situacoes.get(produto.id)?.mensagem && (
                     <p role="status" className="mt-2 text-xs font-medium text-red-600">{situacoes.get(produto.id)?.mensagem}</p>
                   )}
+                  {situacoes.get(produto.id)?.mensagem && !!situacoes.get(produto.id)?.limite && <button type="button" onClick={() => alterarQuantidade(produto.id, quantidade)} className="mt-2 text-xs font-medium text-primary underline">Ajustar quantidade</button>}
                   {/* QUANTIDADE */}
                   <div className="mt-3 inline-flex items-center rounded-lg border border-gray-200">
                     <button
                       type="button"
                       aria-label="Diminuir quantidade"
-                      disabled={quantidade <= 1 || !(situacoes.get(produto.id)?.limite)}
+                      disabled={quantidade <= (situacoes.get(produto.id)?.minimo ?? 1) || !(situacoes.get(produto.id)?.limite)}
                       onClick={() =>
-                        alterarQuantidade(produto.id, quantidade - 1)
+                        alterarQuantidade(produto.id, somarQuantidade(quantidade, -(situacoes.get(produto.id)?.incremento ?? 1)))
                       }
                       className="p-2 disabled:opacity-30"
                     >
@@ -178,7 +176,7 @@ export default function Carrinho() {
                     </button>
 
                     <span className="min-w-8 text-center text-sm font-medium">
-                      {quantidade}
+                      {quantidadeComUnidade(produto, quantidade, comercial.exibirUnidade)}
                     </span>
 
                     <button
@@ -186,7 +184,7 @@ export default function Carrinho() {
                       aria-label="Aumentar quantidade"
                       disabled={quantidade >= (situacoes.get(produto.id)?.limite ?? 0)}
                       onClick={() =>
-                        alterarQuantidade(produto.id, quantidade + 1)
+                        alterarQuantidade(produto.id, somarQuantidade(quantidade, situacoes.get(produto.id)?.incremento ?? 1))
                       }
                       className="p-2 disabled:opacity-30"
                     >
@@ -197,10 +195,10 @@ export default function Carrinho() {
 
                 {/* PREÇO TOTAL E REMOÇÃO */}
                 <div className="flex w-full items-center justify-between gap-3 border-t border-gray-100 pt-3 sm:w-auto sm:flex-col sm:items-end sm:border-0 sm:pt-0">
-                  {funcionalidades.exibirPrecos && (
+                  {funcionalidades.exibirPrecos && !produto.precoSobConsulta && (
                     <p className="font-semibold text-primary-hover">
                       {formatarPreco(
-                        (Math.round(produto.preco * 100) * quantidade) / 100
+                        totalLinhaCentavos(produto.preco, quantidade) / 100
                       )}
                     </p>
                   )}
@@ -227,7 +225,7 @@ export default function Carrinho() {
 
             <div className="mt-6 space-y-4 text-sm">
               <div className="flex justify-between gap-2">
-                <span className="text-gray-500">Quantidade de itens</span>
+                <span className="text-gray-500">Produtos distintos</span>
                 <span>{totalItens}</span>
               </div>
 
@@ -242,7 +240,7 @@ export default function Carrinho() {
                 <span className="font-medium">Subtotal</span>
 
                 <span className="text-2xl font-bold text-primary-hover">
-                  {formatarPreco(subtotal)}
+                  {subtotal === null ? "A consultar" : formatarPreco(subtotal)}
                 </span>
               </div>
             )}
@@ -251,7 +249,8 @@ export default function Carrinho() {
               Valores sujeitos à confirmação de estoque e condições comerciais.
             </p>
 
-            {temProblemas && <p role="status" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Revise os itens indisponíveis ou acima do estoque antes de enviar o pedido.</p>}
+            {comercial.valorMinimoPedido > 0 && <p className="mt-3 rounded-lg border border-gray-200 p-3 text-xs text-gray-600">Pedido mínimo: {formatarPreco(comercial.valorMinimoPedido)}. {subtotal === null ? "Valor a confirmar pela empresa." : "Conferido conforme a forma de pagamento escolhida."}</p>}
+            {temProblemas && <p role="status" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Revise os produtos indisponíveis e as regras de quantidade antes de enviar o pedido.</p>}
             {/* ENVIO DO PEDIDO */}
             {empresa.funcionalidades.pedidosWhatsApp && <EnviarPedido />}
 

@@ -1,3 +1,4 @@
+import { ajustarQuantidade, formatarQuantidade, obterConfiguracaoComercial, quantidadeComUnidade, quantidadeValida as validarQuantidade, regrasQuantidade, somarQuantidade, unidadeProduto } from "../utils/regrasComerciais";
 import BotaoIndisponibilidade from "../components/catalog/BotaoIndisponibilidade";
 import { disponivelParaVenda, limiteEstoque, obterConfiguracaoEstoque, textoEstoque } from "../utils/politicaEstoque";
 import GaleriaProduto from "../components/catalog/GaleriaProduto";
@@ -19,7 +20,7 @@ export default function ProdutoDetalhes() {
   const empresa = useEmpresaStore((state) => state.configuracoes);
   const funcionalidades = useFuncionalidades();
 
-  const [quantidade, setQuantidade] = useState(1);
+  const [selecao, setSelecao] = useState<{ id?: string; quantidade: number }>({ quantidade: 0 });
 
   const produtos = useProdutos();
   const produto = produtos.find((item) => String(item.id) === id);
@@ -28,8 +29,12 @@ export default function ProdutoDetalhes() {
   const disponivel = disponivelParaVenda(produto);
   const itensCarrinho = useCarrinhoStore((s) => s.itens);
   const jaNoCarrinho = itensCarrinho.find((item) => item.produto.id === produto?.id)?.quantidade ?? 0;
-  const restante = Math.max(0, limiteEstoque(produto) - jaNoCarrinho);
-  const quantidadeValida = Math.max(1, Math.min(quantidade, restante));
+  const comercial = obterConfiguracaoComercial(empresa.comercial);
+  const { minimo, incremento } = regrasQuantidade(produto);
+  const minimoAdicao = jaNoCarrinho > 0 ? incremento : minimo;
+  const restante = produto && (jaNoCarrinho === 0 || validarQuantidade(produto, jaNoCarrinho)) ? Math.max(0, somarQuantidade(limiteEstoque(produto), -jaNoCarrinho)) : 0;
+  const quantidadeValida = ajustarQuantidade(selecao.id === id && selecao.quantidade > 0 ? selecao.quantidade : minimoAdicao, minimoAdicao, incremento, restante);
+  const setQuantidade = (quantidade: number) => setSelecao({ id, quantidade });
   const adicionarProduto = useCarrinhoStore((state) => state.adicionarProduto);
 
   if (!produto) {
@@ -101,7 +106,7 @@ export default function ProdutoDetalhes() {
           )}
 
           {/* PREÇOS */}
-          {funcionalidades.exibirPrecos && (
+          {funcionalidades.exibirPrecos && !produto.precoSobConsulta && (
             <div className="mt-6 border-y border-gray-200 py-6">
               {produto.precoAntigo !== undefined && produto.precoAntigo > produto.preco && (
                 <p className="text-sm text-gray-400">
@@ -110,7 +115,7 @@ export default function ProdutoDetalhes() {
               )}
 
               <div className="flex flex-wrap items-baseline gap-2">
-                <p className="text-4xl font-bold tracking-tight text-primary">{formatarPreco(produto.preco)}</p>
+                <p className="text-4xl font-bold tracking-tight text-primary">{formatarPreco(produto.preco)}{(comercial.exibirUnidade || minimo !== 1 || incremento !== 1) && <span className="text-base font-normal"> / {unidadeProduto(produto)}</span>}</p>
 
                 <span className="text-sm text-primary-hover">{produto.formaPagamento}</span>
               </div>
@@ -123,38 +128,39 @@ export default function ProdutoDetalhes() {
             </div>
           )}
 
-          {!funcionalidades.exibirPrecos && (
+          {(!funcionalidades.exibirPrecos || produto.precoSobConsulta) && (
             <div className="mt-6 border-y border-gray-200 py-6">
-              <p className="text-lg font-medium text-primary">Consulte preço.</p>
+              <p className="text-lg font-medium text-primary">{comercial.mensagemPrecoConsulta}</p>
             </div>
           )}
 
+          {(comercial.exibirUnidade || minimo !== 1 || incremento !== 1) && <p className="mt-3 text-sm text-gray-500">Unidade: {unidadeProduto(produto)} · Mínimo: {formatarQuantidade(minimo)} · Incremento: {formatarQuantidade(incremento)}</p>}
           {/* QUANTIDADE E CARRINHO */}
           {funcionalidades.carrinho && disponivel && (
             <div className="mt-6 flex flex-wrap gap-3">
               <div className="flex items-center rounded-xl border border-gray-200 bg-white">
-                <button type="button" aria-label="Diminuir quantidade" disabled={quantidadeValida <= 1 || restante === 0} onClick={() => setQuantidade(quantidadeValida - 1)} className="p-4 disabled:opacity-30">
+                <button type="button" aria-label="Diminuir quantidade" disabled={quantidadeValida <= minimoAdicao || quantidadeValida === 0} onClick={() => setQuantidade(somarQuantidade(quantidadeValida, -incremento))} className="p-4 disabled:opacity-30">
                   <Minus size={18} />
                 </button>
 
-                <span className="min-w-8 text-center font-medium">{quantidadeValida}</span>
+                <span className="min-w-8 text-center font-medium">{quantidadeComUnidade(produto, quantidadeValida, comercial.exibirUnidade)}</span>
 
-                <button type="button" aria-label="Aumentar quantidade" disabled={quantidadeValida >= restante} onClick={() => setQuantidade(quantidadeValida + 1)} className="p-4 disabled:opacity-30">
+                <button type="button" aria-label="Aumentar quantidade" disabled={quantidadeValida === 0 || quantidadeValida >= restante} onClick={() => setQuantidade(somarQuantidade(quantidadeValida, incremento))} className="p-4 disabled:opacity-30">
                   <Plus size={18} />
                 </button>
               </div>
 
               <button
                 type="button"
-                disabled={!disponivel || restante === 0}
+                disabled={!disponivel || quantidadeValida === 0}
                 onClick={() => {
-                  if (!disponivel || restante === 0) return;
+                  if (!disponivel || quantidadeValida === 0) return;
                   adicionarProduto(produto, quantidadeValida);
                 }}
                 className="btn-slide flex flex-1 items-center justify-center gap-3 rounded-xl px-5 py-4 text-sm font-medium disabled:opacity-50"
               >
                 <ShoppingCart size={22} strokeWidth={1.5} />
-                {restante === 0 ? "Limite no carrinho" : "Adicionar ao carrinho"}
+                {quantidadeValida === 0 ? "Limite no carrinho" : "Adicionar ao carrinho"}
               </button>
             </div>
           )}

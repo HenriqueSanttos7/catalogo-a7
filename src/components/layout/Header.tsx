@@ -61,9 +61,7 @@ export default function Header() {
   });
 
   // QUANTIDADE TOTAL DE ITENS NO CARRINHO
-  const totalItens = useCarrinhoStore((state) =>
-    state.itens.reduce((total, item) => total + item.quantidade, 0)
-  );
+  const totalItens = useCarrinhoStore((state) => state.itens.length);
 
   return (
     <>
@@ -235,7 +233,7 @@ export default function Header() {
                           {usuario.nome.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#26343d]">
+                          <p className="truncate text-sm font-semibold text-foreground">
                             {usuario.nome}
                           </p>
                           <p className="truncate text-xs text-gray-500">
@@ -295,7 +293,7 @@ export default function Header() {
             <div className="mt-3 border-t border-gray-100 px-4 pt-3">
               <BotaoTema
                 comTexto
-                className="w-full !justify-start !rounded-xl"
+                className="w-full justify-start rounded-xl"
               />
             </div>
           </nav>

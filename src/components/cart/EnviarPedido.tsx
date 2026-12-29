@@ -1,4 +1,5 @@
-import { carrinhoTemProblemasAgora, useValidacaoCarrinho } from "../../hooks/useValidacaoCarrinho";
+import { obterConfiguracaoComercial, quantidadeComUnidade, regrasQuantidade, totalLinhaCentavos } from "../../utils/regrasComerciais";
+import { carrinhoTemProblemasAgora, itensAtuaisAgora, useValidacaoCarrinho } from "../../hooks/useValidacaoCarrinho";
 import { useRef, useState } from "react";
 import { X, Truck, Store, UserRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -40,6 +41,7 @@ export default function EnviarPedido() {
   const itens = useCarrinhoStore((state) => state.itens);
   const { temProblemas } = useValidacaoCarrinho();
   const funcionalidades = empresa.funcionalidades;
+  const comercial = obterConfiguracaoComercial(empresa.comercial);
 
   const [recebimentoSelecionado, setRecebimento] = useState<"retirada" | "entrega">(empresa.permiteRetirada ? "retirada" : "entrega");
   const [endereco, setEndereco] = useState("");
@@ -153,7 +155,8 @@ export default function EnviarPedido() {
     let subtotalCentavos = 0;
     let valoresPendentes = false;
 
-    const listaProdutos = itens
+    const itensAtuais = itensAtuaisAgora();
+    const listaProdutos = itensAtuais
       .map(({ produto, quantidade }) => {
         const precoInformado = pagamento === "Crediário"
           ? produto.precoCrediario
@@ -161,7 +164,7 @@ export default function EnviarPedido() {
             ? produto.preco
             : undefined;
 
-        const preco = typeof precoInformado === "number" && Number.isFinite(precoInformado) && precoInformado >= 0
+        const preco = funcionalidades.exibirPrecos && !produto.precoSobConsulta && typeof precoInformado === "number" && Number.isFinite(precoInformado) && precoInformado >= 0
           ? precoInformado
           : undefined;
 
@@ -169,13 +172,19 @@ export default function EnviarPedido() {
           valoresPendentes = true;
         }
 
-        const totalCentavos = Math.round((preco ?? 0) * 100) * quantidade;
+        const totalCentavos = totalLinhaCentavos(preco ?? 0, quantidade);
 
         subtotalCentavos += totalCentavos;
 
-        return [`> *${quantidade}x ${produto.nome}*`, `> *Código:* ${produto.codigo}`, ...(funcionalidades.exibirPrecos ? [preco !== undefined ? `> *Valor:* ${formatarPreco(totalCentavos / 100)}` : "> *Valor:* A consultar"] : [])].join("\n");
+        return [`> *${quantidadeComUnidade(produto, quantidade, comercial.exibirUnidade)}${comercial.exibirUnidade || regrasQuantidade(produto).minimo !== 1 || regrasQuantidade(produto).incremento !== 1 ? " · " : "x "}${produto.nome}*`, `> *Código:* ${produto.codigo}`, ...(funcionalidades.exibirPrecos ? [preco !== undefined ? `> *Valor:* ${formatarPreco(totalCentavos / 100)}` : "> *Valor:* A consultar"] : [])].join("\n");
       })
       .join("\n\n");
+
+    const minimoCentavos = Math.round(comercial.valorMinimoPedido * 100);
+    if (!valoresPendentes && subtotalCentavos < minimoCentavos) {
+      setErro(`Pedido mínimo de ${formatarPreco(comercial.valorMinimoPedido)}. Adicione mais produtos antes de enviar.`);
+      return;
+    }
 
     const separador = "----------------------------------------";
 
@@ -192,6 +201,7 @@ export default function EnviarPedido() {
           : `*Subtotal estimado: ${formatarPreco(subtotalCentavos / 100)}*`,
         separador,
       ] : []),
+      ...(valoresPendentes && minimoCentavos > 0 ? ["Pedido mínimo sujeito à confirmação pela empresa."] : []),
       "",
       "*DADOS DO CLIENTE:*",
       `> *Nome:* ${nome}`,

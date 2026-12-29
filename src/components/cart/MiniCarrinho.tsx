@@ -1,3 +1,5 @@
+import { useEmpresaStore } from "../../stores/empresaStore";
+import { quantidadeComUnidade, unidadeProduto, obterConfiguracaoComercial, somarQuantidade, subtotalEstimado, totalLinhaCentavos } from "../../utils/regrasComerciais";
 import { rotaProduto } from "../../utils/seoCatalogo";
 import { useValidacaoCarrinho } from "../../hooks/useValidacaoCarrinho";
 import ImagemProduto from "../ui/ImagemProduto";
@@ -15,17 +17,18 @@ interface MiniCarrinhoProps {
 export default function MiniCarrinho({ aberto, fechar }: MiniCarrinhoProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const funcionalidades = useFuncionalidades();
+  const empresa = useEmpresaStore((s) => s.configuracoes);
 
-  const itens = useCarrinhoStore((state) => state.itens);
-  const { situacoes, temProblemas } = useValidacaoCarrinho();
+  const { situacoes, temProblemas, itensAtuais: itens } = useValidacaoCarrinho();
+  const comercial = obterConfiguracaoComercial(empresa.comercial);
   const removerProduto = useCarrinhoStore((state) => state.removerProduto);
   const alterarQuantidade = useCarrinhoStore((state) => state.alterarQuantidade);
 
   // QUANTIDADE TOTAL
-  const totalItens = itens.reduce((total, item) => total + item.quantidade, 0);
+  const totalItens = itens.length;
 
   // SUBTOTAL
-  const subtotal = itens.reduce((total, item) => total + Math.round(item.produto.preco * 100) * item.quantidade, 0) / 100;
+  const subtotal = subtotalEstimado(itens, funcionalidades.exibirPrecos);
 
   // FORMATAÇÃO MONETÁRIA
   function formatarPreco(valor: number) {
@@ -81,7 +84,7 @@ export default function MiniCarrinho({ aberto, fechar }: MiniCarrinhoProps) {
               Meu carrinho
             </h2>
 
-            <p className="mt-1 text-sm text-gray-500">{totalItens} itens selecionados</p>
+            <p className="mt-1 text-sm text-gray-500">{totalItens} produtos selecionados</p>
           </div>
 
           <button type="button" onClick={fechar} aria-label="Fechar carrinho" className="rounded-full p-2 transition-colors hover:bg-gray-100">
@@ -120,27 +123,29 @@ export default function MiniCarrinho({ aberto, fechar }: MiniCarrinhoProps) {
                     {produto.nome}
                   </Link>
 
-                  {funcionalidades.exibirPrecos && (
+                  {funcionalidades.exibirPrecos && !produto.precoSobConsulta && (
                     <>
-                      <p className="mt-2 font-semibold text-primary-hover">{formatarPreco((Math.round(produto.preco * 100) * quantidade) / 100)}</p>
+                      <p className="mt-2 font-semibold text-primary-hover">{formatarPreco(totalLinhaCentavos(produto.preco, quantidade) / 100)}</p>
 
-                      <p className="text-xs text-gray-400">{formatarPreco(produto.preco)} / un.</p>
+                      <p className="text-xs text-gray-400">{formatarPreco(produto.preco)} / {unidadeProduto(produto)}</p>
                     </>
                   )}
 
+                  {funcionalidades.exibirPrecos && produto.precoSobConsulta && <p className="mt-2 text-sm font-medium text-primary">{comercial.mensagemPrecoConsulta}</p>}
                   {situacoes.get(produto.id)?.mensagem && (
                     <p role="status" className="mt-2 text-xs font-medium text-red-600">{situacoes.get(produto.id)?.mensagem}</p>
                   )}
+                  {situacoes.get(produto.id)?.mensagem && !!situacoes.get(produto.id)?.limite && <button type="button" onClick={() => alterarQuantidade(produto.id, quantidade)} className="mt-2 text-xs font-medium text-primary underline">Ajustar quantidade</button>}
                   {/* CONTROLES DE QUANTIDADE */}
                   <div className="mt-3 flex items-center justify-between gap-2">
                     <div className="inline-flex items-center rounded-lg border border-gray-200">
-                      <button type="button" aria-label="Diminuir quantidade" disabled={quantidade <= 1 || !(situacoes.get(produto.id)?.limite)} onClick={() => alterarQuantidade(produto.id, quantidade - 1)} className="p-2 disabled:opacity-30">
+                      <button type="button" aria-label="Diminuir quantidade" disabled={quantidade <= (situacoes.get(produto.id)?.minimo ?? 1) || !(situacoes.get(produto.id)?.limite)} onClick={() => alterarQuantidade(produto.id, somarQuantidade(quantidade, -(situacoes.get(produto.id)?.incremento ?? 1)))} className="p-2 disabled:opacity-30">
                         <Minus size={15} />
                       </button>
 
-                      <span className="min-w-8 text-center text-sm">{quantidade}</span>
+                      <span className="min-w-8 text-center text-sm">{quantidadeComUnidade(produto, quantidade, comercial.exibirUnidade)}</span>
 
-                      <button type="button" aria-label="Aumentar quantidade" disabled={quantidade >= (situacoes.get(produto.id)?.limite ?? 0)} onClick={() => alterarQuantidade(produto.id, quantidade + 1)} className="p-2 disabled:opacity-30">
+                      <button type="button" aria-label="Aumentar quantidade" disabled={quantidade >= (situacoes.get(produto.id)?.limite ?? 0)} onClick={() => alterarQuantidade(produto.id, somarQuantidade(quantidade, situacoes.get(produto.id)?.incremento ?? 1))} className="p-2 disabled:opacity-30">
                         <Plus size={15} />
                       </button>
                     </div>
@@ -162,13 +167,14 @@ export default function MiniCarrinho({ aberto, fechar }: MiniCarrinhoProps) {
             {funcionalidades.exibirPrecos && (
               <div className="flex items-center justify-between">
                 <span className="font-medium">Subtotal</span>
-                <span className="text-2xl font-bold text-primary-hover">{formatarPreco(subtotal)}</span>
+                <span className="text-2xl font-bold text-primary-hover">{subtotal === null ? "A consultar" : formatarPreco(subtotal)}</span>
               </div>
             )}
 
             <p className="mt-2 text-xs text-gray-500">Frete e condições comerciais a confirmar.</p>
 
-            {temProblemas && <p role="status" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Revise os itens indisponíveis ou acima do estoque antes de enviar o pedido.</p>}
+            {comercial.valorMinimoPedido > 0 && <p className="mt-3 rounded-lg border border-gray-200 p-3 text-xs text-gray-600">Pedido mínimo: {formatarPreco(comercial.valorMinimoPedido)}. {subtotal === null ? "Valor a confirmar pela empresa." : "Conferido conforme a forma de pagamento escolhida."}</p>}
+            {temProblemas && <p role="status" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">Revise os produtos indisponíveis e as regras de quantidade antes de enviar o pedido.</p>}
             {/* IR PARA O CARRINHO */}
             <Link to="/carrinho" onClick={fechar} className="btn-slide mt-5 flex w-full items-center justify-center gap-3 rounded-xl px-4 py-4 text-sm font-medium">
               Ir para o carrinho

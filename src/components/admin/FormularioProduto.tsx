@@ -1,3 +1,6 @@
+import { quantidadeInteira, regrasValidas, obterConfiguracaoComercial } from "../../utils/regrasComerciais";
+import { disponivelParaVenda } from "../../utils/politicaEstoque";
+import { useEmpresaStore } from "../../stores/empresaStore";
 import ImagemProduto from "../ui/ImagemProduto";
 import { useState } from "react";
 
@@ -69,6 +72,7 @@ export default function FormularioProduto({
   const funcionalidades = useFuncionalidades();
 
   const imagens = dados.imagens ?? [];
+  const comercial = obterConfiguracaoComercial(useEmpresaStore((s) => s.configuracoes.comercial));
   const exibirOfertaSite = dados.promocaoSite === true;
 
   function atualizar<K extends keyof Produto>(chave: K, valor: Produto[K]) {
@@ -128,7 +132,7 @@ export default function FormularioProduto({
     Number.isFinite(precoAntigoPreview) &&
     Number.isFinite(precoPreview) &&
     precoAntigoPreview > precoPreview;
-  const disponivel = dados.disponivelVenda !== false && dados.estoque > 0;
+  const disponivel = disponivelParaVenda(dados);
 
   function salvar() {
     if (podeEditar && (!dados.nome.trim() || !dados.codigo.trim())) {
@@ -180,9 +184,15 @@ export default function FormularioProduto({
       return;
     }
 
-    if (podeEditar && (!Number.isInteger(estoque) || estoque < 0)) {
+    if (podeEditar && (!Number.isFinite(quantidadeInteira(estoque)) || estoque < 0)) {
       setAba("precos");
       toast.warning("Informe um estoque válido.");
+      return;
+    }
+
+    if (podeEditar && !regrasValidas(dados.quantidadeMinima ?? 1, dados.incrementoQuantidade ?? 1)) {
+      setAba("precos");
+      toast.warning("Informe um mínimo e incremento positivos; o mínimo deve ser múltiplo do incremento (até 3 casas decimais).");
       return;
     }
 
@@ -277,12 +287,13 @@ export default function FormularioProduto({
               </h3>
 
               <p
-                className={`mt-2 text-xs ${dados.estoque > 0 ? "text-green-600" : "text-red-500"}`}
+                className={`mt-2 text-xs ${disponivel ? "text-green-600" : "text-red-500"}`}
               >
-                {dados.estoque > 0 ? "Disponível em estoque" : "Indisponível"}
+                {disponivel ? "Disponível em estoque" : "Indisponível"}
               </p>
 
-              {funcionalidades.exibirPrecos && (
+              {funcionalidades.exibirPrecos && dados.precoSobConsulta && <p className="mt-3 font-semibold text-primary">{comercial.mensagemPrecoConsulta}</p>}
+              {funcionalidades.exibirPrecos && !dados.precoSobConsulta && (
                 <>
                   <div className="mt-auto pt-2">
                     <div className="min-h-5">
@@ -519,7 +530,7 @@ export default function FormularioProduto({
                 <input
                   type="number"
                   min={0}
-                  step={1}
+                  step={0.001}
                   disabled={!podeEditar}
                   value={dados.estoque}
                   onChange={(e) => atualizar("estoque", Number(e.target.value))}
@@ -541,6 +552,17 @@ export default function FormularioProduto({
                 />
               </label>
 
+              {(["quantidadeMinima", "incrementoQuantidade"] as const).map((campo) => (
+                <label key={campo} className="block space-y-2">
+                  <span className="text-sm font-medium">{campo === "quantidadeMinima" ? "Quantidade mínima por item" : "Incremento de quantidade"}</span>
+                  <input type="number" min={0.001} step={0.001} disabled={!podeEditar} value={dados[campo] ?? 1} onChange={(e) => atualizar(campo, Number(e.target.value))} className={classeInput} />
+                </label>
+              ))}
+              <p className="text-xs text-gray-500 md:col-span-2">Ex.: 1 e 1 para unidade; 0,5 e 0,25 para kg; 6 e 6 para caixa de seis unidades. O preço cadastrado corresponde a uma unidade de medida.</p>
+              <label className="flex items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 md:col-span-2">
+                <div><span className="text-sm font-medium">Preço sob consulta</span><p className="mt-1 text-xs text-gray-500">Oculta os valores deste produto em todo o catálogo público e no pedido.</p></div>
+                <input type="checkbox" disabled={!podePrecos} checked={dados.precoSobConsulta === true} onChange={(e) => atualizar("precoSobConsulta", e.target.checked)} className="h-4 w-4 accent-primary" />
+              </label>
               <label className="flex items-center justify-between gap-4 rounded-xl border border-gray-200 p-4 md:col-span-2">
                 <div>
                   <span className="text-sm font-medium">

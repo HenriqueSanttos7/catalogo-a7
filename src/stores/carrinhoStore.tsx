@@ -1,3 +1,4 @@
+import { ajustarQuantidade, quantidadeInteira, quantidadeValida, regrasQuantidade, somarQuantidade, quantidadeComUnidade, unidadeProduto, obterConfiguracaoComercial } from "../utils/regrasComerciais";
 import { useProdutosStore } from "./produtosStore";
 import { useCategoriasStore } from "./categoriasStore";
 import { limiteEstoque, produtoPublicado } from "../utils/politicaEstoque";
@@ -36,7 +37,7 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
       itens: [],
 
       // ADICIONAR PRODUTO
-      adicionarProduto: (produto, quantidade = 1) => {
+      adicionarProduto: (produto, quantidade) => {
         if (!useEmpresaStore.getState().configuracoes.funcionalidades.carrinho) return;
         const atual = produtoAtual(produto.id);
         if (!atual || limiteEstoque(atual) <= 0) {
@@ -45,30 +46,25 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
         }
         produto = atual;
 
-        if (!Number.isSafeInteger(quantidade) || quantidade <= 0) {
-          return;
-        }
-
         const existente = get().itens.find((item) => item.produto.id === produto.id);
-
         const quantidadeAtual = existente?.quantidade ?? 0;
-        if (!Number.isSafeInteger(quantidadeAtual) || quantidadeAtual < 0) {
+        const { minimo, incremento } = regrasQuantidade(produto);
+        if (existente && (!quantidadeValida(produto, quantidadeAtual) || quantidadeAtual > limiteEstoque(produto))) {
           toast.warning("Revise a quantidade do produto no carrinho.");
           return;
         }
-
-        const disponivel = Math.max(0, limiteEstoque(produto) - quantidadeAtual);
-
-        const exibirPrecos = useEmpresaStore.getState().configuracoes.funcionalidades.exibirPrecos;
-
-        if (disponivel === 0) {
-          toast.warning("Limite de estoque atingido", {
-            description: "Você já adicionou a quantidade máxima disponível.",
-          });
+        const inicial = existente ? incremento : minimo;
+        const solicitada = quantidade ?? inicial;
+        if (solicitada < inicial || quantidadeInteira(solicitada) % quantidadeInteira(incremento) !== 0) return;
+        const disponivel = somarQuantidade(limiteEstoque(produto), -quantidadeAtual);
+        if (disponivel < inicial) {
+          toast.warning("Limite de estoque atingido");
           return;
         }
-
-        const quantidadeAdicionada = Math.min(quantidade, disponivel);
+        const quantidadeAdicionada = Math.min(solicitada, disponivel);
+        const empresa = useEmpresaStore.getState().configuracoes;
+        const exibirPrecos = empresa.funcionalidades.exibirPrecos && !produto.precoSobConsulta;
+        const comercial = obterConfiguracaoComercial(empresa.comercial);
 
         set((state) => ({
           itens: existente
@@ -76,7 +72,7 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
                 item.produto.id === produto.id
                   ? {
                       produto,
-                      quantidade: quantidadeAtual + quantidadeAdicionada,
+                      quantidade: somarQuantidade(quantidadeAtual, quantidadeAdicionada),
                     }
                   : item,
               )
@@ -91,7 +87,7 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
 
         if (quantidadeAdicionada < quantidade) {
           toast.warning("Quantidade ajustada ao estoque", {
-            description: `${quantidadeAdicionada} unidade(s) adicionada(s).`,
+            description: `${quantidadeComUnidade(produto, quantidadeAdicionada, true)} adicionada(s).`,
           });
         } else {
           toast(
@@ -108,14 +104,15 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
 
                 <p className="mt-1 line-clamp-2 text-sm text-gray-700">{produto.nome}</p>
 
+                {produto.precoSobConsulta && empresa.funcionalidades.exibirPrecos && <p className="mt-1 text-xs text-gray-500">{comercial.mensagemPrecoConsulta}</p>}
                 {exibirPrecos && (
                   <p className="mt-1 text-xs text-gray-500">
-                    {quantidadeAdicionada} un. ·{" "}
+                    {quantidadeComUnidade(produto, quantidadeAdicionada, true)} ·{" "}
                     {produto.preco.toLocaleString("pt-BR", {
                       style: "currency",
                       currency: "BRL",
                     })}
-                    {" / un."}
+                    {" / " + unidadeProduto(produto)}
                   </p>
                 )}
               </div>
@@ -141,8 +138,9 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
 
       // ALTERAR QUANTIDADE
       alterarQuantidade: (id, quantidade) => {
-        if (!Number.isSafeInteger(quantidade)) return;
-        const limite = limiteEstoque(produtoAtual(id));
+        if (!Number.isFinite(quantidade)) return;
+        const atual = produtoAtual(id);
+        const limite = limiteEstoque(atual);
         if (!limite) {
           toast.warning("Produto indisponível. Remova-o do carrinho.");
           return;
@@ -153,7 +151,8 @@ export const useCarrinhoStore = create<CarrinhoStore>()(
             item.produto.id === id
               ? {
                   ...item,
-                  quantidade: Math.max(1, Math.min(quantidade, limite)),
+                  produto: atual!,
+                  quantidade: ajustarQuantidade(quantidade, regrasQuantidade(atual).minimo, regrasQuantidade(atual).incremento, limite),
                 }
               : item,
           ),

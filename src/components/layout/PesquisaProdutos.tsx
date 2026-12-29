@@ -1,3 +1,4 @@
+import { obterConfiguracaoComercial, unidadeProduto } from "../../utils/regrasComerciais";
 import { obterConfiguracaoEstoque, ordenarDisponibilidade } from "../../utils/politicaEstoque";
 import { rotaProduto } from "../../utils/seoCatalogo";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -25,6 +26,7 @@ export default function PesquisaProdutos({ onFechar }: Props) {
   const funcionalidades = useFuncionalidades();
   const configuracao = useEmpresaStore((state) => state.configuracoes.cardsProduto);
   const card = obterConfiguracaoCards(configuracao);
+  const comercial = obterConfiguracaoComercial(useEmpresaStore((s) => s.configuracoes.comercial));
   const estoque = useEmpresaStore((state) => state.configuracoes.estoque);
   const resultados = useMemo(() => busca.trim() ? ordenarDisponibilidade(buscarProdutos(produtos, busca), obterConfiguracaoEstoque(estoque)) : [], [produtos, busca, estoque]);
   const sugestoes = resultados.slice(0, LIMITE);
@@ -135,7 +137,7 @@ export default function PesquisaProdutos({ onFechar }: Props) {
                     <span className="block truncate text-sm font-medium">{produto.nome}</span>
                     <span className="mt-1 block truncate text-xs text-gray-500">{[card.marca ? produto.marca : "", card.codigo && produto.codigo ? `Cód. ${produto.codigo}` : ""].filter(Boolean).join(" · ")}</span>
                   </span>
-                  {funcionalidades.exibirPrecos && card.preco && <span className="shrink-0 text-sm font-semibold text-primary">{moeda.format(produto.preco)}</span>}
+                  {funcionalidades.exibirPrecos && card.preco && <span className="shrink-0 text-sm font-semibold text-primary">{produto.precoSobConsulta ? comercial.mensagemPrecoConsulta : moeda.format(produto.preco) + (comercial.exibirUnidade ? " / " + unidadeProduto(produto) : "")}</span>}
                   <ArrowRight size={15} aria-hidden="true" className="hidden shrink-0 text-gray-400 sm:block" />
                 </button>
               </li>

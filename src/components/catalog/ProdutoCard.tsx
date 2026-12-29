@@ -1,3 +1,4 @@
+import { obterConfiguracaoComercial, unidadeProduto, regrasQuantidade, formatarQuantidade } from "../../utils/regrasComerciais";
 import BotaoIndisponibilidade from "./BotaoIndisponibilidade";
 import { disponivelParaVenda, obterConfiguracaoEstoque, textoEstoque } from "../../utils/politicaEstoque";
 import { rotaProduto } from "../../utils/seoCatalogo";
@@ -21,6 +22,8 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
   const card = obterConfiguracaoCards(configuracao);
   const marcaCodigo = [card.marca ? produto.marca : "", card.codigo && produto.codigo ? `Cód. ${produto.codigo}` : ""].filter(Boolean).join(" · ");
   const exibirPrecos = funcionalidades.exibirPrecos && card.preco;
+  const comercial = obterConfiguracaoComercial(useEmpresaStore((s) => s.configuracoes.comercial));
+  const { minimo, incremento } = regrasQuantidade(produto);
   const estoque = useEmpresaStore((state) => state.configuracoes.estoque);
   const politica = obterConfiguracaoEstoque(estoque);
   const disponivel = disponivelParaVenda(produto);
@@ -98,8 +101,10 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
           </p>
         )}
 
+        {(comercial.exibirUnidade || minimo !== 1 || incremento !== 1) && <p className="mt-1 text-xs text-gray-500">Unidade: {unidadeProduto(produto)}{(minimo !== 1 || incremento !== 1) ? " · Mín. " + formatarQuantidade(minimo) : ""}</p>}
+        {exibirPrecos && produto.precoSobConsulta && <p className="mt-auto pt-3 text-sm font-semibold text-primary">{comercial.mensagemPrecoConsulta}</p>}
         {/* ÁREA DE PREÇOS */}
-        {exibirPrecos && (
+        {exibirPrecos && !produto.precoSobConsulta && (
           <>
             <div className="mt-auto pt-2">
               {/* PREÇO ANTIGO */}
@@ -118,6 +123,7 @@ export default function ProdutoCard({ produto }: ProdutoCardProps) {
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <p className="text-lg font-bold tracking-tight text-primary md:text-2xl">
                   {formatarPreco(produto.preco)}
+                  {(comercial.exibirUnidade || minimo !== 1 || incremento !== 1) && <span className="text-xs font-normal"> / {unidadeProduto(produto)}</span>}
                 </p>
 
                 {card.formaPagamento && produto.formaPagamento && (

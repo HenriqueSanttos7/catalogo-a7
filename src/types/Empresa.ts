@@ -1,3 +1,9 @@
+export interface ConfiguracaoComercial {
+  exibirUnidade: boolean;
+  valorMinimoPedido: number;
+  mensagemPrecoConsulta: string;
+}
+
 export interface ConfiguracaoEstoque {
   ocultarIndisponiveis: boolean;
   indisponiveisNoFinal: boolean;
@@ -69,6 +75,7 @@ export interface Empresa {
 
   seo?: Partial<ConfiguracaoSeo>;
   estoque?: Partial<ConfiguracaoEstoque>;
+  comercial?: Partial<ConfiguracaoComercial>;
 
   telefone: string;
   whatsapp: string;

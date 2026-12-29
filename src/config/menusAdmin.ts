@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   History,
   Boxes,
+  Scale,
   Globe,
 } from "lucide-react";
 
@@ -73,6 +74,12 @@ export const menusAdmin = [
     rota: "/admin/estoque",
     permissao: "configurar_estoque",
     icone: Boxes,
+  },
+  {
+    nome: "Regras comerciais",
+    rota: "/admin/comercial",
+    permissao: "configurar_comercial",
+    icone: Scale,
   },
   {
     nome: "Funcionalidades",
